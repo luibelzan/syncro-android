@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
@@ -13,6 +14,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.utils.FtpConfigInput;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
 /**
@@ -73,9 +75,19 @@ public class IecFtpActivity extends BaseActivity {
                 this, R.array.protocolo_array, android.R.layout.simple_dropdown_item_1line);
         spinnerProtocolo.setAdapter(adapter);
 
+        // Filtros ANTES de cargar: así también se limpia una configuración antigua defectuosa.
+        FtpConfigInput.aplicarFiltros(editDirFtp, editPortFtp, editFolderFtp, editUserFtp, editPassFtp);
         mostrarConfiguracion();
 
         btnNext.setOnClickListener(v -> {
+            String error = FtpConfigInput.validar(
+                    spinnerProtocolo.getText().toString(),
+                    getResources().getStringArray(R.array.protocolo_array),
+                    editDirFtp, editPortFtp, editFolderFtp, editUserFtp, editPassFtp);
+            if (error != null) {
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                return;
+            }
             guardarConfiguracion();
             finish();
         });
