@@ -118,7 +118,7 @@ public final class AuthManager {
         u.ultimoAcceso = ahora;
         dao.actualizar(u);
         actual = u;
-        auditoria.iniciarSesion(u.nombreUsuario);
+        auditoria.iniciarSesion(u.id, u.nombreUsuario, u.rolEnum().etiqueta());
         r.estado = Estado.OK;
         r.usuario = u;
         return r;

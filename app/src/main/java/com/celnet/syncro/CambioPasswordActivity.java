@@ -1,6 +1,8 @@
 package com.celnet.syncro;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 
 import android.os.Bundle;
 import android.view.View;
@@ -124,16 +126,13 @@ public class CambioPasswordActivity extends BaseActivity {
 
                     // Se anota qué contraseñas se cambiaron y si salió bien; nunca su valor.
                     if (progLectura) {
-                        AuditLog.log(CambioPasswordActivity.this, (fin.lecturaOk ? "" : "SIN EXITO: ")
-                                + "CAMBIO DE CONTRASEÑA DE LECTURA", serie);
+                        auditarCambio("LECTURA", "lectura", fin.lecturaOk, fin.errorLectura, serie);
                     }
                     if (progMgmt) {
-                        AuditLog.log(CambioPasswordActivity.this, (fin.mgmtOk ? "" : "SIN EXITO: ")
-                                + "CAMBIO DE CONTRASEÑA DE GESTION", serie);
+                        auditarCambio("GESTION", "gestión", fin.mgmtOk, fin.errorMgmt, serie);
                     }
                     if (progFirmware) {
-                        AuditLog.log(CambioPasswordActivity.this, (fin.firmwareOk ? "" : "SIN EXITO: ")
-                                + "CAMBIO DE CONTRASEÑA DE FIRMWARE", serie);
+                        auditarCambio("FIRMWARE", "firmware", fin.firmwareOk, fin.errorFirmware, serie);
                     }
 
                     runOnUiThread(() -> {
@@ -159,7 +158,9 @@ public class CambioPasswordActivity extends BaseActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
-                    AuditLog.log(CambioPasswordActivity.this, "ERROR AL CAMBIAR CONTRASEÑAS DEL CONTADOR", serie);
+                    if (progLectura) auditarCambio("LECTURA", "lectura", false, "CONNECTION_FAILED", e.getMessage(), serie);
+                    if (progMgmt) auditarCambio("GESTION", "gestión", false, "CONNECTION_FAILED", e.getMessage(), serie);
+                    if (progFirmware) auditarCambio("FIRMWARE", "firmware", false, "CONNECTION_FAILED", e.getMessage(), serie);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnNext.setEnabled(true);
@@ -190,6 +191,25 @@ public class CambioPasswordActivity extends BaseActivity {
             return false;
         }
         return true;
+    }
+
+    /**
+     * Auditoría de un cambio de contraseña. Solo se anota qué contraseña se tocó y si salió
+     * bien: el valor (ni el anterior ni el nuevo) nunca llega al registro.
+     */
+    private void auditarCambio(String tipo, String nombre, boolean ok, String errorEscritura, String serie) {
+        auditarCambio(tipo, nombre, ok, "PASSWORD_WRITE_FAILED", errorEscritura, serie);
+    }
+
+    private void auditarCambio(String tipo, String nombre, boolean ok, String codigo,
+                               String mensaje, String serie) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.PASSWORD_CHANGE)
+                .descripcion("Cambio de contraseña de " + nombre)
+                .contador(serie, "DLMS")
+                .detalle("tipo_contrasena", tipo)
+                .detalle("contrasena_modificada", ok);
+        if (!ok) ev.fallo(codigo, mensaje);
+        ev.registrar();
     }
 
     private void mostrarError(String mensaje, String detalle) {

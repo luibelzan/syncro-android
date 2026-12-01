@@ -11,6 +11,8 @@ import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditSonda;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.auth.AuthManager;
 import com.celnet.syncro.client.DLMSConnection;
 
@@ -254,11 +256,22 @@ public class MainActivity extends BaseActivity {
             // Guardamos la configuración actual
             SessionManager.getInstance().setConnectionConfig(config);
 
-            AuditLog.log(MainActivity.this, "CONEXION CON "
-                    + (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH
-                    ? "SONDA " + config.getBluetoothDeviceName()
-                    : "TCP " + config.getIp() + ":" + config.getPort())
-                    + " (" + (config.isIec870() ? "IEC-870" : "DLMS") + ")");
+            // Auditoría: sonda elegida (nombre real y MAC del dispositivo emparejado) o conexión TCP.
+            final String protocolo = config.isIec870() ? "IEC-870" : "DLMS";
+            if (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH) {
+                String[] sonda = AuditSonda.resolver(MainActivity.this, config.getBluetoothDeviceName());
+                AuditLog.get(MainActivity.this).registrarSonda(sonda[0], sonda[1]);
+                AuditLog.evento(MainActivity.this, AuditTipo.DEVICE_CONNECTION)
+                        .descripcion("Conexión con sonda " + sonda[0])
+                        .recurso("SONDA", sonda[1], sonda[0], protocolo)
+                        .registrar();
+            } else {
+                AuditLog.get(MainActivity.this).registrarSonda(null, null);
+                AuditLog.evento(MainActivity.this, AuditTipo.DEVICE_CONNECTION)
+                        .descripcion("Conexión TCP " + config.getIp() + ":" + config.getPort())
+                        .recurso("CONEXION_TCP", config.getIp() + ":" + config.getPort(), null, protocolo)
+                        .registrar();
+            }
 
             // Ir a la siguiente actividad
             // v3.0: menú propio para IEC-870, el de siempre para DLMS.

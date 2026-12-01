@@ -6,45 +6,48 @@ import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Registro de actividad de los usuarios, guardado en local en ficheros JSON (uno por día).
+ * Registro de auditoría v2 (formato "1.0").
  *
- * Cada inicio de sesión abre un registro con el usuario, la fecha y la lista de acciones:
+ * <b>Almacenamiento</b>: un fichero JSON Lines por día ({@code auditoria/audit_AAAA-MM-DD.jsonl}),
+ * una línea por registro, siempre añadiendo al final (si la app se cierra a mitad solo se
+ * pierde una línea, nunca el fichero). Cada línea es {@code {"t":T,"s":sesion,"d":{...}}} con
+ * T = S (cabecera de sesión), P (sonda usada), E (evento) o F (fin de sesión).
  *
+ * <b>Exportación</b> ({@link #exportar(File)}): un array de documentos con la forma acordada:
  * <pre>
- * [
- *   {
- *     "usuario": "jperez",
- *     "fecha": "2026-11-19 12:29:03",
- *     "acciones": [
- *       {"hora": "12:29:03", "accion": "INICIO DE SESION"},
- *       {"hora": "12:31:40", "accion": "LECTURA DE CURVA DE CARGA CONTADOR ZIV0000123"},
- *       {"hora": "12:35:02", "accion": "CORTE DE ICP CONTADOR ZIV0000123"}
- *     ]
- *   }
- * ]
+ * {"version":"1.0",
+ *  "sesion":{"id":..,"usuario":{"id","nombre","rol"},"inicio":..,"fin":..,"motivo_fin":..,
+ *            "aplicacion":"Syncro","version_aplicacion":..,"instalacion":..,
+ *            "dispositivo":{..},"sonda":{"nombre","mac"}},
+ *  "eventos":[{"id":"evt-000001","timestamp":..,"tipo":..,"categoria":..,"nivel":..,
+ *              "resultado":..,"descripcion":..,"recurso":{..},"error":{..},"detalles":{..},
+ *              "hash_anterior":..,"hash":..}]}
  * </pre>
+ * Los eventos de cada sesión forman una cadena SHA-256 (hash_anterior/hash) para detectar
+ * modificaciones o borrados intermedios ({@link #verificarCadena(File)}).
  *
- * Los intentos de acceso fallidos se guardan como registros de una sola acción.
- *
- * Cada acción se escribe en cuanto ocurre (no al cerrar sesión), así que no se pierde nada
- * si la app se cierra. El fichero se amplía sin reescribirlo entero. Registrar nunca lanza
- * excepciones ni bloquea al llamante: un fallo de disco no puede romper una operación con
- * el contador.
+ * Registrar nunca lanza excepciones ni bloquea al llamante.
  */
 public final class AuditLog {
 
-    private static final String DIR = "auditoria";
+    public static final String VERSION_FORMATO = "1.0";
 
-    // Estructura fija del final del fichero, para poder ampliarlo sin leerlo entero.
-    private static final String FIN_SESION = "\n    ]\n  }";
-    private static final String FIN_FICHERO = "\n]\n";
+    private static final String DIR = "auditoria";
+    private static final String HASH_INICIAL = "0000000000000000000000000000000000000000000000000000000000000000";
 
     private static volatile AuditLog instancia;
 
@@ -52,29 +55,44 @@ public final class AuditLog {
         if (instancia == null) {
             synchronized (AuditLog.class) {
                 if (instancia == null) {
-                    instancia = new AuditLog(new File(contexto.getApplicationContext().getFilesDir(), DIR));
+                    Context app = contexto.getApplicationContext();
+                    instancia = new AuditLog(new File(app.getFilesDir(), DIR), AuditMeta.deContexto(app));
                 }
             }
         }
         return instancia;
     }
 
-    /** Atajo para las pantallas: {@code AuditLog.log(this, "CORTE DE ICP", serie);} */
+    /** Solo para pruebas fuera de Android. */
+    public static AuditLog paraDirectorio(File dir) {
+        return new AuditLog(dir, AuditMeta.porDefecto());
+    }
+
+    // -------------------------------------------------------------- atajos
+
+    /** Empieza un evento tipado. Ver {@link AuditEvento}. */
+    public static AuditEvento evento(Context contexto, AuditTipo tipo) {
+        return get(contexto).evento(tipo);
+    }
+
+    public AuditEvento evento(AuditTipo tipo) {
+        return new AuditEvento(this, tipo);
+    }
+
+    /** Compatibilidad: texto libre sobre un contador. Se guarda como LEGACY_ACTION. */
     public static void log(Context contexto, String accion, String contador) {
         get(contexto).registrar(accion, contador);
     }
 
-    /** Atajo para acciones que no son sobre un contador concreto. */
+    /** Compatibilidad: texto libre. Se guarda como LEGACY_ACTION. */
     public static void log(Context contexto, String accion) {
         get(contexto).registrar(accion);
     }
 
-    /** Solo para pruebas fuera de Android. */
-    public static AuditLog paraDirectorio(File dir) {
-        return new AuditLog(dir);
-    }
+    // ------------------------------------------------------------- estado
 
     private final File dir;
+    private final AuditMeta meta;
     private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "audit-log");
         t.setDaemon(true);
@@ -83,95 +101,118 @@ public final class AuditLog {
 
     // Solo se tocan desde el hilo "io".
     private File ficheroSesion;
-    private String usuarioSesion;
+    private String sesionId;
+    private int contadorEventos;
+    private String ultimoHash;
+    private String sondaNombre, sondaMac; // última sonda anotada (se reaplica si hay que reabrir)
 
-    /** El fichero no tiene la estructura esperada (editado a mano o dañado). */
-    private static final class FormatoInesperado extends IOException {
-        FormatoInesperado(String m) { super(m); }
-    }
-
-    private AuditLog(File dir) {
+    private AuditLog(File dir, AuditMeta meta) {
         this.dir = dir;
+        this.meta = meta;
     }
 
-    // ------------------------------------------------------------------ API
+    // ----------------------------------------------------------------- API
 
-    /** Abre un registro nuevo para el usuario que acaba de iniciar sesión. */
+    /** Compatibilidad: abre sesión solo con el nombre (id = nombre, sin rol). */
     public void iniciarSesion(String usuario) {
+        iniciarSesion(usuario, usuario, null);
+    }
+
+    /** Abre una sesión nueva para el usuario que acaba de iniciar sesión. */
+    public void iniciarSesion(final String usuarioId, final String usuarioNombre, final String rol) {
         final Date ahora = new Date();
-        final String u = usuario;
         io.execute(() -> {
             try {
-                ficheroSesion = ficheroDelDia(ahora);
-                usuarioSesion = u;
-                try {
-                    anadirRegistro(ficheroSesion, u, ahora, "INICIO DE SESION", false);
-                } catch (FormatoInesperado e) {
-                    apartar(ficheroSesion);
-                    anadirRegistro(ficheroSesion, u, ahora, "INICIO DE SESION", false);
-                }
+                if (sesionId != null) cerrarEnIo(new Date(), "NUEVA_SESION");
+                sondaNombre = null; // la sonda se elige después del login: cada sesión empieza sin ella
+                sondaMac = null;
+                abrirSesionEnIo(usuarioId, usuarioNombre, rol, ahora, true);
+                escribirEventoEnIo(new AuditEvento(this, AuditTipo.AUTH_LOGIN)
+                        .descripcion("Inicio de sesión"), ahora);
             } catch (Exception e) {
-                ficheroSesion = null;
+                sesionId = null;
             }
         });
     }
 
     public void cerrarSesion() {
-        registrar("CIERRE DE SESION");
-        io.execute(() -> ficheroSesion = null);
+        cerrarSesion("LOGOUT");
     }
 
-    /** Anota una acción en la sesión actual. */
-    public void registrar(String accion) {
+    /** @param motivo LOGOUT, TIMEOUT, APP_CERRADA… */
+    public void cerrarSesion(final String motivo) {
         final Date ahora = new Date();
-        final String a = accion;
         io.execute(() -> {
             try {
-                if (ficheroSesion == null) return; // sin sesión no hay a quién atribuirla
-                try {
-                    anadirAccion(ficheroSesion, ahora, a);
-                } catch (FormatoInesperado e) {
-                    // Se aparta el fichero dañado y se continúa en uno nuevo para no perder lo siguiente.
-                    apartar(ficheroSesion);
-                    anadirRegistro(ficheroSesion, usuarioSesion, ahora, a, false);
-                }
-            } catch (Exception ignorada) {
-                // el registro nunca debe romper la operación
-            }
+                if (sesionId == null) return;
+                escribirEventoEnIo(new AuditEvento(this, AuditTipo.AUTH_LOGOUT)
+                        .descripcion("Cierre de sesión"), ahora);
+                cerrarEnIo(ahora, motivo);
+            } catch (Exception ignorada) { }
         });
     }
 
-    /** Anota una acción sobre un contador: "ACCION CONTADOR serie". */
-    public void registrar(String accion, String contador) {
-        registrar(contador == null || contador.trim().isEmpty()
-                ? accion
-                : accion + " CONTADOR " + contador.trim());
-    }
-
-    /** Registro de una sola acción que no pertenece a una sesión (p. ej. un acceso fallido). */
-    public void registrarSinSesion(String usuario, String accion) {
-        final Date ahora = new Date();
-        final String u = usuario;
-        final String a = accion;
+    /**
+     * Anota la sonda usada en la sesión actual. Si se usan varias en una sesión, la sesión
+     * queda con la última (cada conexión además lleva su recurso en el evento). Con nombre
+     * null (conexión TCP) se limpia.
+     */
+    public void registrarSonda(final String nombre, final String mac) {
         io.execute(() -> {
             try {
-                File f = ficheroDelDia(ahora);
-                try {
-                    anadirRegistro(f, u, ahora, a, true);
-                } catch (FormatoInesperado e) {
-                    apartar(f);
-                    anadirRegistro(f, u, ahora, a, true);
-                }
-            } catch (Exception ignorada) {
-            }
+                sondaNombre = nombre;
+                sondaMac = mac;
+                if (sesionId == null) return;
+                anadir(ficheroSesion, linea("P", sesionId, sondaJson(nombre, mac)));
+            } catch (Exception ignorada) { }
+        });
+    }
+
+    /** Compatibilidad: texto libre en la sesión actual. */
+    public void registrar(String accion) {
+        registrar(accion, null);
+    }
+
+    /** Compatibilidad: texto libre sobre un contador. */
+    public void registrar(String accion, String contador) {
+        String a = accion == null ? "" : accion;
+        AuditEvento e = new AuditEvento(this, AuditTipo.LEGACY_ACTION).descripcion(a);
+        if (a.startsWith("SIN EXITO") || a.startsWith("ERROR")) e.resultado(AuditEvento.Resultado.FAILURE);
+        else if (a.startsWith("PARCIAL")) e.resultado(AuditEvento.Resultado.PARTIAL);
+        e.contador(contador, null);
+        escribir(e);
+    }
+
+    /** Un acceso fallido o rechazado (no hay sesión): se guarda como sesión de un solo evento. */
+    public void registrarSinSesion(final String usuario, final String accion) {
+        final Date ahora = new Date();
+        io.execute(() -> {
+            try {
+                String sidAnterior = sesionId;
+                File fAnterior = ficheroSesion;
+                int cAnterior = contadorEventos;
+                String hAnterior = ultimoHash;
+                sesionId = null;
+
+                abrirSesionEnIo(null, usuario, null, ahora, false);
+                escribirEventoEnIo(new AuditEvento(this, AuditTipo.AUTH_LOGIN_FAILED)
+                        .descripcion(accion).fallo("AUTH_DENIED", accion), ahora);
+                cerrarEnIo(ahora, "SIN_SESION");
+
+                // Si había una sesión abierta (no debería) se retoma.
+                sesionId = sidAnterior;
+                ficheroSesion = fAnterior;
+                contadorEventos = cAnterior;
+                ultimoHash = hAnterior;
+            } catch (Exception ignorada) { }
         });
     }
 
     /** Ficheros de registro, del más antiguo al más reciente. */
     public File[] ficheros() {
-        File[] f = dir.listFiles((d, n) -> n.startsWith("audit_") && n.endsWith(".json"));
+        File[] f = dir.listFiles((d, n) -> n.startsWith("audit_") && n.endsWith(".jsonl"));
         if (f == null) return new File[0];
-        java.util.Arrays.sort(f);
+        Arrays.sort(f);
         return f;
     }
 
@@ -180,84 +221,272 @@ public final class AuditLog {
         io.submit(() -> { }).get();
     }
 
-    // ------------------------------------------------------------ escritura
+    // ---------------------------------------------------------- escritura
 
-    private File ficheroDelDia(Date d) {
-        return new File(dir, "audit_" + formato("yyyy-MM-dd", d) + ".json");
+    void escribir(final AuditEvento e) {
+        io.execute(() -> {
+            try {
+                if (sesionId == null) return; // sin sesión no hay a quién atribuirlo
+                escribirEventoEnIo(e, e.fecha);
+            } catch (Exception ignorada) { }
+        });
     }
 
-    private void anadirRegistro(File f, String usuario, Date ahora, String accion, boolean cerrado)
-            throws IOException {
+    private void abrirSesionEnIo(String usuarioId, String usuarioNombre, String rol, Date ahora,
+                                 boolean conSonda) throws IOException {
+        sesionId = UUID.randomUUID().toString();
+        contadorEventos = 0;
+        ultimoHash = HASH_INICIAL;
+        ficheroSesion = new File(dir, "audit_" + formato("yyyy-MM-dd", ahora) + ".jsonl");
+
+        StringBuilder d = new StringBuilder("{");
+        campo(d, "id", sesionId).append(',');
+        d.append("\"usuario\":{");
+        campo(d, "id", usuarioId).append(',');
+        campo(d, "nombre", usuarioNombre).append(',');
+        campo(d, "rol", rol).append("},");
+        campo(d, "inicio", iso(ahora)).append(',');
+        campo(d, "aplicacion", meta.aplicacion).append(',');
+        campo(d, "version_aplicacion", meta.version).append(',');
+        campo(d, "instalacion", meta.instalacion).append(',');
+        d.append("\"dispositivo\":{");
+        campo(d, "fabricante", meta.fabricante).append(',');
+        campo(d, "modelo", meta.modelo).append(',');
+        campo(d, "android", meta.android).append("}}");
+        anadir(ficheroSesion, linea("S", sesionId, d.toString()));
+
+        if (conSonda && (sondaNombre != null || sondaMac != null)) {
+            anadir(ficheroSesion, linea("P", sesionId, sondaJson(sondaNombre, sondaMac)));
+        }
+    }
+
+    private void cerrarEnIo(Date ahora, String motivo) throws IOException {
+        StringBuilder d = new StringBuilder("{");
+        campo(d, "fin", iso(ahora)).append(',');
+        campo(d, "motivo_fin", motivo).append('}');
+        anadir(ficheroSesion, linea("F", sesionId, d.toString()));
+        sesionId = null;
+    }
+
+    private void escribirEventoEnIo(AuditEvento e, Date fecha) throws IOException {
+        contadorEventos++;
+        AuditEvento.Categoria cat = e.categoria != null ? e.categoria : e.tipo.categoria;
+        AuditEvento.Nivel nivel = e.nivel;
+        if (nivel == null) {
+            nivel = e.tipo.nivel;
+            if (e.resultado == AuditEvento.Resultado.FAILURE && nivel.ordinal() < AuditEvento.Nivel.ERROR.ordinal()
+                    && e.tipo != AuditTipo.AUTH_LOGIN_FAILED) {
+                nivel = AuditEvento.Nivel.ERROR;
+            } else if (e.resultado == AuditEvento.Resultado.PARTIAL && nivel.ordinal() < AuditEvento.Nivel.WARN.ordinal()) {
+                nivel = AuditEvento.Nivel.WARN;
+            }
+        }
+
+        StringBuilder b = new StringBuilder("{");
+        campo(b, "id", String.format(Locale.ROOT, "evt-%06d", contadorEventos)).append(',');
+        campo(b, "timestamp", iso(fecha)).append(',');
+        campo(b, "tipo", e.tipo.name()).append(',');
+        campo(b, "categoria", cat.name()).append(',');
+        campo(b, "nivel", nivel.name()).append(',');
+        campo(b, "resultado", e.resultado.name()).append(',');
+        campo(b, "descripcion", e.descripcion);
+
+        if (e.recTipo != null) {
+            b.append(",\"recurso\":{");
+            campo(b, "tipo", e.recTipo).append(',');
+            campo(b, "id", e.recId).append(',');
+            campo(b, "nombre", e.recNombre).append(',');
+            campo(b, "protocolo", e.recProtocolo).append('}');
+        }
+        if (e.errCodigo != null || e.errMensaje != null) {
+            b.append(",\"error\":{");
+            campo(b, "codigo", e.errCodigo).append(',');
+            campo(b, "mensaje", e.errMensaje).append('}');
+        }
+        if (!e.detalles.isEmpty()) {
+            b.append(",\"detalles\":{");
+            boolean primero = true;
+            for (Map.Entry<String, Object> en : e.detalles.entrySet()) {
+                if (!primero) b.append(',');
+                primero = false;
+                b.append(cadena(en.getKey())).append(':').append(valor(en.getValue()));
+            }
+            b.append('}');
+        }
+
+        String base = b.append('}').toString();
+        String hash = sha256(ultimoHash + base);
+        String completo = base.substring(0, base.length() - 1)
+                + ",\"hash_anterior\":\"" + ultimoHash + "\",\"hash\":\"" + hash + "\"}";
+        ultimoHash = hash;
+        anadir(ficheroSesion, linea("E", sesionId, completo));
+    }
+
+    private static String linea(String tipo, String sid, String d) {
+        return "{\"t\":\"" + tipo + "\",\"s\":\"" + sid + "\",\"d\":" + d + "}";
+    }
+
+    private String sondaJson(String nombre, String mac) {
+        if (nombre == null && mac == null) return "null";
+        StringBuilder d = new StringBuilder("{");
+        campo(d, "nombre", nombre).append(',');
+        campo(d, "mac", mac).append('}');
+        return d.toString();
+    }
+
+    private void anadir(File f, String linea) throws IOException {
         if (!dir.exists() && !dir.mkdirs()) throw new IOException("No se pudo crear " + dir);
-
-        StringBuilder reg = new StringBuilder();
-        reg.append("  {\n")
-                .append("    \"usuario\": ").append(cadena(usuario)).append(",\n")
-                .append("    \"fecha\": ").append(cadena(formato("yyyy-MM-dd HH:mm:ss", ahora))).append(",\n")
-                .append("    \"acciones\": [\n")
-                .append("      ").append(accionJson(ahora, accion))
-                .append(FIN_SESION);
-
-        try (RandomAccessFile raf = abrir(f)) {
-            if (raf.length() == 0) {
-                escribir(raf, "[\n" + reg + FIN_FICHERO);
-            } else {
-                // quita "\n]\n" y añade el registro nuevo
-                if (raf.length() < FIN_FICHERO.length()
-                        || !colaCoincide(raf, raf.length() - FIN_FICHERO.length(), FIN_FICHERO)) {
-                    throw new FormatoInesperado("Fichero de registro con formato inesperado: " + f);
-                }
-                raf.setLength(raf.length() - FIN_FICHERO.length());
-                raf.seek(raf.length());
-                escribir(raf, ",\n" + reg + FIN_FICHERO);
+        try (RandomAccessFile raf = new RandomAccessFile(f, "rw")) {
+            long len = raf.length();
+            String texto = linea + "\n";
+            if (len > 0) {
+                raf.seek(len - 1);
+                if (raf.read() != '\n') texto = "\n" + texto; // línea anterior cortada por un cierre brusco
             }
+            raf.seek(len);
+            raf.write(texto.getBytes(StandardCharsets.UTF_8));
+            raf.getFD().sync();
         }
     }
 
-    private void anadirAccion(File f, Date ahora, String accion) throws IOException {
-        String cola = FIN_SESION + FIN_FICHERO;
-        try (RandomAccessFile raf = abrir(f)) {
-            long fin = raf.length() - cola.length();
-            if (fin < 0 || !colaCoincide(raf, fin, cola)) {
-                throw new FormatoInesperado("Fichero de registro con formato inesperado: " + f);
+    // --------------------------------------------------------- exportación
+
+    /** Convierte un fichero .jsonl del día en un array JSON de documentos (uno por sesión). */
+    public String exportar(File jsonl) throws IOException {
+        Map<String, Sesion> sesiones = leer(jsonl);
+        StringBuilder out = new StringBuilder("[");
+        boolean primera = true;
+        for (Sesion s : sesiones.values()) {
+            if (!primera) out.append(',');
+            primera = false;
+            out.append('\n').append(s.documento());
+        }
+        return out.append(sesiones.isEmpty() ? "]" : "\n]").toString();
+    }
+
+    /** Escribe en {@code destino} la exportación de todos los ficheros de registro. */
+    public void exportarTodo(File destino) throws IOException {
+        StringBuilder out = new StringBuilder("[");
+        boolean primera = true;
+        for (File f : ficheros()) {
+            for (Sesion s : leer(f).values()) {
+                if (!primera) out.append(',');
+                primera = false;
+                out.append('\n').append(s.documento());
             }
-            raf.setLength(fin);
-            raf.seek(fin);
-            escribir(raf, ",\n      " + accionJson(ahora, accion) + cola);
+        }
+        out.append(primera ? "]" : "\n]");
+        try (java.io.FileOutputStream fos = new java.io.FileOutputStream(destino)) {
+            fos.write(out.toString().getBytes(StandardCharsets.UTF_8));
+            fos.getFD().sync();
         }
     }
 
-    /** Renombra un fichero dañado para conservarlo y poder empezar uno nuevo con el mismo nombre. */
-    private static void apartar(File f) {
-        File destino = new File(f.getParentFile(), f.getName() + ".danado-" + System.currentTimeMillis());
-        //noinspection ResultOfMethodCallIgnored
-        f.renameTo(destino);
+    /** Comprueba la cadena de hashes de todas las sesiones del fichero. */
+    public boolean verificarCadena(File jsonl) throws IOException {
+        for (Sesion s : leer(jsonl).values()) {
+            String prev = HASH_INICIAL;
+            for (String ev : s.eventos) {
+                int i = ev.lastIndexOf(",\"hash_anterior\":\"");
+                if (i < 0) return false;
+                String base = ev.substring(0, i) + "}";
+                String hashAnt = ev.substring(i + 18, i + 18 + 64);
+                String hash = ev.substring(ev.length() - 66, ev.length() - 2);
+                if (!hashAnt.equals(prev) || !sha256(prev + base).equals(hash)) return false;
+                prev = hash;
+            }
+        }
+        return true;
     }
 
-    private static boolean colaCoincide(RandomAccessFile raf, long pos, String cola) throws IOException {
-        byte[] esperado = cola.getBytes(StandardCharsets.UTF_8);
-        byte[] real = new byte[esperado.length];
-        raf.seek(pos);
-        raf.readFully(real);
-        return java.util.Arrays.equals(esperado, real);
+    private static final class Sesion {
+        String cabecera;       // objeto JSON sin cerrar la llave final
+        String sonda = null;
+        String fin = null;
+        final List<String> eventos = new ArrayList<>();
+
+        String documento() {
+            StringBuilder b = new StringBuilder();
+            String cab = cabecera.substring(0, cabecera.length() - 1);
+            b.append("{\"version\":\"").append(VERSION_FORMATO).append("\",\"sesion\":");
+            // fin y motivo van tras "inicio" para que se lea como el resto del formato
+            if (fin != null) {
+                int ap = cab.indexOf(",\"aplicacion\"");
+                cab = cab.substring(0, ap) + "," + fin.substring(1, fin.length() - 1) + cab.substring(ap);
+            }
+            b.append(cab);
+            if (sonda != null && !sonda.equals("null")) b.append(",\"sonda\":").append(sonda);
+            b.append("},\n \"eventos\":[");
+            for (int i = 0; i < eventos.size(); i++) {
+                b.append(i == 0 ? "\n  " : ",\n  ").append(eventos.get(i));
+            }
+            b.append(eventos.isEmpty() ? "]}" : "\n ]}");
+            return b.toString();
+        }
     }
 
-    private static RandomAccessFile abrir(File f) throws IOException {
-        return new RandomAccessFile(f, "rw");
+    private static Map<String, Sesion> leer(File f) throws IOException {
+        Map<String, Sesion> sesiones = new LinkedHashMap<>();
+        if (!f.exists()) return sesiones;
+        byte[] bytes = java.nio.file.Files.readAllBytes(f.toPath());
+        String contenido = new String(bytes, StandardCharsets.UTF_8);
+        for (String l : contenido.split("\n")) {
+            // Formato fijo: {"t":"X","s":"<uuid>","d":<json>}  — las líneas cortadas se ignoran
+            if (l.length() < 50 || !l.startsWith("{\"t\":\"") || !l.endsWith("}")) continue;
+            char t = l.charAt(6);
+            int ini = l.indexOf("\"s\":\"");
+            int d = l.indexOf("\",\"d\":", ini);
+            if (ini != 9 || d < 0) continue;
+            String sid = l.substring(ini + 5, d);
+            String datos = l.substring(d + 6, l.length() - 1);
+            Sesion s = sesiones.get(sid);
+            if (t == 'S') {
+                if (s == null) { s = new Sesion(); sesiones.put(sid, s); }
+                s.cabecera = datos;
+            } else if (s != null) {
+                if (t == 'E') s.eventos.add(datos);
+                else if (t == 'P') s.sonda = datos;
+                else if (t == 'F') s.fin = datos;
+            }
+        }
+        return sesiones;
     }
 
-    private static void escribir(RandomAccessFile raf, String texto) throws IOException {
-        raf.write(texto.getBytes(StandardCharsets.UTF_8));
-        raf.getFD().sync();
+    // -------------------------------------------------------------- JSON
+
+    private static StringBuilder campo(StringBuilder b, String clave, String valor) {
+        b.append(cadena(clave)).append(':').append(valor == null ? "null" : cadena(valor));
+        return b;
     }
 
-    private static String accionJson(Date ahora, String accion) {
-        return "{\"hora\": " + cadena(formato("HH:mm:ss", ahora))
-                + ", \"accion\": " + cadena(accion) + "}";
+    private static String valor(Object v) {
+        if (v == null) return "null";
+        if (v instanceof Boolean) return v.toString();
+        if (v instanceof Number) {
+            double dv = ((Number) v).doubleValue();
+            return (Double.isNaN(dv) || Double.isInfinite(dv)) ? "null" : v.toString();
+        }
+        return cadena(v.toString());
+    }
+
+    private static String iso(Date d) {
+        String s = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.ROOT).format(d); // +0100
+        return s.substring(0, s.length() - 2) + ":" + s.substring(s.length() - 2);
     }
 
     private static String formato(String patron, Date d) {
         return new SimpleDateFormat(patron, Locale.ROOT).format(d);
+    }
+
+    private static String sha256(String s) {
+        try {
+            byte[] h = MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(64);
+            for (byte x : h) sb.append(String.format("%02x", x));
+            return sb.toString();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Cadena JSON con comillas y escapes. */

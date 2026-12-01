@@ -12,7 +12,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.client.GXDLMSReader;
 import com.celnet.syncro.objects.params.DateReader;
@@ -53,16 +55,18 @@ public class DateActivity extends AppCompatActivity {
             progressBar.setVisibility(View.VISIBLE);
 
             new Thread(() -> {
+                String serie = null;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(DateActivity.this);
+                    serie = res.serialNumber;
 
                     String date = DateReader.readDate(res.reader);
 
-                    AuditLog.log(DateActivity.this, "LECTURA DE FECHA Y HORA", res.serialNumber);
+                    auditarLectura(serie, date, null);
 
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
@@ -75,6 +79,7 @@ public class DateActivity extends AppCompatActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditarLectura(serie, null, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnReadDate.setEnabled(true);
@@ -89,5 +94,18 @@ public class DateActivity extends AppCompatActivity {
             }).start();
         });
 
+    }
+
+    /** Auditoría de la lectura de fecha y hora (éxito o fallo). Anota la hora que tenía el contador. */
+    private void auditarLectura(String serie, String fechaContador, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.CLOCK_READ)
+                .descripcion("Lectura de fecha y hora del contador")
+                .contador(serie, "DLMS");
+        if (error == null) {
+            ev.detalle("fecha_contador", fechaContador);
+        } else {
+            ev.fallo("READ_FAILED", error.getMessage());
+        }
+        ev.registrar();
     }
 }

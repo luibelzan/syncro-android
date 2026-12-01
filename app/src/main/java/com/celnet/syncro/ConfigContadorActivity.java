@@ -7,6 +7,9 @@ import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import com.celnet.syncro.audit.AuditEvento;
+import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
@@ -150,6 +153,14 @@ public class ConfigContadorActivity extends BaseActivity {
                 .indexOf(spinnerAddressSize.getText().toString());
         int selectedAddrSize = indexToAddressSize(posicionAddrSize);
 
+        // Valores anteriores, para anotar solo lo que cambia
+        String prevPassword = prefs.getString(KEY_PASSWORD, DEFAULT_PASSWORD);
+        String prevAuth     = prefs.getString(KEY_AUTHENTICATION, DEFAULT_AUTHENTICATION);
+        int prevClient      = prefs.getInt(KEY_CLIENT_ADDRESS,  DEFAULT_CLIENT_ADDRESS);
+        int prevLogical     = prefs.getInt(KEY_LOGICAL_DEVICE,  DEFAULT_LOGICAL_DEVICE);
+        int prevPhysical    = prefs.getInt(KEY_PHYSICAL_DEVICE, DEFAULT_PHYSICAL_DEVICE);
+        int prevAddrSize    = prefs.getInt(KEY_ADDRESS_SIZE,    DEFAULT_ADDRESS_SIZE);
+
         prefs.edit()
                 .putString(KEY_PASSWORD,        password)
                 .putString(KEY_AUTHENTICATION,  selectedAuth)
@@ -159,7 +170,57 @@ public class ConfigContadorActivity extends BaseActivity {
                 .putInt(KEY_ADDRESS_SIZE,        selectedAddrSize)
                 .apply();
 
+        auditarCambios(!password.equals(prevPassword),
+                prevAuth, selectedAuth,
+                prevClient, clientAddress,
+                prevLogical, logicalDevice,
+                prevPhysical, physicalDevice,
+                prevAddrSize, selectedAddrSize);
+
         return true;
+    }
+
+    /**
+     * Auditoría de la configuración DLMS: solo se anota si algo cambió y, de cada campo
+     * modificado, el valor anterior y el nuevo. De la contraseña únicamente que se modificó.
+     */
+    private void auditarCambios(boolean passwordCambiada,
+                                String authAnt, String authNue,
+                                int clienteAnt, int clienteNue,
+                                int logicoAnt, int logicoNue,
+                                int fisicoAnt, int fisicoNue,
+                                int tamAnt, int tamNue) {
+        java.util.List<String> campos = new java.util.ArrayList<>();
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.DLMS_CONFIG_UPDATE)
+                .descripcion("Cambio de la configuración de comunicación DLMS");
+
+        if (passwordCambiada) {
+            campos.add("password");
+            ev.detalle("password_modificada", true);
+        }
+        if (!authAnt.equalsIgnoreCase(authNue)) {
+            campos.add("authentication");
+            ev.detalle("authentication_anterior", authAnt).detalle("authentication_nuevo", authNue);
+        }
+        if (clienteAnt != clienteNue) {
+            campos.add("client_address");
+            ev.detalle("client_address_anterior", clienteAnt).detalle("client_address_nuevo", clienteNue);
+        }
+        if (logicoAnt != logicoNue) {
+            campos.add("logical_device");
+            ev.detalle("logical_device_anterior", logicoAnt).detalle("logical_device_nuevo", logicoNue);
+        }
+        if (fisicoAnt != fisicoNue) {
+            campos.add("physical_device");
+            ev.detalle("physical_device_anterior", fisicoAnt).detalle("physical_device_nuevo", fisicoNue);
+        }
+        if (tamAnt != tamNue) {
+            campos.add("address_size");
+            ev.detalle("address_size_anterior", tamAnt).detalle("address_size_nuevo", tamNue);
+        }
+
+        if (campos.isEmpty()) return; // se pulsó guardar sin cambiar nada
+        ev.detalle("campos_modificados", android.text.TextUtils.join(",", campos)).registrar();
     }
 
     // --- Helpers dropdown Address Size ---

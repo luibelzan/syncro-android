@@ -17,7 +17,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.curvas.CurvaCorrienteFila;
 import com.celnet.syncro.models.curvas.CurvaEnergiaFaseFila;
@@ -143,6 +145,9 @@ public class CurvasActivity extends BaseActivity {
                         intent.putExtra("cntId", res.serie);
                         intent.putParcelableArrayListExtra("datos_curva_tabla", res.filas);
 
+                        auditarLectura(tipoFinal, "IEC-870", res.serie, fechaInicio, fechaFin,
+                                res.filas == null ? 0 : res.filas.size(), null);
+
                         runOnUiThread(() -> {
                             progressBar.setVisibility(View.GONE);
                             btnNext.setEnabled(true);
@@ -152,6 +157,7 @@ public class CurvasActivity extends BaseActivity {
                         });
                     } catch (Exception e) {
                         e.printStackTrace();
+                        auditarLectura(tipoFinal, "IEC-870", null, fechaInicio, fechaFin, 0, e);
                         runOnUiThread(() -> {
                             progressBar.setVisibility(View.GONE);
                             btnNext.setEnabled(true);
@@ -169,12 +175,15 @@ public class CurvasActivity extends BaseActivity {
             }
 
             new Thread(() -> {
+                String serie = null;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(CurvasActivity.this);
+                    serie = res.serialNumber;
+                    int registros;
 
                     Intent intent = new Intent(CurvasActivity.this, ResultadosCurvasActivity.class);
                     intent.putExtra("tipoCurva", tipoFinal.name());
@@ -183,21 +192,24 @@ public class CurvasActivity extends BaseActivity {
                     if (tipoFinal == TipoCurva.INCREMENTAL_S02) {
                         ArrayList<CurvaFila> datos = LoadProfileReader.leerCurvaCarga(res.reader, fechaInicio, fechaFin);
                         intent.putParcelableArrayListExtra("datos_curva_tabla", datos);
+                        registros = datos.size();
                     } else if (tipoFinal == TipoCurva.VOLTAGE_S44) {
                         ArrayList<CurvaVoltajeFila> datos = LoadProfileReader.leerCurvaVoltaje(res.reader, fechaInicio, fechaFin);
                         intent.putParcelableArrayListExtra("datos_curva_voltaje", datos);
+                        registros = datos.size();
                     } else if (tipoFinal == TipoCurva.CURRENT_S45) {
                         ArrayList<CurvaCorrienteFila> datos = LoadProfileReader.leerCurvaCorriente(res.reader, fechaInicio, fechaFin);
                         intent.putParcelableArrayListExtra("datos_curva_corriente", datos);
+                        registros = datos.size();
                     } else {
                         ArrayList<CurvaEnergiaFaseFila> datos = LoadProfileReader.leerCurvaEnergiaPorFase(res.reader, fechaInicio, fechaFin);
                         intent.putParcelableArrayListExtra("datos_curva_energia_fase", datos);
+                        registros = datos.size();
                     }
 
                     conn.close();
 
-                    AuditLog.log(CurvasActivity.this, "LECTURA DE CURVA " + tipoFinal
-                            + " DEL " + fechaInicio + " AL " + fechaFin, res.serialNumber);
+                    auditarLectura(tipoFinal, "DLMS", serie, fechaInicio, fechaFin, registros, null);
 
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
@@ -209,6 +221,7 @@ public class CurvasActivity extends BaseActivity {
 
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditarLectura(tipoFinal, "DLMS", serie, fechaInicio, fechaFin, 0, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnNext.setEnabled(true);
@@ -227,6 +240,23 @@ public class CurvasActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /** Auditoría de la lectura de una curva (éxito o fallo). Las fechas se anotan como yyyy-MM-dd. */
+    private void auditarLectura(TipoCurva tipo, String protocolo, String serie,
+                                String fechaInicio, String fechaFin, int registros, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.LOAD_PROFILE_READ)
+                .descripcion("Lectura de curva " + tipo)
+                .contador(serie, protocolo)
+                .detalle("tipo_curva", tipo.name())
+                .detalle("fecha_inicio", fechaInicio.replace('/', '-'))
+                .detalle("fecha_fin", fechaFin.replace('/', '-'));
+        if (error == null) {
+            ev.detalle("registros", registros);
+        } else {
+            ev.fallo("READ_FAILED", error.getMessage());
+        }
+        ev.registrar();
     }
 
     private boolean validarFechas(EditText editFechaInicio,

@@ -15,7 +15,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.cierres.CierreEnCursoFila;
 import com.celnet.syncro.models.cierres.CierreFila;
@@ -160,12 +162,15 @@ public class CierresActivity extends BaseActivity {
 
             // 🔹 Hilo secundario para evitar NetworkOnMainThreadException
             new Thread(() -> {
+                String serie = null;
+                int registros = 0;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(CierresActivity.this);
+                    serie = res.serialNumber;
 
                     // Leer curvas
                     if (tipoCierre.equals("Diarios (S05)")) {
@@ -176,6 +181,7 @@ public class CierresActivity extends BaseActivity {
                         } else {
                             datos = DailyBillingS05.leerS05(res.reader, fechaInicio, fechaFin, contratoFinal);
                         }
+                        registros = datos.size();
 
                         runOnUiThread(() -> {
                             progressBar.setVisibility(View.GONE);
@@ -194,6 +200,7 @@ public class CierresActivity extends BaseActivity {
                         } else {
                             datos = MonthlyBillingS04.leerS04(res.reader, fechaInicio, fechaFin, contratoFinal);
                         }
+                        registros = datos.size();
 
                         runOnUiThread(() -> {
                             progressBar.setVisibility(View.GONE);
@@ -212,6 +219,7 @@ public class CierresActivity extends BaseActivity {
                         } else {
                             datos = CurrentBillingReader.readCurrentBilling(res.reader, contratoFinal);
                         }
+                        registros = datos.size();
 
                         runOnUiThread(() -> {
                             progressBar.setVisibility(View.GONE);
@@ -223,15 +231,12 @@ public class CierresActivity extends BaseActivity {
                         });
                     }
 
-                    boolean enCurso = tipoCierre.equals("Actuales (S27)");
-                    AuditLog.log(CierresActivity.this, "LECTURA DE CIERRES "
-                                    + tipoCierre.toUpperCase(Locale.ROOT) + " "
-                                    + (posicionContratoFinal == 3 ? "DE TODOS LOS CONTRATOS"
-                                    : "DEL CONTRATO " + contratoFinal)
-                                    + (enCurso ? "" : " DEL " + fechaInicio + " AL " + fechaFin),
-                            res.serialNumber);
+                    auditarLectura(tipoCierre, posicionContratoFinal == 3 ? "TODOS" : String.valueOf(contratoFinal),
+                            fechaInicio, fechaFin, serie, registros, null);
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditarLectura(tipoCierre, posicionContratoFinal == 3 ? "TODOS" : String.valueOf(contratoFinal),
+                            fechaInicio, fechaFin, serie, 0, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         reactivarControles(btnNext, spinnerTipoCierre, spinnerContrato, editFechaInicio, editFechaFin);
@@ -249,6 +254,32 @@ public class CierresActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /**
+     * Auditoría de la lectura de cierres (éxito o fallo). tipoCierre se anota como S05, S04 o S27;
+     * las fechas (no aplican a S27) como yyyy-MM-dd.
+     */
+    private void auditarLectura(String tipoCierre, String contrato, String fechaInicio,
+                                String fechaFin, String serie, int registros, Exception error) {
+        int a = tipoCierre.indexOf('('), b = tipoCierre.indexOf(')');
+        String codigo = (a >= 0 && b > a) ? tipoCierre.substring(a + 1, b) : tipoCierre;
+
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.BILLING_READ)
+                .descripcion("Lectura de cierres " + tipoCierre)
+                .contador(serie, "DLMS")
+                .detalle("tipo_cierre", codigo)
+                .detalle("contrato", contrato);
+        if (!codigo.equals("S27")) {
+            ev.detalle("fecha_inicio", fechaInicio.replace('/', '-'))
+                    .detalle("fecha_fin", fechaFin.replace('/', '-'));
+        }
+        if (error == null) {
+            ev.detalle("registros", registros);
+        } else {
+            ev.fallo("READ_FAILED", error.getMessage());
+        }
+        ev.registrar();
     }
 
     private void reactivarControles(ExtendedFloatingActionButton btnNext,

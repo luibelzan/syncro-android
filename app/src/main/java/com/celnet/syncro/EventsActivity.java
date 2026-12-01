@@ -18,7 +18,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.events.EventFila;
 import com.celnet.syncro.objects.events.CommonEventLog;
@@ -229,12 +231,14 @@ public class EventsActivity extends BaseActivity {
             if (cbSecurityFailed.isChecked()) eventosSeleccionados.add(12);
 
             new Thread(() -> {
+                String serie = null;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(EventsActivity.this);
+                    serie = res.serialNumber;
 
                     ArrayList<EventFila> datos = new ArrayList<>();
                     List<String> tiposConError = new ArrayList<>();
@@ -262,16 +266,8 @@ public class EventsActivity extends BaseActivity {
                         }
                     }
 
-                    StringBuilder tiposLeidos = new StringBuilder();
-                    for (Integer ev : eventosSeleccionados) {
-                        if (tiposLeidos.length() > 0) tiposLeidos.append(", ");
-                        tiposLeidos.append(nombreTipoEvento(ev));
-                    }
-                    AuditLog.log(EventsActivity.this, "LECTURA DE EVENTOS [" + tiposLeidos + "] DEL "
-                                    + fechaInicio + " AL " + fechaFin
-                                    + (tiposConError.isEmpty() ? ""
-                                    : " (CON ERROR EN " + tiposConError.size() + " TIPO(S))"),
-                            res.serialNumber);
+                    auditarLectura(serie, eventosSeleccionados, tiposConError,
+                            fechaInicio, fechaFin, datos.size(), null);
 
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
@@ -292,6 +288,8 @@ public class EventsActivity extends BaseActivity {
 
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditarLectura(serie, eventosSeleccionados, null,
+                            fechaInicio, fechaFin, 0, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnNext.setEnabled(true);
@@ -310,6 +308,35 @@ public class EventsActivity extends BaseActivity {
             }).start();
 
         });
+    }
+
+    /**
+     * Auditoría de la lectura de eventos. Resultado: SUCCESS si se leyeron todos los tipos
+     * pedidos, PARTIAL si alguno falló, FAILURE si no hubo conexión. Fechas como yyyy-MM-dd.
+     */
+    private void auditarLectura(String serie, List<Integer> tipos, List<String> tiposConError,
+                                String fechaInicio, String fechaFin, int registros, Exception error) {
+        StringBuilder pedidos = new StringBuilder();
+        for (Integer t : tipos) {
+            if (pedidos.length() > 0) pedidos.append(", ");
+            pedidos.append(nombreTipoEvento(t));
+        }
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.EVENT_LOG_READ)
+                .descripcion("Lectura de registros de eventos")
+                .contador(serie, "DLMS")
+                .detalle("tipos_solicitados", pedidos.toString())
+                .detalle("fecha_inicio", fechaInicio.replace('/', '-'))
+                .detalle("fecha_fin", fechaFin.replace('/', '-'));
+        if (error != null) {
+            ev.fallo("READ_FAILED", error.getMessage());
+        } else {
+            ev.detalle("registros", registros);
+            if (tiposConError != null && !tiposConError.isEmpty()) {
+                ev.detalle("tipos_con_error", tiposConError.size());
+                ev.parcial("EVENT_TYPE_READ_FAILED", String.join("; ", tiposConError));
+            }
+        }
+        ev.registrar();
     }
 
     private String nombreTipoEvento(int index) {

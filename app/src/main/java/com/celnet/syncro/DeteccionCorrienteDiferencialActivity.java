@@ -11,7 +11,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.parameters.DifferentialCurrentDetectionInfo;
 import com.celnet.syncro.objects.params.DifferentialCurrentDetectionReader;
@@ -62,6 +64,7 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
         ConnectionConfig config = SessionManager.getInstance().getConnectionConfig();
 
         new Thread(() -> {
+            String serie = null;
             DLMSConnection conn = null;
             try {
                 conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
@@ -69,11 +72,12 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(this);
+                serie = res.serialNumber;
                 DifferentialCurrentDetectionInfo datos =
                         DifferentialCurrentDetectionReader.leerDifferentialCurrentDetection(res.reader);
 
                 AppLogger.i("DifferentialCurrent", "Resultado lectura:\n" + datos.toString());
-                AuditLog.log(this, "LECTURA DE DETECCION DE CORRIENTE DIFERENCIAL", res.serialNumber);
+                auditarLectura(serie, null);
 
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
@@ -92,6 +96,7 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
+                auditarLectura(serie, e);
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
@@ -125,6 +130,7 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
         btnProgramar.setEnabled(false);
 
         new Thread(() -> {
+            String serie = null;
             DLMSConnection conn = null;
             try {
                 conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
@@ -132,13 +138,12 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(this);
+                serie = res.serialNumber;
 
                 DifferentialCurrentDetectionWriter.programarDifferentialCurrentDetection(
                         res.reader, umbralVariacion, umbralTiempo, umbralCorrienteMinima);
 
-                AuditLog.log(this, "PROGRAMACION DE DETECCION DE CORRIENTE DIFERENCIAL [UMBRAL DE VARIACION "
-                        + umbralVariacion + ", UMBRAL DE TIEMPO " + umbralTiempo
-                        + ", CORRIENTE MINIMA " + umbralCorrienteMinima + "]", res.serialNumber);
+                auditarProgramacion(serie, umbralVariacion, umbralTiempo, umbralCorrienteMinima, null);
 
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
@@ -150,7 +155,7 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
-                AuditLog.log(this, "ERROR AL PROGRAMAR DETECCION DE CORRIENTE DIFERENCIAL");
+                auditarProgramacion(serie, umbralVariacion, umbralTiempo, umbralCorrienteMinima, e);
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
@@ -161,6 +166,28 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
                 if (conn != null) conn.close();
             }
         }).start();
+    }
+
+    /** Auditoría de la lectura de la detección de corriente diferencial (éxito o fallo). */
+    private void auditarLectura(String serie, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.DIFF_CURRENT_READ)
+                .descripcion("Lectura de detección de corriente diferencial")
+                .contador(serie, "DLMS");
+        if (error != null) ev.fallo("READ_FAILED", error.getMessage());
+        ev.registrar();
+    }
+
+    /** Auditoría de la programación (escritura en el contador): umbrales enviados y resultado. */
+    private void auditarProgramacion(String serie, double umbralVariacion, int umbralTiempo,
+                                     double corrienteMinima, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.DIFF_CURRENT_PROGRAM)
+                .descripcion("Programación de detección de corriente diferencial")
+                .contador(serie, "DLMS")
+                .detalle("umbral_variacion", umbralVariacion)
+                .detalle("umbral_tiempo", umbralTiempo)
+                .detalle("corriente_minima", corrienteMinima);
+        if (error != null) ev.fallo("WRITE_FAILED", error.getMessage());
+        ev.registrar();
     }
 
     private Double parseDoubleSeguro(String texto) {
