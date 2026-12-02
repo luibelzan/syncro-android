@@ -111,8 +111,10 @@ public class ViewContract {
         // ── Activado ──────────────────────────────────────────────────────────
         sb.append("Activado:\n");
         try {
-            // 0.1.94.34.130.255 atributo 1 devuelve array de 3 datetimes:
-            // [0] = activación actual, [1] = anterior, [2] = sin programar (FF)
+            // 1.0.94.34.130.255 atributo 2: array de 3 datetimes con las últimas activaciones
+            // del calendario. NO están ordenados por antigüedad: en un contador real llegó
+            // [01/12/2026 12:31, 19/05/2026 14:30, 02/12/2026 11:55], y la más reciente era la
+            // tercera. Se muestra la más reciente de las que tienen fecha, no la primera.
             GXDLMSData activationData = new GXDLMSData("1.0.94.34.130.255");
             reader.read(activationData, 2);
             Object raw = activationData.getValue();
@@ -122,13 +124,18 @@ public class ViewContract {
             else if (raw instanceof List) arr = ((List<?>) raw).toArray();
 
             GXDateTime dt = null;
-            if (arr != null && arr.length > 0) {
-                Object first = arr[0];
-                if (first instanceof byte[]) {
-                    dt = (GXDateTime) gurux.dlms.GXDLMSClient
-                            .changeType((byte[]) first, gurux.dlms.enums.DataType.DATETIME);
-                } else if (first instanceof GXDateTime) {
-                    dt = (GXDateTime) first;
+            if (arr != null) {
+                for (Object item : arr) {
+                    GXDateTime candidato = aGxDateTime(item);
+                    if ("FFFFFFFFFFFFFFFFFW".equals(formatDateTime(candidato))) continue;
+                    try {
+                        if (dt == null || candidato.getMeterCalendar().getTimeInMillis()
+                                > dt.getMeterCalendar().getTimeInMillis()) {
+                            dt = candidato;
+                        }
+                    } catch (Exception ignored) {
+                        // fecha no interpretable: se descarta
+                    }
                 }
             }
 
@@ -285,6 +292,18 @@ public class ViewContract {
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private static GXDateTime aGxDateTime(Object item) {
+        try {
+            if (item instanceof GXDateTime) return (GXDateTime) item;
+            if (item instanceof byte[]) {
+                return (GXDateTime) gurux.dlms.GXDLMSClient
+                        .changeType((byte[]) item, gurux.dlms.enums.DataType.DATETIME);
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
 
     private static String formatDateTime(GXDateTime dt) {
         if (dt == null) return "FFFFFFFFFFFFFFFFFW";
