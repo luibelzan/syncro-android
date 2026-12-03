@@ -40,6 +40,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 
@@ -156,6 +157,26 @@ public class Utils {
     // =========================
     // PARSEAR FECHAS XML
     // =========================
+    private static final java.time.ZoneId ZONA_CONTADOR = java.time.ZoneId.of("Europe/Madrid");
+
+    private static final DateTimeFormatter SALIDA_FECHA =
+            DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS");
+
+    private static final DateTimeFormatter[] FORMATOS_FECHA = new DateTimeFormatter[] {
+            // 2026/01/03 00:00:00.000W
+            DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss.SSS'W'", Locale.ENGLISH),
+            // 2026/08/24 14:00:00.000S
+            DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss.SSS'S'", Locale.ENGLISH),
+            // 2026/03/11 04:30:00
+            DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss", Locale.ENGLISH),
+            // 4/27/26 12:00:00 AM
+            DateTimeFormatter.ofPattern("M/d/yy h:mm:ss a", Locale.ENGLISH),
+            // 18/5/26 0:00:00
+            DateTimeFormatter.ofPattern("d/M/yy H:mm:ss", Locale.ENGLISH),
+            // 2026/18/05 00:00:00.000W
+            DateTimeFormatter.ofPattern("yyyy/dd/MM HH:mm:ss.SSS'W'", Locale.ENGLISH)
+    };
+
     public static String convertirFecha(String fechaEntrada) {
 
         if (fechaEntrada == null || fechaEntrada.isEmpty()) {
@@ -166,39 +187,22 @@ public class Utils {
             return fechaEntrada;
         }
 
-        DateTimeFormatter outputFormatter =
-                DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS");
+        // Si la fecha ya trae la estación (W/S) se respeta tal cual.
+        char ultimo = fechaEntrada.charAt(fechaEntrada.length() - 1);
+        boolean traeEstacion = (ultimo == 'W' || ultimo == 'S');
 
-        DateTimeFormatter[] formatos = new DateTimeFormatter[] {
-
-                // 2026/01/03 00:00:00.000W
-                DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss.SSS'W'"),
-
-                // 2026/08/24 14:00:00.000S
-                DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss.SSS'S'"),
-
-                // 2026/03/11 04:30:00
-                DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss"),
-
-                // 4/27/26 12:00:00 AM
-                DateTimeFormatter.ofPattern("M/d/yy h:mm:ss a"),
-
-                // 18/5/26 0:00:00
-                DateTimeFormatter.ofPattern("d/M/yy H:mm:ss"),
-
-                // 2026/18/05 00:00:00.000W
-                DateTimeFormatter.ofPattern("yyyy/dd/MM HH:mm:ss.SSS'W'")
-
-        };
-
-        for (DateTimeFormatter formatter : formatos) {
-
+        for (DateTimeFormatter formatter : FORMATOS_FECHA) {
             try {
+                LocalDateTime fecha = LocalDateTime.parse(fechaEntrada, formatter);
 
-                LocalDateTime fecha =
-                        LocalDateTime.parse(fechaEntrada, formatter);
+                // Sin sufijo: se deduce de si esa fecha está en horario de verano.
+                char estacion = traeEstacion
+                        ? ultimo
+                        : (ZONA_CONTADOR.getRules()
+                        .isDaylightSavings(fecha.atZone(ZONA_CONTADOR).toInstant())
+                        ? 'S' : 'W');
 
-                return fecha.format(outputFormatter) + "S";
+                return fecha.format(SALIDA_FECHA) + estacion;
 
             } catch (DateTimeParseException e) {
                 // probar siguiente formato
