@@ -15,10 +15,12 @@ public enum AuditTipo {
 
     // Configuración
     DLMS_CONFIG_UPDATE(AuditEvento.Categoria.CONFIGURACION, AuditEvento.Nivel.WARN),
+    FTP_CONFIG_UPDATE(AuditEvento.Categoria.CONFIGURACION, AuditEvento.Nivel.WARN),
 
     // Lectura
     LOAD_PROFILE_READ(AuditEvento.Categoria.LECTURA, AuditEvento.Nivel.INFO),
     DIFF_CURRENT_READ(AuditEvento.Categoria.LECTURA, AuditEvento.Nivel.INFO),
+    ICP_STATE_READ(AuditEvento.Categoria.LECTURA, AuditEvento.Nivel.INFO),
     EVENT_LOG_READ(AuditEvento.Categoria.LECTURA, AuditEvento.Nivel.INFO),
     CLOCK_READ(AuditEvento.Categoria.LECTURA, AuditEvento.Nivel.INFO),
     BILLING_READ(AuditEvento.Categoria.LECTURA, AuditEvento.Nivel.INFO),

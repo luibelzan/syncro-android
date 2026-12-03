@@ -12,7 +12,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.parameters.ControlModeResult;
 import com.celnet.syncro.objects.params.ControlDisconnectMode;
@@ -48,12 +50,15 @@ public class IcpActivity extends AppCompatActivity {
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
+                String serie = null;
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(IcpActivity.this);
+                    serie = res.serialNumber;
 
                     ControlModeResult result = ControlDisconnectMode.readControlDisconnectMode(res.reader, conn.getClient());
 
-                    AuditLog.log(IcpActivity.this, "LECTURA DE ESTADO DE ICP", res.serialNumber);
+                    // readControlDisconnectMode no lanza: devuelve success=false si falla la lectura.
+                    auditarLectura(serie, result, null);
 
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
@@ -71,6 +76,7 @@ public class IcpActivity extends AppCompatActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditarLectura(serie, null, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnIcpStatus.setEnabled(true);
@@ -88,5 +94,24 @@ public class IcpActivity extends AppCompatActivity {
             Intent intent = new Intent(IcpActivity.this, IcpExecuteActivity.class);
             startActivity(intent);
         });
+    }
+
+    /**
+     * Auditoría de la lectura del estado del ICP (relé de corte). Distingue tres casos:
+     * éxito, lectura fallida (el lector devuelve success=false) y fallo de conexión (excepción).
+     */
+    private void auditarLectura(String serie, ControlModeResult result, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.ICP_STATE_READ)
+                .descripcion("Lectura del estado del ICP")
+                .contador(serie, "DLMS");
+        if (error != null) {
+            ev.fallo("CONNECTION_FAILED", error.getMessage());
+        } else if (result == null || !result.success) {
+            ev.fallo("READ_FAILED", result != null ? result.mensaje : null);
+        } else {
+            ev.detalle("estado_rele", result.estadoFinal)
+                    .detalle("modo_control", result.modoControl);
+        }
+        ev.registrar();
     }
 }
