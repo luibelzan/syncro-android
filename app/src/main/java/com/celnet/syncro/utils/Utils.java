@@ -213,6 +213,49 @@ public class Utils {
                 "Formato de fecha no soportado: " + fechaEntrada);
     }
 
+    /** 'S' si el estado del reloj del propio dato indica horario de verano activo; si no, 'W'. */
+    public static char estacionDeReloj(GXDateTime dt) {
+        return (dt != null
+                && dt.getStatus() != null
+                && dt.getStatus().contains(gurux.dlms.enums.ClockStatus.DAYLIGHT_SAVE_ACTIVE))
+                ? 'S' : 'W';
+    }
+
+    /**
+     * Fecha de una columna de reloj de un perfil de carga como "yyyy/MM/dd HH:mm:ss.000S|W".
+     * La letra sale del estado del reloj del propio dato, sin calcularla.
+     */
+    public static String formatearFechaDlms(Object valor) {
+        if (valor == null) return "-";
+        if (!(valor instanceof GXDateTime)) return valor.toString();
+
+        final String VACIA = "FFFFFFFFFFFFFFFFFW";
+        GXDateTime dt = (GXDateTime) valor;
+
+        java.util.Set<gurux.dlms.enums.DateTimeSkips> skips = dt.getSkip();
+        if (skips != null
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.YEAR)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.MONTH)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.DAY)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.HOUR)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.MINUTE)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.SECOND)) {
+            return VACIA;
+        }
+
+        java.util.Calendar c = dt.getMeterCalendar();
+        if (c == null) return VACIA;
+
+        return String.format(java.util.Locale.US, "%04d/%02d/%02d %02d:%02d:%02d.000%c",
+                c.get(java.util.Calendar.YEAR),
+                c.get(java.util.Calendar.MONTH) + 1,
+                c.get(java.util.Calendar.DAY_OF_MONTH),
+                c.get(java.util.Calendar.HOUR_OF_DAY),
+                c.get(java.util.Calendar.MINUTE),
+                c.get(java.util.Calendar.SECOND),
+                estacionDeReloj(dt));
+    }
+
 
     // =========================
 // SUBIDA SFTP

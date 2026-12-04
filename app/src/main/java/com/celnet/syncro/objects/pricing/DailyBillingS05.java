@@ -3,6 +3,7 @@ package com.celnet.syncro.objects.pricing;
 import com.celnet.syncro.client.GXDLMSReader;
 import com.celnet.syncro.models.cierres.CierreFila;
 import com.celnet.syncro.utils.AppLogger;
+import com.celnet.syncro.utils.Utils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -95,7 +96,7 @@ public class DailyBillingS05 {
                 for (Object row : rows) {
                     Object[] fila = (Object[]) row;
 
-                    String fechaFormateada = formatearFechaS05(fila[0].toString());
+                    String fechaFormateada = formatearFechaS05(fila[0]);
 
                     for (int p = 0; p <= 6; p++) {
                         result.add(new CierreFila(
@@ -161,8 +162,29 @@ public class DailyBillingS05 {
         return result;
     }
 
-    // Formateo de fecha: "01/06/26 00:00:00" → "2026/06/01 00:00:00.000W"
-    private static String formatearFechaS05(String fecha) {
+    /**
+     * Fecha del cierre diario: siempre a las 00:00:00.000, con la letra S/W tomada del estado del
+     * reloj del propio dato (no calculada). Ej.: "2026/06/01 00:00:00.000S".
+     */
+    private static String formatearFechaS05(Object raw) {
+        if (raw instanceof GXDateTime) {
+            GXDateTime dt = (GXDateTime) raw;
+            Calendar c = dt.getMeterCalendar();
+            if (c != null) {
+                return String.format(Locale.US, "%04d/%02d/%02d 00:00:00.000%c",
+                        c.get(Calendar.YEAR),
+                        c.get(Calendar.MONTH) + 1,
+                        c.get(Calendar.DAY_OF_MONTH),
+                        Utils.estacionDeReloj(dt));
+            }
+        }
+        // Dato que no es un GXDateTime (o sin calendario): se intenta con su texto.
+        return formatearFechaS05Texto(raw != null ? raw.toString() : "");
+    }
+
+    // Respaldo a partir del texto: "01/06/26 00:00:00" -> "2026/06/01 00:00:00.000W"
+    // (sin estado del reloj no se conoce la estación; se deja W como hasta ahora).
+    private static String formatearFechaS05Texto(String fecha) {
         try {
             String[] partes = fecha.split(" ");
             String[] dmy    = partes[0].split("/");

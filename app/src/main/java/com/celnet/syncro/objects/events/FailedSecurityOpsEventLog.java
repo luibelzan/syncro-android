@@ -7,6 +7,7 @@ import com.celnet.syncro.models.events.EventDescription;
 import com.celnet.syncro.models.events.EventFila;
 import com.celnet.syncro.models.events.EventInfo;
 import com.celnet.syncro.utils.AppLogger;
+import com.celnet.syncro.utils.Utils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -91,7 +92,7 @@ public class FailedSecurityOpsEventLog {
 
             for (Object row : rows) {
                 Object[] fila = (Object[]) row;
-                String fecha = fila[0].toString();
+                String fecha = Utils.formatearFechaDlms(fila[0]);
                 int id = Integer.parseInt(fila[1].toString());
                 EventDescription info = getEventDescription(context, id, GROUP_SECURITY);
 

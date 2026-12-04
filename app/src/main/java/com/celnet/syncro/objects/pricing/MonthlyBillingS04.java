@@ -3,6 +3,7 @@ package com.celnet.syncro.objects.pricing;
 import com.celnet.syncro.client.GXDLMSReader;
 import com.celnet.syncro.models.cierres.CierreMensualFila;
 import com.celnet.syncro.utils.AppLogger;
+import com.celnet.syncro.utils.Utils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -407,8 +408,7 @@ public class MonthlyBillingS04 {
                 Calendar cal = Calendar.getInstance();
                 cal.setTime(fecha);
                 if (cal.get(Calendar.YEAR) <= 1970) return "N/A";
-                return new SimpleDateFormat("yyyy/MM/dd HH:mm:ss", Locale.getDefault())
-                        .format(fecha);
+                return Utils.formatearFechaDlms(dt);
             }
             if (raw instanceof byte[]) {
                 byte[] b = (byte[]) raw;
@@ -421,8 +421,7 @@ public class MonthlyBillingS04 {
                             Calendar cal = Calendar.getInstance();
                             cal.setTime(fecha);
                             if (cal.get(Calendar.YEAR) <= 1970) return "N/A";
-                            return new SimpleDateFormat("yyyy/MM/dd HH:mm:ss", Locale.getDefault())
-                                    .format(fecha);
+                            return Utils.formatearFechaDlms(converted);
                         }
                     } catch (Exception ignored) {}
                 }
@@ -455,8 +454,7 @@ public class MonthlyBillingS04 {
                 Calendar cal = Calendar.getInstance();
                 cal.setTime(fecha);
                 if (cal.get(Calendar.YEAR) <= 1970) return "N/A";
-                return new SimpleDateFormat("yyyy/MM/dd HH:mm:ss", Locale.getDefault())
-                        .format(fecha);
+                return Utils.formatearFechaDlms(dt);
             } catch (Exception e) {
                 return "N/A";
             }
@@ -474,8 +472,7 @@ public class MonthlyBillingS04 {
                         Calendar cal = Calendar.getInstance();
                         cal.setTime(fecha);
                         if (cal.get(Calendar.YEAR) <= 1970) return "N/A";
-                        return new SimpleDateFormat("yyyy/MM/dd HH:mm:ss", Locale.getDefault())
-                                .format(fecha);
+                        return Utils.formatearFechaDlms(converted);
                     }
                 } catch (Exception e) {
                     return "N/A";
