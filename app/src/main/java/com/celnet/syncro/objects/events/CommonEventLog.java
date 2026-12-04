@@ -7,6 +7,7 @@ import com.celnet.syncro.models.events.EventDescription;
 import com.celnet.syncro.models.events.EventFila;
 import com.celnet.syncro.models.events.EventInfo;
 import com.celnet.syncro.utils.AppLogger;
+import com.celnet.syncro.utils.Utils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -34,74 +35,74 @@ public class CommonEventLog {
 
     public static List<EventFila> leerCommonEventLog(Context context, GXDLMSReader reader, String from, String to) throws Exception {
         List<EventFila> result = new ArrayList<>();
-            String obisCommon = "0.0.99.98.7.255";
-            GXDLMSProfileGeneric commonLog = new GXDLMSProfileGeneric(obisCommon);
+        String obisCommon = "0.0.99.98.7.255";
+        GXDLMSProfileGeneric commonLog = new GXDLMSProfileGeneric(obisCommon);
 
-            AppLogger.i(TAG, "Leyendo estructura de Common Event Log...");
-            reader.read(commonLog, 3);
+        AppLogger.i(TAG, "Leyendo estructura de Common Event Log...");
+        reader.read(commonLog, 3);
 
-            if (commonLog.getCaptureObjects() == null || commonLog.getCaptureObjects().isEmpty()) {
-                AppLogger.i(TAG, "ZIV detectado o estructura vacía. Aplicando plantilla manual...");
+        if (commonLog.getCaptureObjects() == null || commonLog.getCaptureObjects().isEmpty()) {
+            AppLogger.i(TAG, "ZIV detectado o estructura vacía. Aplicando plantilla manual...");
 
-                gurux.dlms.objects.GXDLMSClock clock = new gurux.dlms.objects.GXDLMSClock("0.0.1.0.0.255");
-                gurux.dlms.objects.GXDLMSData eventCode = new gurux.dlms.objects.GXDLMSData("0.0.96.11.7.255");
+            gurux.dlms.objects.GXDLMSClock clock = new gurux.dlms.objects.GXDLMSClock("0.0.1.0.0.255");
+            gurux.dlms.objects.GXDLMSData eventCode = new gurux.dlms.objects.GXDLMSData("0.0.96.11.7.255");
 
-                gurux.dlms.objects.GXDLMSCaptureObject capClock = new gurux.dlms.objects.GXDLMSCaptureObject(2, 0);
-                gurux.dlms.objects.GXDLMSCaptureObject capEvent = new gurux.dlms.objects.GXDLMSCaptureObject(2, 0);
+            gurux.dlms.objects.GXDLMSCaptureObject capClock = new gurux.dlms.objects.GXDLMSCaptureObject(2, 0);
+            gurux.dlms.objects.GXDLMSCaptureObject capEvent = new gurux.dlms.objects.GXDLMSCaptureObject(2, 0);
 
-                commonLog.getCaptureObjects().add(new java.util.AbstractMap.SimpleEntry<>(clock, capClock));
-                commonLog.getCaptureObjects().add(new java.util.AbstractMap.SimpleEntry<>(eventCode, capEvent));
+            commonLog.getCaptureObjects().add(new java.util.AbstractMap.SimpleEntry<>(clock, capClock));
+            commonLog.getCaptureObjects().add(new java.util.AbstractMap.SimpleEntry<>(eventCode, capEvent));
+        }
+
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy/MM/dd");
+
+        Calendar calStart = Calendar.getInstance();
+        calStart.setTime(formatter.parse(from));
+        calStart.set(Calendar.SECOND, 0);
+        calStart.set(Calendar.MILLISECOND, 0);
+
+        Calendar calEnd = Calendar.getInstance();
+        calEnd.setTime(formatter.parse(to));
+        calEnd.set(Calendar.HOUR_OF_DAY, 23);
+        calEnd.set(Calendar.MINUTE, 45);
+        calEnd.set(Calendar.SECOND, 0);
+        calEnd.set(Calendar.MILLISECOND, 0);
+
+        GXDateTime start = new GXDateTime(calStart.getTime());
+        GXDateTime end = new GXDateTime(calEnd.getTime());
+
+        Set<DateTimeSkips> skips = new HashSet<>();
+        skips.add(DateTimeSkips.DEVIATION);
+        skips.add(DateTimeSkips.STATUS);
+
+        start.setSkip(skips);
+        end.setSkip(skips);
+
+        AppLogger.i(TAG, "Solicitando eventos comunes...");
+        Object[] rows = reader.readRowsByRange(commonLog, start, end);
+
+        if (rows != null && rows.length > 0) {
+            AppLogger.i(TAG, "Eventos encontrados: " + rows.length);
+
+            for (Object row : rows) {
+                Object[] fila = (Object[]) row;
+                String fecha = Utils.formatearFechaDlms(fila[0]);
+                int id = Integer.parseInt(fila[1].toString());
+                EventDescription info = getEventDescription(context, id, 6);
+
+                EventFila evento = new EventFila(
+                        fecha,
+                        id,
+                        info.description,
+                        info.grp
+                );
+
+                result.add(evento);
             }
 
-            SimpleDateFormat formatter = new SimpleDateFormat("yyyy/MM/dd");
-
-            Calendar calStart = Calendar.getInstance();
-            calStart.setTime(formatter.parse(from));
-            calStart.set(Calendar.SECOND, 0);
-            calStart.set(Calendar.MILLISECOND, 0);
-
-            Calendar calEnd = Calendar.getInstance();
-            calEnd.setTime(formatter.parse(to));
-            calEnd.set(Calendar.HOUR_OF_DAY, 23);
-            calEnd.set(Calendar.MINUTE, 45);
-            calEnd.set(Calendar.SECOND, 0);
-            calEnd.set(Calendar.MILLISECOND, 0);
-
-            GXDateTime start = new GXDateTime(calStart.getTime());
-            GXDateTime end = new GXDateTime(calEnd.getTime());
-
-            Set<DateTimeSkips> skips = new HashSet<>();
-            skips.add(DateTimeSkips.DEVIATION);
-            skips.add(DateTimeSkips.STATUS);
-
-            start.setSkip(skips);
-            end.setSkip(skips);
-
-            AppLogger.i(TAG, "Solicitando eventos comunes...");
-            Object[] rows = reader.readRowsByRange(commonLog, start, end);
-
-            if (rows != null && rows.length > 0) {
-                AppLogger.i(TAG, "Eventos encontrados: " + rows.length);
-
-                for (Object row : rows) {
-                    Object[] fila = (Object[]) row;
-                    String fecha = fila[0].toString();
-                    int id = Integer.parseInt(fila[1].toString());
-                    EventDescription info = getEventDescription(context, id, 6);
-
-                    EventFila evento = new EventFila(
-                            fecha,
-                            id,
-                            info.description,
-                            info.grp
-                    );
-
-                    result.add(evento);
-                }
-
-            } else {
-                AppLogger.i(TAG, "No se encontraron eventos comunes.");
-            }
+        } else {
+            AppLogger.i(TAG, "No se encontraron eventos comunes.");
+        }
         return result;
     }
 

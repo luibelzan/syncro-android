@@ -3,9 +3,8 @@ package com.celnet.syncro.objects.pricing;
 import com.celnet.syncro.client.GXDLMSReader;
 import com.celnet.syncro.models.cierres.CierreEnCursoFila;
 import com.celnet.syncro.utils.AppLogger;
+import com.celnet.syncro.utils.Utils;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -219,13 +218,14 @@ public class CurrentBillingReader {
         return ((Number) value).longValue();
     }
 
+    /**
+     * "yyyy/MM/dd HH:mm:ss.000S|W": la letra sale del estado del reloj del propio dato.
+     * Sin valor se devuelve "N/A".
+     */
     private static String formatTimestamp(GXDateTime dt) {
         if (dt == null || dt.getValue() == null) return "N/A";
         try {
-            LocalDateTime ldt = dt.getValue().toInstant()
-                    .atZone(java.util.TimeZone.getDefault().toZoneId())
-                    .toLocalDateTime();
-            return ldt.format(DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss"));
+            return Utils.formatearFechaDlms(dt);
         } catch (Exception e) {
             return "N/A";
         }
@@ -243,8 +243,12 @@ public class CurrentBillingReader {
 
             if (year == 0xFFFF || month == 0xFF || day == 0xFF) return "N/A";
 
-            return String.format("%04d/%02d/%02d %02d:%02d:%02d",
-                    year, month, day, hour, minute, second);
+            // Estado del reloj (byte 12): bit 7 = horario de verano activo. 0xFF = no especificado.
+            int status = b[11] & 0xFF;
+            char estacion = (status != 0xFF && (status & 0x80) != 0) ? 'S' : 'W';
+
+            return String.format(java.util.Locale.US, "%04d/%02d/%02d %02d:%02d:%02d.000%c",
+                    year, month, day, hour, minute, second, estacion);
         } catch (Exception e) {
             return "N/A";
         }

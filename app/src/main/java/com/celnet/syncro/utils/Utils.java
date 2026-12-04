@@ -40,6 +40,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 
@@ -156,6 +157,26 @@ public class Utils {
     // =========================
     // PARSEAR FECHAS XML
     // =========================
+    private static final java.time.ZoneId ZONA_CONTADOR = java.time.ZoneId.of("Europe/Madrid");
+
+    private static final DateTimeFormatter SALIDA_FECHA =
+            DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS");
+
+    private static final DateTimeFormatter[] FORMATOS_FECHA = new DateTimeFormatter[] {
+            // 2026/01/03 00:00:00.000W
+            DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss.SSS'W'", Locale.ENGLISH),
+            // 2026/08/24 14:00:00.000S
+            DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss.SSS'S'", Locale.ENGLISH),
+            // 2026/03/11 04:30:00
+            DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss", Locale.ENGLISH),
+            // 4/27/26 12:00:00 AM
+            DateTimeFormatter.ofPattern("M/d/yy h:mm:ss a", Locale.ENGLISH),
+            // 18/5/26 0:00:00
+            DateTimeFormatter.ofPattern("d/M/yy H:mm:ss", Locale.ENGLISH),
+            // 2026/18/05 00:00:00.000W
+            DateTimeFormatter.ofPattern("yyyy/dd/MM HH:mm:ss.SSS'W'", Locale.ENGLISH)
+    };
+
     public static String convertirFecha(String fechaEntrada) {
 
         if (fechaEntrada == null || fechaEntrada.isEmpty()) {
@@ -166,39 +187,22 @@ public class Utils {
             return fechaEntrada;
         }
 
-        DateTimeFormatter outputFormatter =
-                DateTimeFormatter.ofPattern("yyyyMMddHHmmssSSS");
+        // Si la fecha ya trae la estación (W/S) se respeta tal cual.
+        char ultimo = fechaEntrada.charAt(fechaEntrada.length() - 1);
+        boolean traeEstacion = (ultimo == 'W' || ultimo == 'S');
 
-        DateTimeFormatter[] formatos = new DateTimeFormatter[] {
-
-                // 2026/01/03 00:00:00.000W
-                DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss.SSS'W'"),
-
-                // 2026/08/24 14:00:00.000S
-                DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss.SSS'S'"),
-
-                // 2026/03/11 04:30:00
-                DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss"),
-
-                // 4/27/26 12:00:00 AM
-                DateTimeFormatter.ofPattern("M/d/yy h:mm:ss a"),
-
-                // 18/5/26 0:00:00
-                DateTimeFormatter.ofPattern("d/M/yy H:mm:ss"),
-
-                // 2026/18/05 00:00:00.000W
-                DateTimeFormatter.ofPattern("yyyy/dd/MM HH:mm:ss.SSS'W'")
-
-        };
-
-        for (DateTimeFormatter formatter : formatos) {
-
+        for (DateTimeFormatter formatter : FORMATOS_FECHA) {
             try {
+                LocalDateTime fecha = LocalDateTime.parse(fechaEntrada, formatter);
 
-                LocalDateTime fecha =
-                        LocalDateTime.parse(fechaEntrada, formatter);
+                // Sin sufijo: se deduce de si esa fecha está en horario de verano.
+                char estacion = traeEstacion
+                        ? ultimo
+                        : (ZONA_CONTADOR.getRules()
+                        .isDaylightSavings(fecha.atZone(ZONA_CONTADOR).toInstant())
+                        ? 'S' : 'W');
 
-                return fecha.format(outputFormatter) + "S";
+                return fecha.format(SALIDA_FECHA) + estacion;
 
             } catch (DateTimeParseException e) {
                 // probar siguiente formato
@@ -207,6 +211,49 @@ public class Utils {
 
         throw new IllegalArgumentException(
                 "Formato de fecha no soportado: " + fechaEntrada);
+    }
+
+    /** 'S' si el estado del reloj del propio dato indica horario de verano activo; si no, 'W'. */
+    public static char estacionDeReloj(GXDateTime dt) {
+        return (dt != null
+                && dt.getStatus() != null
+                && dt.getStatus().contains(gurux.dlms.enums.ClockStatus.DAYLIGHT_SAVE_ACTIVE))
+                ? 'S' : 'W';
+    }
+
+    /**
+     * Fecha de una columna de reloj de un perfil de carga como "yyyy/MM/dd HH:mm:ss.000S|W".
+     * La letra sale del estado del reloj del propio dato, sin calcularla.
+     */
+    public static String formatearFechaDlms(Object valor) {
+        if (valor == null) return "-";
+        if (!(valor instanceof GXDateTime)) return valor.toString();
+
+        final String VACIA = "FFFFFFFFFFFFFFFFFW";
+        GXDateTime dt = (GXDateTime) valor;
+
+        java.util.Set<gurux.dlms.enums.DateTimeSkips> skips = dt.getSkip();
+        if (skips != null
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.YEAR)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.MONTH)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.DAY)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.HOUR)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.MINUTE)
+                && skips.contains(gurux.dlms.enums.DateTimeSkips.SECOND)) {
+            return VACIA;
+        }
+
+        java.util.Calendar c = dt.getMeterCalendar();
+        if (c == null) return VACIA;
+
+        return String.format(java.util.Locale.US, "%04d/%02d/%02d %02d:%02d:%02d.000%c",
+                c.get(java.util.Calendar.YEAR),
+                c.get(java.util.Calendar.MONTH) + 1,
+                c.get(java.util.Calendar.DAY_OF_MONTH),
+                c.get(java.util.Calendar.HOUR_OF_DAY),
+                c.get(java.util.Calendar.MINUTE),
+                c.get(java.util.Calendar.SECOND),
+                estacionDeReloj(dt));
     }
 
 
