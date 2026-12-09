@@ -15,7 +15,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.iec870.params.Iec870DeviceInfo;
 import com.celnet.syncro.objects.iec870.params.Iec870InfoReader;
 import com.celnet.syncro.models.iec870.params.Iec870PortConfig;
@@ -70,7 +72,10 @@ public class IecInfoActivity extends BaseActivity {
             new Thread(() -> {
                 try {
                     Iec870DeviceInfo info = Iec870InfoReader.leer(IecInfoActivity.this, config);
-                    AuditLog.log(IecInfoActivity.this, "LECTURA DE CONFIGURACION DE PUERTOS (IEC-870)", info.serie);
+                    AuditLog.evento(IecInfoActivity.this, AuditTipo.PORT_CONFIG_READ)
+                            .descripcion("Lectura de la configuración de puertos del contador")
+                            .contador(info.serie, "IEC-870")
+                            .registrar();
 
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, progressBar);
@@ -81,6 +86,11 @@ public class IecInfoActivity extends BaseActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
+                    AuditLog.evento(IecInfoActivity.this, AuditTipo.PORT_CONFIG_READ)
+                            .descripcion("Lectura de la configuración de puertos del contador")
+                            .contador(null, "IEC-870")
+                            .fallo("READ_FAILED", e.getMessage())
+                            .registrar();
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, progressBar);
                         mostrarError("No se pudo leer la información del equipo.", e);
@@ -130,10 +140,7 @@ public class IecInfoActivity extends BaseActivity {
                             try {
                                 String serie = Iec870InfoReader.programar(IecInfoActivity.this, config,
                                         fp1, fp2, fpo);
-                                AuditLog.log(IecInfoActivity.this,
-                                        "PROGRAMACION DE PUERTOS (IEC-870) [SERIE 1: " + resumen(fp1)
-                                                + ", SERIE 2: " + resumen(fp2)
-                                                + ", OPTICO: " + resumen(fpo) + "]", serie);
+                                auditarProgramacion(serie, fp1, fp2, fpo, null);
                                 runOnUiThread(() -> {
                                     bloquear(false, btnRead, btnNext, progressBar);
                                     Toast.makeText(IecInfoActivity.this,
@@ -142,7 +149,7 @@ public class IecInfoActivity extends BaseActivity {
                                 });
                             } catch (Exception e) {
                                 e.printStackTrace();
-                                AuditLog.log(IecInfoActivity.this, "ERROR AL PROGRAMAR PUERTOS (IEC-870)");
+                                auditarProgramacion(null, fp1, fp2, fpo, e);
                                 runOnUiThread(() -> {
                                     bloquear(false, btnRead, btnNext, progressBar);
                                     mostrarError("No se pudo programar la configuración de puertos.", e);
@@ -218,6 +225,24 @@ public class IecInfoActivity extends BaseActivity {
         if (c == null) return "sin cambios";
         return (c.baudios() > 0 ? c.baudios() + " baudios" : "velocidad sin cambios") + ", "
                 + (c.bitsDatos() > 0 ? c.textoParams() : "bits/paridad/stop sin cambios");
+    }
+
+    /** Registra en la auditoría la programación (ASDU 143) de los puertos del contador. */
+    private void auditarProgramacion(String serie, Iec870PortConfig p1, Iec870PortConfig p2,
+                                     Iec870PortConfig po, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.PORT_CONFIG_PROGRAM)
+                .descripcion("Programación de la configuración de puertos del contador")
+                .contador(serie, "IEC-870")
+                .detalle("serie1", resumen(p1))
+                .detalle("serie2", resumen(p2))
+                .detalle("optico", resumen(po));
+        if (p1 != null) {
+            ev.detalle("modo_serie1", p1.modo);
+        }
+        if (error != null) {
+            ev.fallo("PROGRAM_FAILED", error.getMessage());
+        }
+        ev.registrar();
     }
 
     private void bloquear(boolean leyendo, ExtendedFloatingActionButton btnRead,

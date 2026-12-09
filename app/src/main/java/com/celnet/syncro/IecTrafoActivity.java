@@ -12,7 +12,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.iec870.params.Iec870TrafoRatio;
 import com.celnet.syncro.objects.iec870.params.Iec870TrafoReader;
 import com.celnet.syncro.session.ConnectionConfig;
@@ -58,7 +60,7 @@ public class IecTrafoActivity extends BaseActivity {
             new Thread(() -> {
                 try {
                     Iec870TrafoRatio rt = Iec870TrafoReader.leer(IecTrafoActivity.this, config);
-                    AuditLog.log(IecTrafoActivity.this, "LECTURA DE RELACION DE TRANSFORMACION (IEC-870)");
+                    auditar(AuditTipo.TRAFO_RATIO_READ, "Lectura de la relación de transformación", rt, null);
 
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, progressBar);
@@ -69,6 +71,7 @@ public class IecTrafoActivity extends BaseActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditar(AuditTipo.TRAFO_RATIO_READ, "Lectura de la relación de transformación", null, e);
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, progressBar);
                         mostrarError("No se pudo leer la relación de transformación.", e);
@@ -100,11 +103,8 @@ public class IecTrafoActivity extends BaseActivity {
                         new Thread(() -> {
                             try {
                                 Iec870TrafoReader.programar(IecTrafoActivity.this, config, rt);
-                                AuditLog.log(IecTrafoActivity.this,
-                                        "PROGRAMACION DE RELACION DE TRANSFORMACION (IEC-870) [TENSION "
-                                                + rt.tensionPrimariaDv + "/" + rt.tensionSecundariaDv
-                                                + " dV, CORRIENTE " + rt.corrientePrimariaDa + "/"
-                                                + rt.corrienteSecundariaDa + " dA]");
+                                auditar(AuditTipo.TRAFO_RATIO_PROGRAM,
+                                        "Programación de la relación de transformación", rt, null);
                                 runOnUiThread(() -> {
                                     bloquear(false, btnRead, btnNext, progressBar);
                                     Toast.makeText(IecTrafoActivity.this,
@@ -113,8 +113,8 @@ public class IecTrafoActivity extends BaseActivity {
                                 });
                             } catch (Exception e) {
                                 e.printStackTrace();
-                                AuditLog.log(IecTrafoActivity.this,
-                                        "ERROR AL PROGRAMAR RELACION DE TRANSFORMACION (IEC-870)");
+                                auditar(AuditTipo.TRAFO_RATIO_PROGRAM,
+                                        "Programación de la relación de transformación", rt, e);
                                 runOnUiThread(() -> {
                                     bloquear(false, btnRead, btnNext, progressBar);
                                     mostrarError("No se pudo programar la relación de transformación.", e);
@@ -124,6 +124,27 @@ public class IecTrafoActivity extends BaseActivity {
                     })
                     .show();
         });
+    }
+
+    /**
+     * Registra en la auditoría la lectura o programación de la relación de transformación.
+     * rt es el valor leído o el que se intentó programar (null si la lectura falló).
+     */
+    private void auditar(AuditTipo tipo, String descripcion, Iec870TrafoRatio rt, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, tipo)
+                .descripcion(descripcion)
+                .contador(null, "IEC-870");
+        if (rt != null) {
+            ev.detalle("tension_primaria_dv", rt.tensionPrimariaDv)
+                    .detalle("tension_secundaria_dv", rt.tensionSecundariaDv)
+                    .detalle("corriente_primaria_da", rt.corrientePrimariaDa)
+                    .detalle("corriente_secundaria_da", rt.corrienteSecundariaDa);
+        }
+        if (error != null) {
+            ev.fallo(tipo == AuditTipo.TRAFO_RATIO_READ ? "READ_FAILED" : "PROGRAM_FAILED",
+                    error.getMessage());
+        }
+        ev.registrar();
     }
 
     /** Valor entero positivo (uint32) del campo; null y error en el campo si no es válido. */

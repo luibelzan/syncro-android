@@ -14,7 +14,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.celnet.syncro.adapters.ReportesAdapter;
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.ReportFile;
 import com.celnet.syncro.models.UploadResult;
 import com.celnet.syncro.utils.Utils;
@@ -206,9 +208,19 @@ public class ReportesActivity extends BaseActivity {
         }
 
         if (eliminados > 0 || fallidos > 0) {
-            AuditLog.log(ReportesActivity.this, (fallidos > 0 ? "PARCIAL O SIN EXITO: " : "")
-                    + "ELIMINACION DE REPORTES [" + (eliminados > 0 ? nombresEliminados : "NINGUNO")
-                    + "]" + (fallidos > 0 ? " (" + fallidos + " CON ERROR)" : ""));
+            AuditEvento ev = AuditLog.evento(ReportesActivity.this, AuditTipo.REPORT_DELETE)
+                    .descripcion("Eliminación de reportes del dispositivo")
+                    .detalle("eliminados", eliminados)
+                    .detalle("fallidos", fallidos);
+            if (eliminados > 0) {
+                ev.detalle("archivos", nombresEliminados.toString());
+            }
+            if (fallidos > 0 && eliminados == 0) {
+                ev.fallo("DELETE_FAILED", fallidos + " reporte(s) no se pudieron eliminar");
+            } else if (fallidos > 0) {
+                ev.parcial("PARTIAL_DELETE", fallidos + " reporte(s) no se pudieron eliminar");
+            }
+            ev.registrar();
         }
 
         adapter.notifyDataSetChanged();
@@ -218,6 +230,27 @@ public class ReportesActivity extends BaseActivity {
             resumen += ", " + fallidos + " con error";
         }
         Toast.makeText(this, resumen, Toast.LENGTH_LONG).show();
+    }
+
+    /**
+     * Registra en la auditoría el envío de un reporte (uno por fichero). errorCodigo == null
+     * significa envío correcto; en ese caso afterSend es la acción posterior configurada.
+     */
+    private void auditarEnvio(ReportFile report, String protocolo, String afterSend,
+                              String errorCodigo, String errorMensaje) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.REPORT_SEND)
+                .descripcion("Envío de reporte por " + (protocolo != null ? protocolo : "FTP"))
+                .detalle("archivo", report.getFile().getName())
+                .detalle("origen", report.getOrigen() == ReportFile.Origen.IEC ? "IEC-870" : "DLMS");
+        if (protocolo != null) {
+            ev.detalle("protocolo_envio", protocolo);
+        }
+        if (errorCodigo != null) {
+            ev.fallo(errorCodigo, errorMensaje);
+        } else if (afterSend != null) {
+            ev.detalle("accion_posterior", afterSend);
+        }
+        ev.registrar();
     }
 
     private void enviarSeleccionados(ExtendedFloatingActionButton btnEnviar) {
@@ -274,13 +307,11 @@ public class ReportesActivity extends BaseActivity {
 
                     if (subidaCorrecta) {
                         enviados++;
-                        AuditLog.log(ReportesActivity.this, "ENVIO DE REPORTE "
-                                + report.getFile().getName() + " (" + protocolo + ")");
+                        auditarEnvio(report, protocolo, afterSend, null, null);
                         Utils.gestionarArchivoTrasEnvio(report.getFile(), afterSend, ReportesActivity.this);
                     } else {
                         fallidos++;
-                        AuditLog.log(ReportesActivity.this, "ERROR AL ENVIAR REPORTE "
-                                + report.getFile().getName() + " (" + protocolo + ")");
+                        auditarEnvio(report, protocolo, afterSend, "UPLOAD_FAILED", resultado.errorMessage);
                         report.setMensajeError(resultado.errorMessage);
                         android.util.Log.e("ReportesActivity",
                                 "Fallo al subir " + report.getFile().getName() + ": " + resultado.errorMessage);
@@ -291,8 +322,7 @@ public class ReportesActivity extends BaseActivity {
                             "Error al subir " + report.getFile().getName() + ": " + e.getMessage());
                     report.setMensajeError(e.getClass().getSimpleName() + ": " + e.getMessage());
                     fallidos++;
-                    AuditLog.log(ReportesActivity.this, "ERROR AL ENVIAR REPORTE "
-                            + report.getFile().getName());
+                    auditarEnvio(report, null, null, "UPLOAD_ERROR", e.getClass().getSimpleName() + ": " + e.getMessage());
                 }
 
                 // Marca el resultado final de ESTE archivo y refresca su fila

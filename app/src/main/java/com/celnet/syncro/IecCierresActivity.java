@@ -16,7 +16,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.objects.iec870.cierres.Iec870BillingReader;
 import com.celnet.syncro.session.ConnectionConfig;
 import com.celnet.syncro.session.SessionManager;
@@ -130,11 +132,8 @@ public class IecCierresActivity extends BaseActivity {
                             IecCierresActivity.this, config, contratos,
                             fechaInicio, fechaFin);
 
-                    AuditLog.log(IecCierresActivity.this, (enCurso
-                            ? "LECTURA DE CIERRES EN CURSO"
-                            : "LECTURA DE CIERRES MEMORIZADOS DEL " + fechaInicio + " AL " + fechaFin)
-                            + (posicion == 3 ? " DE TODOS LOS CONTRATOS" : " DEL CONTRATO " + (posicion + 1))
-                            + " (IEC-870)", res.serie);
+                    auditarLectura(res.serie, enCurso, contratos, fechaInicio, fechaFin,
+                            res.registros.size(), null);
 
                     runOnUiThread(() -> {
                         bloquear(false, btnNext, spinnerTipoCierre, spinnerContrato,
@@ -162,6 +161,7 @@ public class IecCierresActivity extends BaseActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditarLectura(null, enCurso, contratos, fechaInicio, fechaFin, 0, e);
                     runOnUiThread(() -> {
                         bloquear(false, btnNext, spinnerTipoCierre, spinnerContrato,
                                 editFechaInicio, editFechaFin, progressBar);
@@ -175,6 +175,35 @@ public class IecCierresActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /**
+     * Registra en la auditoría la lectura de cierres por IEC-870 (correcta o fallida).
+     * Un resultado sin registros no es un fallo: se anota con registros = 0.
+     */
+    private void auditarLectura(String serie, boolean enCurso, int[] contratos,
+                                String fechaInicio, String fechaFin, int registros,
+                                Exception error) {
+        StringBuilder lista = new StringBuilder();
+        for (int c : contratos) {
+            if (lista.length() > 0) lista.append(',');
+            lista.append(c);
+        }
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.BILLING_READ)
+                .descripcion(enCurso ? "Lectura de cierres en curso" : "Lectura de cierres memorizados")
+                .contador(serie, "IEC-870")
+                .detalle("tipo_cierre", enCurso ? "EN_CURSO" : "MEMORIZADOS")
+                .detalle("contratos", lista.toString());
+        if (!enCurso) {
+            ev.detalle("fecha_inicio", fechaInicio.replace('/', '-'))
+                    .detalle("fecha_fin", fechaFin.replace('/', '-'));
+        }
+        if (error != null) {
+            ev.fallo("READ_FAILED", error.getMessage());
+        } else {
+            ev.detalle("registros", registros);
+        }
+        ev.registrar();
     }
 
     private void actualizarVisibilidadFechas(String tipo, TextInputLayout inicio, TextInputLayout fin) {

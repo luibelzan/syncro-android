@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.iec870.params.Iec870PortConfig;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
@@ -120,15 +121,41 @@ public class IecConfigContadorActivity extends BaseActivity {
     }
 
     private void guardar() {
-        AuditLog.log(this, "MODIFICACION DE CONFIGURACION SERIAL DE CONEXION CON CONTADOR (IEC-870) [BAUD "
-                + spinnerBaud.getText() + ", BITS DE DATOS " + spinnerDataBits.getText()
-                + ", PARIDAD " + spinnerParity.getText()
-                + ", BITS DE PARADA " + spinnerStopBits.getText() + "]");
+        Config anterior = cargar(this);
+        int baud = entero(spinnerBaud, DEFAULT_BAUD);
+        int dataBits = entero(spinnerDataBits, DEFAULT_DATA_BITS);
+        String parity = spinnerParity.getText().toString();
+        String stopBits = spinnerStopBits.getText().toString().trim();
+
+        // Solo se audita si algo ha cambiado de verdad
+        StringBuilder cambios = new StringBuilder();
+        if (baud != anterior.baud) cambios.append("baud,");
+        if (dataBits != anterior.dataBits) cambios.append("bits_datos,");
+        if (!parity.equals(anterior.parity)) cambios.append("paridad,");
+        if (!stopBits.equals(anterior.stopBits)) cambios.append("bits_parada,");
+
+        if (cambios.length() > 0) {
+            cambios.setLength(cambios.length() - 1);
+            AuditLog.evento(this, AuditTipo.IEC_CONFIG_UPDATE)
+                    .descripcion("Modificación de la configuración serial del contador (IEC-870)")
+                    .detalle("origen", "IEC-870")
+                    .detalle("baud_anterior", anterior.baud)
+                    .detalle("baud_nuevo", baud)
+                    .detalle("bits_datos_anterior", anterior.dataBits)
+                    .detalle("bits_datos_nuevo", dataBits)
+                    .detalle("paridad_anterior", anterior.parity)
+                    .detalle("paridad_nueva", parity)
+                    .detalle("bits_parada_anterior", anterior.stopBits)
+                    .detalle("bits_parada_nuevo", stopBits)
+                    .detalle("campos_modificados", cambios.toString())
+                    .registrar();
+        }
+
         getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
-                .putInt(KEY_BAUD, entero(spinnerBaud, DEFAULT_BAUD))
-                .putInt(KEY_DATA_BITS, entero(spinnerDataBits, DEFAULT_DATA_BITS))
-                .putString(KEY_PARITY, spinnerParity.getText().toString())
-                .putString(KEY_STOP_BITS, spinnerStopBits.getText().toString().trim())
+                .putInt(KEY_BAUD, baud)
+                .putInt(KEY_DATA_BITS, dataBits)
+                .putString(KEY_PARITY, parity)
+                .putString(KEY_STOP_BITS, stopBits)
                 .apply();
     }
 

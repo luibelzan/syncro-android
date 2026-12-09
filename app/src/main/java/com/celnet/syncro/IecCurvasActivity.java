@@ -17,7 +17,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.curvas.TipoCurva;
 import com.celnet.syncro.client.Iec870Client;
 import com.celnet.syncro.objects.iec870.curvas.Iec870LoadProfileReader;
@@ -123,9 +125,8 @@ public class IecCurvasActivity extends BaseActivity {
                     Iec870LoadProfileReader.Resultado res = Iec870LoadProfileReader
                             .leerCurvaCarga(IecCurvasActivity.this, config, fechaInicio, fechaFin, periodoIec);
 
-                    AuditLog.log(IecCurvasActivity.this, "LECTURA DE CURVA DE CARGA "
-                            + periodo.toUpperCase(Locale.ROOT) + " DEL " + fechaInicio + " AL " + fechaFin
-                            + " (IEC-870)", res.serie);
+                    auditarLectura(res.serie, periodo, fechaInicio, fechaFin,
+                            res.filas != null ? res.filas.size() : 0, null);
 
                     Intent intent = new Intent(IecCurvasActivity.this, ResultadosCurvasActivity.class);
                     intent.putExtra("tipoCurva", TipoCurva.INCREMENTAL_S02.name());
@@ -143,6 +144,7 @@ public class IecCurvasActivity extends BaseActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditarLectura(null, periodo, fechaInicio, fechaFin, 0, e);
                     runOnUiThread(() -> {
                         restaurarUi(progressBar, btnNext, editFechaInicio, editFechaFin);
                         new androidx.appcompat.app.AlertDialog.Builder(IecCurvasActivity.this)
@@ -154,6 +156,23 @@ public class IecCurvasActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /** Registra en la auditoría la lectura de curva de carga por IEC-870 (correcta o fallida). */
+    private void auditarLectura(String serie, String periodo, String fechaInicio,
+                                String fechaFin, int registros, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.LOAD_PROFILE_READ)
+                .descripcion("Lectura de curva de carga")
+                .contador(serie, "IEC-870")
+                .detalle("periodo", periodo.toUpperCase(Locale.ROOT))
+                .detalle("fecha_inicio", fechaInicio.replace('/', '-'))
+                .detalle("fecha_fin", fechaFin.replace('/', '-'));
+        if (error != null) {
+            ev.fallo("READ_FAILED", error.getMessage());
+        } else {
+            ev.detalle("registros", registros);
+        }
+        ev.registrar();
     }
 
     private void restaurarUi(LinearLayout progressBar, ExtendedFloatingActionButton btnNext,

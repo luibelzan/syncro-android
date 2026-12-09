@@ -18,7 +18,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.objects.contracts.ProgramContract;
 import com.celnet.syncro.session.ConnectionConfig;
@@ -311,13 +313,14 @@ public class ProgramarContratoActivity extends AppCompatActivity {
             // ── Ejecutar en hilo de fondo (DLMS no puede ir en el hilo UI) ──────
             new Thread(() -> {
                 showProgress(true);
+                String serie = null;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(ProgramarContratoActivity.this);
-
+                    serie = res.serialNumber;
 
                     boolean ok = ProgramContract.programarContrato(
                             res.reader,
@@ -331,28 +334,8 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                     conn.close();
                     showProgress(false);
 
-                    StringBuilder det = new StringBuilder();
-                    if (tarifaFinal != null) det.append("TARIFA ").append(tarifaFinal.trim());
-                    if (thresholdsFinal != null) {
-                        if (det.length() > 0) det.append(", ");
-                        det.append("POTENCIAS ");
-                        for (int i = 0; i < thresholdsFinal.length; i++) {
-                            if (i > 0) det.append(",");
-                            det.append(thresholdsFinal[i]);
-                        }
-                    }
-                    if (activacionFinal != null) {
-                        if (det.length() > 0) det.append(", ");
-                        det.append("ACTIVACION ").append(
-                                new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(activacionFinal));
-                    }
-                    if (cierreFinal != null) {
-                        if (det.length() > 0) det.append(", ");
-                        det.append("CIERRE DE FACTURACION ").append(cierreFinal.replace("FFFF/", ""));
-                    }
-                    AuditLog.log(ProgramarContratoActivity.this, (ok ? "" : "SIN EXITO: ")
-                                    + "PROGRAMACION DE CONTRATO " + contractFinal + " [" + det + "]",
-                            res.serialNumber);
+                    auditarProgramacion(serie, contractFinal, tarifaFinal, thresholdsFinal,
+                            activacionFinal, cierreFinal, ok, null);
 
                     // Volver al hilo UI para mostrar resultado
                     runOnUiThread(() ->
@@ -364,8 +347,8 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                     );
 
                 } catch (Exception e) {
-                    AuditLog.log(ProgramarContratoActivity.this,
-                            "ERROR AL PROGRAMAR CONTRATO " + contractFinal);
+                    auditarProgramacion(serie, contractFinal, tarifaFinal, thresholdsFinal,
+                            activacionFinal, cierreFinal, false, e);
                     showProgress(false);
                     runOnUiThread(() ->
                             Toast.makeText(this,
@@ -377,6 +360,43 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                 }
             }).start();
         });
+    }
+
+    /**
+     * Registra en la auditoría la programación de un contrato. Solo se anotan los parámetros que
+     * se intentaron escribir. ok=false sin excepción: el contador no confirmó la programación.
+     * Excepción: sin serie = fallo de conexión.
+     */
+    private void auditarProgramacion(String serie, int contrato, String tarifa, long[] potencias,
+                                     Date activacion, String cierre, boolean ok, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.CONTRACT_PROGRAM)
+                .descripcion("Programación del contrato " + contrato)
+                .contador(serie, "DLMS")
+                .detalle("contrato", contrato);
+        if (tarifa != null) {
+            ev.detalle("tarifa", tarifa.trim());
+        }
+        if (potencias != null) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < potencias.length; i++) {
+                if (i > 0) sb.append(',');
+                sb.append(potencias[i]);
+            }
+            ev.detalle("potencias", sb.toString());
+        }
+        if (activacion != null) {
+            ev.detalle("fecha_activacion",
+                    new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.ROOT).format(activacion));
+        }
+        if (cierre != null) {
+            ev.detalle("cierre_facturacion", cierre.replace("FFFF/", ""));
+        }
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "EXECUTION_FAILED", error.getMessage());
+        } else if (!ok) {
+            ev.fallo("PROGRAM_FAILED", "El contador no confirmó la programación del contrato");
+        }
+        ev.registrar();
     }
 
     private void initViews() {

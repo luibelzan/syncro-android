@@ -12,7 +12,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.prime.ConstellationCoding;
 import com.celnet.syncro.models.prime.PrimeSecurityInfo;
@@ -115,6 +117,7 @@ public class PrimeSeguridadActivity extends BaseActivity {
         ConnectionConfig config = SessionManager.getInstance().getConnectionConfig();
 
         new Thread(() -> {
+            String serie = null;
             DLMSConnection conn = null;
             try {
                 conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
@@ -122,10 +125,14 @@ public class PrimeSeguridadActivity extends BaseActivity {
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(this);
+                serie = res.serialNumber;
                 PrimeSecurityInfo datos = PrimeSecurityReader.leerSeguridadPrime(res.reader);
 
                 AppLogger.i("PrimeSeguridad", "Resultado lectura seguridad PRIME:\n" + datos.toString());
-                AuditLog.log(PrimeSeguridadActivity.this, "LECTURA DE SEGURIDAD PRIME", res.serialNumber);
+                AuditLog.evento(PrimeSeguridadActivity.this, AuditTipo.PRIME_SECURITY_READ)
+                        .descripcion("Lectura de la seguridad PRIME")
+                        .contador(serie, "DLMS")
+                        .registrar();
 
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
@@ -140,6 +147,11 @@ public class PrimeSeguridadActivity extends BaseActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
+                AuditLog.evento(PrimeSeguridadActivity.this, AuditTipo.PRIME_SECURITY_READ)
+                        .descripcion("Lectura de la seguridad PRIME")
+                        .contador(serie, "DLMS")
+                        .fallo(serie == null ? "CONNECTION_FAILED" : "READ_FAILED", e.getMessage())
+                        .registrar();
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
@@ -207,6 +219,7 @@ public class PrimeSeguridadActivity extends BaseActivity {
         btnProgramar.setEnabled(false);
 
         new Thread(() -> {
+            String serie = null;
             DLMSConnection conn = null;
             try {
                 conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
@@ -214,33 +227,15 @@ public class PrimeSeguridadActivity extends BaseActivity {
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(this);
+                serie = res.serialNumber;
 
                 PrimeSecurityWriter.programarSeguridadPrime(
                         res.reader, constellation, enviarConstellationCoding,
                         escribirMacMinFinal, macMinFinal,
                         escribirMacMaxFinal, macMaxFinal);
 
-                StringBuilder det = new StringBuilder();
-                if (enviarConstellationCoding) {
-                    StringBuilder bitsSel = new StringBuilder();
-                    for (int i = 0; i < bits.length; i++) {
-                        if (bits[i]) {
-                            if (bitsSel.length() > 0) bitsSel.append(',');
-                            bitsSel.append(i);
-                        }
-                    }
-                    det.append("CONSTELLATION CODING BITS ").append(bitsSel.length() > 0 ? bitsSel : "NINGUNO");
-                }
-                if (escribirMacMinFinal) {
-                    if (det.length() > 0) det.append(", ");
-                    det.append("MAC MIN BAND SEARCH TIME ").append(macMinFinal);
-                }
-                if (escribirMacMaxFinal) {
-                    if (det.length() > 0) det.append(", ");
-                    det.append("MAC MAX BAND SEARCH TIME ").append(macMaxFinal);
-                }
-                AuditLog.log(PrimeSeguridadActivity.this,
-                        "PROGRAMACION DE SEGURIDAD PRIME [" + det + "]", res.serialNumber);
+                auditarProgramacion(serie, enviarConstellationCoding, bits,
+                        escribirMacMinFinal, macMinFinal, escribirMacMaxFinal, macMaxFinal, null);
 
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
@@ -251,7 +246,8 @@ public class PrimeSeguridadActivity extends BaseActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
-                AuditLog.log(PrimeSeguridadActivity.this, "ERROR AL PROGRAMAR SEGURIDAD PRIME");
+                auditarProgramacion(serie, enviarConstellationCoding, bits,
+                        escribirMacMinFinal, macMinFinal, escribirMacMaxFinal, macMaxFinal, e);
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
@@ -262,6 +258,37 @@ public class PrimeSeguridadActivity extends BaseActivity {
                 if (conn != null) conn.close();
             }
         }).start();
+    }
+
+    /**
+     * Registra en la auditoría la programación de la seguridad PRIME. Solo se anota lo que se
+     * intentó escribir. Excepción: sin serie = fallo de conexión.
+     */
+    private void auditarProgramacion(String serie, boolean constellation, boolean[] bits,
+                                     boolean escribirMacMin, int macMin,
+                                     boolean escribirMacMax, int macMax, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.PRIME_SECURITY_PROGRAM)
+                .descripcion("Programación de la seguridad PRIME")
+                .contador(serie, "DLMS")
+                .detalle("programa_constellation", constellation)
+                .detalle("programa_mac_min", escribirMacMin)
+                .detalle("programa_mac_max", escribirMacMax);
+        if (constellation) {
+            StringBuilder sel = new StringBuilder();
+            for (int i = 0; i < bits.length; i++) {
+                if (bits[i]) {
+                    if (sel.length() > 0) sel.append(',');
+                    sel.append(i);
+                }
+            }
+            ev.detalle("constellation_bits", sel.length() > 0 ? sel.toString() : "NINGUNO");
+        }
+        if (escribirMacMin) ev.detalle("mac_min_band_search_time", macMin);
+        if (escribirMacMax) ev.detalle("mac_max_band_search_time", macMax);
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "EXECUTION_FAILED", error.getMessage());
+        }
+        ev.registrar();
     }
 
     private void mostrarError(String titulo, Exception e) {

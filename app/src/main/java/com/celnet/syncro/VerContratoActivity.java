@@ -13,7 +13,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.objects.contracts.ViewContract;
 import com.celnet.syncro.session.ConnectionConfig;
@@ -66,19 +68,20 @@ public class VerContratoActivity extends BaseActivity {
 
             // ── Ejecutar en hilo de fondo (DLMS no puede ir en el hilo UI) ──────
             new Thread(() -> {
+                String serie = null;
                 try {
                     DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                             ? new DLMSConnection(config.getBluetoothDeviceName())
                             : new DLMSConnection(config.getIp(), config.getPort());
 
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(VerContratoActivity.this);
+                    serie = res.serialNumber;
 
                     String datos = ViewContract.leerContrato(res.reader, contract);
 
                     conn.close();
 
-                    AuditLog.log(VerContratoActivity.this, "LECTURA DE CONTRATO " + contract,
-                            res.serialNumber);
+                    auditarLectura(serie, contract, null);
 
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
@@ -91,6 +94,7 @@ public class VerContratoActivity extends BaseActivity {
                     });
 
                 } catch (Exception e) {
+                    auditarLectura(serie, contract, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnNext.setEnabled(true);
@@ -102,5 +106,20 @@ public class VerContratoActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /**
+     * Registra en la auditoría la lectura de un contrato (DLMS).
+     * Excepción: sin serie = fallo de conexión; con serie = fallo de lectura.
+     */
+    private void auditarLectura(String serie, int contrato, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.CONTRACT_READ)
+                .descripcion("Lectura del contrato " + contrato)
+                .contador(serie, "DLMS")
+                .detalle("contrato", contrato);
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "READ_FAILED", error.getMessage());
+        }
+        ev.registrar();
     }
 }

@@ -12,6 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.parameters.MeterInfo;
 import com.celnet.syncro.models.parameters.MeterInfoDisplay;
@@ -51,12 +52,14 @@ public class IdsActivity extends BaseActivity {
 
         // 🔹 Hilo secundario para evitar NetworkOnMainThreadException
         new Thread(() -> {
+            String serie = null;
             DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                     ? new DLMSConnection(config.getBluetoothDeviceName())
                     : new DLMSConnection(config.getIp(), config.getPort());
 
             try {
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(IdsActivity.this);
+                serie = res.serialNumber;
 
                 // Leer Identificadores
                 MeterInfo datos = MeterInfoReader.leerIdentificadores(res.reader);
@@ -64,7 +67,13 @@ public class IdsActivity extends BaseActivity {
                 MeterInfoDisplay display = MeterInfoDisplay.parse(
                         res.serialNumber, datos.equipo, datos.tipo, datos.firmware);
 
-                AuditLog.log(IdsActivity.this, "LECTURA DE IDENTIFICADORES", res.serialNumber);
+                AuditLog.evento(IdsActivity.this, AuditTipo.METER_INFO_READ)
+                        .descripcion("Lectura de identificadores del contador")
+                        .contador(serie, "DLMS")
+                        .detalle("fabricante", display.fabricanteNombre)
+                        .detalle("modelo", display.modelo)
+                        .detalle("firmware_dlms", display.firmwareDlms)
+                        .registrar();
 
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
@@ -83,6 +92,11 @@ public class IdsActivity extends BaseActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
+                AuditLog.evento(IdsActivity.this, AuditTipo.METER_INFO_READ)
+                        .descripcion("Lectura de identificadores del contador")
+                        .contador(serie, "DLMS")
+                        .fallo(serie == null ? "CONNECTION_FAILED" : "READ_FAILED", e.getMessage())
+                        .registrar();
                 // Toda actualización de UI dentro de runOnUiThread
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);

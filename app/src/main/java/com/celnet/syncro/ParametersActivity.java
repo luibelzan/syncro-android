@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.parameters.ParametrosS06;
 import com.celnet.syncro.objects.instantValues.ParametersReader;
@@ -208,13 +209,21 @@ public class ParametersActivity extends BaseActivity {
                     ? new DLMSConnection(config.getBluetoothDeviceName())
                     : new DLMSConnection(config.getIp(), config.getPort());
 
+            String serie = null;
             try {
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(ParametersActivity.this);
                 String cntId = res.serialNumber;
+                serie = cntId;
 
                 ParametrosS06 p = ParametersReader.read(res.reader);
                 conn.close();
-                AuditLog.log(ParametersActivity.this, "LECTURA DE PARAMETROS", cntId);
+                AuditLog.evento(ParametersActivity.this, AuditTipo.METER_PARAMS_READ)
+                        .descripcion("Lectura de parámetros del contador")
+                        .contador(cntId, "DLMS")
+                        .detalle("fabricante", p.unesaManufacturer)
+                        .detalle("modelo", p.unesaModelType)
+                        .detalle("firmware", p.firmwareVersion)
+                        .registrar();
 
                 // Guardar para el botón de exportar
                 lastParametros = p;
@@ -228,6 +237,11 @@ public class ParametersActivity extends BaseActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
+                AuditLog.evento(ParametersActivity.this, AuditTipo.METER_PARAMS_READ)
+                        .descripcion("Lectura de parámetros del contador")
+                        .contador(serie, "DLMS")
+                        .fallo(serie == null ? "CONNECTION_FAILED" : "READ_FAILED", e.getMessage())
+                        .registrar();
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     new androidx.appcompat.app.AlertDialog.Builder(ParametersActivity.this)

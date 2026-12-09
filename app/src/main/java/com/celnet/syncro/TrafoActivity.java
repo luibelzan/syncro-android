@@ -10,7 +10,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.objects.params.TrafoParams;
 import com.celnet.syncro.session.ConnectionConfig;
@@ -74,14 +76,14 @@ public class TrafoActivity extends BaseActivity {
         setBotonesEnabled(false);
 
         new Thread(() -> {
+            String serie = null;
             DLMSConnection conn = null;
             try {
                 conn = crearConexion(config);
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(TrafoActivity.this);
+                serie = res.serialNumber;
                 TrafoParams.RelacionesResult r = TrafoParams.leerRelaciones(res.reader);
-                if (r.algunValor()) {
-                    AuditLog.log(TrafoActivity.this, "LECTURA DE RELACION DE TRANSFORMACION", res.serialNumber);
-                }
+                auditarLectura(serie, r, null);
 
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
@@ -102,6 +104,7 @@ public class TrafoActivity extends BaseActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
+                auditarLectura(serie, null, e);
                 mostrarErrorConexion(e);
             } finally {
                 cerrar(conn);
@@ -147,23 +150,16 @@ public class TrafoActivity extends BaseActivity {
         setBotonesEnabled(false);
 
         new Thread(() -> {
+            String serie = null;
             DLMSConnection conn = null;
             try {
                 conn = crearConexion(config);
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(TrafoActivity.this);
+                serie = res.serialNumber;
                 TrafoParams.ProgramarResult result =
                         TrafoParams.programarRelaciones(res.reader, fVp, fVs, fCp, fCs);
 
-                StringBuilder det = new StringBuilder();
-                if (fVp != null) det.append("TENSION ").append(fVp).append("/").append(fVs)
-                        .append(result.tensionOk ? "" : " (ERROR)");
-                if (fCp != null) {
-                    if (det.length() > 0) det.append(", ");
-                    det.append("CORRIENTE ").append(fCp).append("/").append(fCs)
-                            .append(result.corrienteOk ? "" : " (ERROR)");
-                }
-                AuditLog.log(TrafoActivity.this, (result.todoOk() ? "" : "PARCIAL O SIN EXITO: ")
-                        + "PROGRAMACION DE RELACION DE TRANSFORMACION [" + det + "]", res.serialNumber);
+                auditarProgramacion(serie, fVp, fVs, fCp, fCs, result, null);
 
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
@@ -191,12 +187,81 @@ public class TrafoActivity extends BaseActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
-                AuditLog.log(TrafoActivity.this, "ERROR AL PROGRAMAR RELACION DE TRANSFORMACION");
+                auditarProgramacion(serie, fVp, fVs, fCp, fCs, null, e);
                 mostrarErrorConexion(e);
             } finally {
                 cerrar(conn);
             }
         }).start();
+    }
+
+    /**
+     * Registra en la auditoría la lectura de la relación de transformación (DLMS). Si el contador
+     * no devolvió ningún valor, la lectura cuenta como fallida.
+     */
+    private void auditarLectura(String serie, TrafoParams.RelacionesResult r, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.TRAFO_RATIO_READ)
+                .descripcion("Lectura de la relación de transformación")
+                .contador(serie, "DLMS");
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "READ_FAILED", error.getMessage());
+        } else if (r == null || !r.algunValor()) {
+            ev.fallo("READ_FAILED", "El contador no devolvió ningún valor");
+        } else {
+            if (r.tensionPrimario >= 0) ev.detalle("tension_primario", r.tensionPrimario);
+            if (r.tensionSecundario >= 0) ev.detalle("tension_secundario", r.tensionSecundario);
+            if (r.corrientePrimario >= 0) ev.detalle("corriente_primario", r.corrientePrimario);
+            if (r.corrienteSecundario >= 0) ev.detalle("corriente_secundario", r.corrienteSecundario);
+        }
+        ev.registrar();
+    }
+
+    /**
+     * Registra en la auditoría la programación de la relación de transformación (DLMS). Solo se
+     * anotan las relaciones que se intentaron escribir (tensión y/o corriente). Si solo una de
+     * ellas falla el resultado es parcial; si fallan todas las intentadas, fallo.
+     */
+    private void auditarProgramacion(String serie, Integer vp, Integer vs, Integer cp, Integer cs,
+                                     TrafoParams.ProgramarResult result, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.TRAFO_RATIO_PROGRAM)
+                .descripcion("Programación de la relación de transformación")
+                .contador(serie, "DLMS");
+        if (vp != null) {
+            ev.detalle("tension_primario", vp).detalle("tension_secundario", vs);
+        }
+        if (cp != null) {
+            ev.detalle("corriente_primario", cp).detalle("corriente_secundario", cs);
+        }
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "EXECUTION_FAILED", error.getMessage());
+        } else if (result != null && !result.todoOk()) {
+            StringBuilder fallos = new StringBuilder();
+            int intentadas = 0;
+            int falladas = 0;
+            if (vp != null) {
+                intentadas++;
+                if (!result.tensionOk) {
+                    falladas++;
+                    fallos.append("tension");
+                    if (result.errorTension != null) fallos.append(" (").append(result.errorTension).append(')');
+                }
+            }
+            if (cp != null) {
+                intentadas++;
+                if (!result.corrienteOk) {
+                    falladas++;
+                    if (fallos.length() > 0) fallos.append("; ");
+                    fallos.append("corriente");
+                    if (result.errorCorriente != null) fallos.append(" (").append(result.errorCorriente).append(')');
+                }
+            }
+            if (falladas >= intentadas) {
+                ev.fallo("PROGRAM_FAILED", "No se pudo programar: " + fallos);
+            } else {
+                ev.parcial("PARTIAL_PROGRAM", "No se pudo programar: " + fallos);
+            }
+        }
+        ev.registrar();
     }
 
     /** VACIO si está en blanco, INVALIDO (y error en el campo) si no es 1..65535, o el valor. */

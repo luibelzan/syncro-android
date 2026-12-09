@@ -17,7 +17,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.iec870.eventos.Iec870Events;
 import com.celnet.syncro.objects.iec870.events.Iec870EventsReader;
 import com.celnet.syncro.session.ConnectionConfig;
@@ -134,8 +136,8 @@ public class IecEventsActivity extends BaseActivity {
                     Iec870EventsReader.Resultado res = Iec870EventsReader.leerEventos(
                             IecEventsActivity.this, config, registroFinal, fechaInicio, fechaFin);
 
-                    AuditLog.log(IecEventsActivity.this, "LECTURA DE EVENTOS [" + seleccion + "] DEL "
-                            + fechaInicio + " AL " + fechaFin + " (IEC-870)", res.serie);
+                    auditarLectura(res.serie, seleccion, registroFinal, fechaInicio, fechaFin,
+                            res.filas.size(), res.avisos, null);
 
                     if (res.filas.isEmpty()) {
                         runOnUiThread(() -> {
@@ -165,6 +167,8 @@ public class IecEventsActivity extends BaseActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditarLectura(null, seleccion, registroFinal, fechaInicio, fechaFin,
+                            0, null, e);
                     runOnUiThread(() -> {
                         restaurarUi(progressBar, btnNext, editFechaInicio, editFechaFin);
                         new androidx.appcompat.app.AlertDialog.Builder(IecEventsActivity.this)
@@ -176,6 +180,31 @@ public class IecEventsActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /**
+     * Registra en la auditoría la lectura de eventos por IEC-870.
+     * Si el contador devolvió avisos (registros que no se pudieron leer) el resultado es parcial.
+     */
+    private void auditarLectura(String serie, String tipoEvento, int registro, String fechaInicio,
+                                String fechaFin, int eventos, java.util.List<String> avisos,
+                                Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.EVENT_LOG_READ)
+                .descripcion("Lectura de eventos")
+                .contador(serie, "IEC-870")
+                .detalle("tipo_evento", tipoEvento)
+                .detalle("registro", registro)
+                .detalle("fecha_inicio", fechaInicio.replace('/', '-'))
+                .detalle("fecha_fin", fechaFin.replace('/', '-'));
+        if (error != null) {
+            ev.fallo("READ_FAILED", error.getMessage());
+        } else {
+            ev.detalle("eventos", eventos);
+            if (avisos != null && !avisos.isEmpty()) {
+                ev.parcial("PARTIAL_READ", android.text.TextUtils.join("; ", avisos));
+            }
+        }
+        ev.registrar();
     }
 
     private void restaurarUi(LinearLayout progressBar, ExtendedFloatingActionButton btnNext,

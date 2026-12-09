@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.iec870.instantValues.Iec870InstantValues;
 import com.celnet.syncro.objects.iec870.instantValues.Iec870InstantValuesReader;
 import com.celnet.syncro.session.ConnectionConfig;
@@ -75,7 +76,10 @@ public class IecInstantValuesActivity extends BaseActivity {
                 Iec870InstantValues valores = Iec870InstantValuesReader
                         .leerValoresInstantaneos(IecInstantValuesActivity.this, config);
 
-                AuditLog.log(IecInstantValuesActivity.this, "LECTURA DE VALORES INSTANTANEOS (IEC-870)", valores.serie);
+                AuditLog.evento(IecInstantValuesActivity.this, AuditTipo.INSTANT_VALUES_READ)
+                        .descripcion("Lectura de valores instantáneos")
+                        .contador(valores.serie, "IEC-870")
+                        .registrar();
 
                 runOnUiThread(() -> {
                     leyendo = false;
@@ -88,6 +92,11 @@ public class IecInstantValuesActivity extends BaseActivity {
                 });
             } catch (Exception e) {
                 e.printStackTrace();
+                AuditLog.evento(IecInstantValuesActivity.this, AuditTipo.INSTANT_VALUES_READ)
+                        .descripcion("Lectura de valores instantáneos")
+                        .contador(null, "IEC-870")
+                        .fallo("READ_FAILED", e.getMessage())
+                        .registrar();
                 runOnUiThread(() -> {
                     leyendo = false;
                     if (isFinishing() || isDestroyed()) return;

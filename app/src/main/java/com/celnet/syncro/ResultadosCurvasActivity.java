@@ -23,7 +23,9 @@ import com.celnet.syncro.adapters.CurvaAdapter;
 import com.celnet.syncro.adapters.CurvaCorrienteAdapter;
 import com.celnet.syncro.adapters.CurvaEnergiaFaseAdapter;
 import com.celnet.syncro.adapters.CurvaVoltajeAdapter;
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.export.Iec870CierresJson;
 import com.celnet.syncro.export.Iec870CurvasJson;
 import com.celnet.syncro.export.IecExcelExport;
@@ -333,6 +335,11 @@ public class ResultadosCurvasActivity extends BaseActivity {
                 idReporte = "S02";
             }
 
+            final int nRegistros = esS44 ? finalDatosS44.size()
+                    : esS45 ? finalDatosS45.size()
+                    : esS43 ? finalDatosS43.size()
+                    : finalDatosS02.size();
+
             cncName = cncName.replaceAll("\\s+", "_");
 
             String fechaActual = new SimpleDateFormat("yyyyMMddHHmmss", Locale.getDefault()).format(new Date());
@@ -347,8 +354,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
             try (FileOutputStream fos = new FileOutputStream(file)) {
                 fos.write(xml.getBytes());
                 fos.flush();
-                AuditLog.log(ResultadosCurvasActivity.this,
-                        "GENERACION DE REPORTE DE CURVAS (" + idReporte + ") " + file.getName(), cntId);
+                auditarGeneracion(cntId, idReporte, file.getName(), nRegistros, null);
 
                 String afterGenerate = prefs.getString("afterGenerate", "Guardar e intentar enviar al FTP inmediatamente");
                 String afterSend = prefs.getString("afterSend", "Mover a la carpeta de backup del dispositivo");
@@ -369,16 +375,16 @@ public class ResultadosCurvasActivity extends BaseActivity {
                         } else {
                             subidaCorrecta = Utils.subirArchivoFTP(ResultadosCurvasActivity.this, file);
                         }
-                        AuditLog.log(ResultadosCurvasActivity.this,
-                                (subidaCorrecta ? "ENVIO DE REPORTE " : "ERROR AL ENVIAR REPORTE ")
-                                        + file.getName() + " (" + protocolo + ")", cntId);
+                        auditarEnvio(cntId, file.getName(), protocolo, afterSend,
+                                subidaCorrecta ? null : "UPLOAD_FAILED",
+                                subidaCorrecta ? null : "El servidor rechazó o no recibió el fichero");
                         if (subidaCorrecta) {
                             Utils.gestionarArchivoTrasEnvio(file, afterSend, ResultadosCurvasActivity.this);
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
-                        AuditLog.log(ResultadosCurvasActivity.this,
-                                "ERROR AL ENVIAR REPORTE " + file.getName(), cntId);
+                        auditarEnvio(cntId, file.getName(), null, null, "UPLOAD_ERROR",
+                                e.getClass().getSimpleName() + ": " + e.getMessage());
                     }
 
                     boolean resultadoFinal = subidaCorrecta;
@@ -391,11 +397,52 @@ public class ResultadosCurvasActivity extends BaseActivity {
 
             } catch (IOException e) {
                 e.printStackTrace();
-                AuditLog.log(ResultadosCurvasActivity.this,
-                        "ERROR AL GENERAR REPORTE DE CURVAS (" + idReporte + ") " + nombreFichero, cntId);
+                auditarGeneracion(cntId, idReporte, nombreFichero, nRegistros, e);
                 Toast.makeText(this, "Error al generar el fichero XML", Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    // =========================
+    // AUDITORÍA
+    // =========================
+
+    /** Registra en la auditoría la generación del reporte XML de curvas (DLMS) en el dispositivo. */
+    private void auditarGeneracion(String cntId, String idReporte, String archivo, int registros,
+                                   Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.REPORT_EXPORT)
+                .descripcion("Generación del reporte de curvas (" + idReporte + ")")
+                .contador(cntId, "DLMS")
+                .detalle("archivo", archivo)
+                .detalle("informe", idReporte)
+                .detalle("formato", "XML")
+                .detalle("registros", registros);
+        if (error != null) {
+            ev.fallo("WRITE_FAILED", error.getMessage());
+        }
+        ev.registrar();
+    }
+
+    /**
+     * Registra en la auditoría el envío del reporte. errorCodigo == null significa envío correcto
+     * (entonces afterSend es la acción posterior configurada).
+     */
+    private void auditarEnvio(String cntId, String archivo, String protocolo, String afterSend,
+                              String errorCodigo, String errorMensaje) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.REPORT_SEND)
+                .descripcion("Envío de reporte por " + (protocolo != null ? protocolo : "FTP"))
+                .contador(cntId, "DLMS")
+                .detalle("archivo", archivo)
+                .detalle("origen", "DLMS");
+        if (protocolo != null) {
+            ev.detalle("protocolo_envio", protocolo);
+        }
+        if (errorCodigo != null) {
+            ev.fallo(errorCodigo, errorMensaje);
+        } else if (afterSend != null) {
+            ev.detalle("accion_posterior", afterSend);
+        }
+        ev.registrar();
     }
 
     // =========================
@@ -408,10 +455,10 @@ public class ResultadosCurvasActivity extends BaseActivity {
             Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
             return;
         }
-        AuditLog.log(this, "EXPORTACION A EXCEL DE CURVA (IEC-870)", contador);
         IecExcelExport.exportar(this, contador,
                 id -> nombreExcel(id, registros),
-                out -> Iec870CurvasXlsx.generar(out, contador, registros));
+                out -> Iec870CurvasXlsx.generar(out, contador, registros),
+                "CURVA_CARGA", registros.size());
     }
 
     /** Curva horaria/cuartihoraria en JSON; se guarda y envía igual que el Excel (carpeta IEC + FTP de IEC). */
@@ -427,7 +474,8 @@ public class ResultadosCurvasActivity extends BaseActivity {
         IecExcelExport.exportar(this, contador,
                 id -> IecExcelExport.limpiar(id) + "_Curvas_" + IecExcelExport.fechaActual() + ".json",
                 out -> Iec870CurvasJson.generar(out, contador != null ? contador : "", registros,
-                        periodo, puerto));
+                        periodo, puerto),
+                "CURVA_CARGA", registros.size());
     }
 
     /** "IdCnt_Curvas_yyyyMMddHHmmss.xlsx" (la fecha y hora de la exportación, como en DLMS). */

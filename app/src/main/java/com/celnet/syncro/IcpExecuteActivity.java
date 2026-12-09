@@ -16,7 +16,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.parameters.ControlModeResult;
 import com.celnet.syncro.objects.params.ControlDisconnectMode;
@@ -38,6 +40,10 @@ public class IcpExecuteActivity extends AppCompatActivity {
 
     private static final SimpleDateFormat FORMATO_VISUAL =
             new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+
+    // Formato estable para el registro de auditoría (no depende del idioma del teléfono)
+    private static final SimpleDateFormat FORMATO_AUDITORIA =
+            new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.ROOT);
 
     // Calendar con la fecha/hora elegida por el usuario en modo automático.
     // Null mientras no se haya seleccionado nada.
@@ -109,10 +115,9 @@ public class IcpExecuteActivity extends AppCompatActivity {
 
             ConnectionConfig config = SessionManager.getInstance().getConnectionConfig();
 
-            final String accionIcp = connect ? "CONEXION DE ICP" : "CORTE DE ICP";
-            final String detalleIcp = esAutomatico
-                    ? "PROGRAMADO PARA " + FORMATO_VISUAL.format(fechaActivacionSeleccionada.getTime())
-                    : tipoOperacion.toUpperCase(Locale.ROOT);
+            final String fechaProgramada = esAutomatico
+                    ? FORMATO_AUDITORIA.format(fechaActivacionSeleccionada.getTime())
+                    : null;
 
             Toast.makeText(IcpExecuteActivity.this,
                     "Conexión: " + config.getType() + "\n",
@@ -126,12 +131,14 @@ public class IcpExecuteActivity extends AppCompatActivity {
             progressBar.setVisibility(View.VISIBLE);
 
             new Thread(() -> {
+                String serie = null;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(IcpExecuteActivity.this);
+                    serie = res.serialNumber;
 
                     ControlModeResult result;
 
@@ -143,9 +150,7 @@ public class IcpExecuteActivity extends AppCompatActivity {
                                 res.reader, conn.getClient(), connect);
                     }
 
-                    AuditLog.log(IcpExecuteActivity.this,
-                            (result.success ? "" : "SIN EXITO: ") + accionIcp + " (" + detalleIcp + ")",
-                            res.serialNumber);
+                    auditarControl(serie, connect, fechaProgramada, result, null);
 
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
@@ -166,8 +171,7 @@ public class IcpExecuteActivity extends AppCompatActivity {
 
                 } catch (Exception e) {
                     e.printStackTrace();
-                    AuditLog.log(IcpExecuteActivity.this,
-                            "ERROR AL EJECUTAR " + accionIcp + " (" + detalleIcp + ")");
+                    auditarControl(serie, connect, fechaProgramada, null, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnNext.setEnabled(true);
@@ -184,6 +188,36 @@ public class IcpExecuteActivity extends AppCompatActivity {
             }).start();
 
         });
+    }
+
+    /**
+     * Registra en la auditoría el intento de conectar/cortar el ICP, con su resultado.
+     * Si hubo excepción: sin serie = fallo de conexión; con serie = fallo durante la operación.
+     */
+    private void auditarControl(String serie, boolean connect, String fechaProgramada,
+                                ControlModeResult result, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.ICP_CONTROL)
+                .descripcion(connect ? "Conexión del ICP" : "Corte del ICP")
+                .contador(serie, "DLMS")
+                .detalle("operacion", connect ? "CONNECT" : "DISCONNECT")
+                .detalle("modo", fechaProgramada != null ? "AUTOMATICO" : "INMEDIATO");
+        if (fechaProgramada != null) {
+            ev.detalle("fecha_programada", fechaProgramada);
+        }
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "EXECUTION_FAILED", error.getMessage());
+        } else if (result == null || !result.success) {
+            if (result != null) {
+                ev.detalle("estado_inicial", result.estadoInicial)
+                        .detalle("estado_final", result.estadoFinal);
+            }
+            ev.fallo("CONTROL_FAILED", result != null ? result.mensaje : null);
+        } else {
+            ev.detalle("estado_inicial", result.estadoInicial)
+                    .detalle("estado_final", result.estadoFinal)
+                    .detalle("modo_control", result.modoControl);
+        }
+        ev.registrar();
     }
 
     /**

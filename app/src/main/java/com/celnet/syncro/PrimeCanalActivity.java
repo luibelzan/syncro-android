@@ -18,7 +18,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.objects.prime.PrimeChannelReader;
 import com.celnet.syncro.objects.prime.PrimeChannelWriter;
@@ -133,15 +135,23 @@ public class PrimeCanalActivity extends BaseActivity {
             progressBar.setVisibility(View.VISIBLE);
 
             new Thread(() -> {
+                String serie = null;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(PrimeCanalActivity.this);
+                    serie = res.serialNumber;
 
                     PrimeChannelReader.Resultado resultado = PrimeChannelReader.leerCanalPrime(res.reader);
-                    AuditLog.log(PrimeCanalActivity.this, "LECTURA DE CANAL PRIME", res.serialNumber);
+                    AuditLog.evento(PrimeCanalActivity.this, AuditTipo.PRIME_CHANNEL_READ)
+                            .descripcion("Lectura del canal PRIME")
+                            .contador(serie, "DLMS")
+                            .detalle("canales_seleccionados", listaCanales(resultado.channelSelection, "AUTO"))
+                            .detalle("canal_activo", listaCanales(resultado.activeChannel, "-"))
+                            .detalle("dual_stack", String.valueOf(resultado.dualStackVersion))
+                            .registrar();
                     SpannableStringBuilder textoResultado = formatearResultadoCanalPrime(resultado);
 
                     runOnUiThread(() -> {
@@ -154,6 +164,11 @@ public class PrimeCanalActivity extends BaseActivity {
 
                 } catch (Exception e) {
                     e.printStackTrace();
+                    AuditLog.evento(PrimeCanalActivity.this, AuditTipo.PRIME_CHANNEL_READ)
+                            .descripcion("Lectura del canal PRIME")
+                            .contador(serie, "DLMS")
+                            .fallo(serie == null ? "CONNECTION_FAILED" : "READ_FAILED", e.getMessage())
+                            .registrar();
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnLeerActual.setEnabled(true);
@@ -215,35 +230,22 @@ public class PrimeCanalActivity extends BaseActivity {
             progressBar.setVisibility(View.VISIBLE);
 
             new Thread(() -> {
+                String serie = null;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(PrimeCanalActivity.this);
+                    serie = res.serialNumber;
 
                     PrimeChannelWriter.programarCanalPrime(
                             res.reader, conn.getClient(),
                             escribirCanalFinal, canalMascara,
                             escribirDualStackFinal, dualStackOpcionFinal);
 
-                    StringBuilder det = new StringBuilder();
-                    if (escribirCanalFinal) {
-                        StringBuilder canalesSel = new StringBuilder();
-                        for (int i = 0; i < canalMascara.length; i++) {
-                            if (canalMascara[i]) {
-                                if (canalesSel.length() > 0) canalesSel.append(',');
-                                canalesSel.append(i + 1);
-                            }
-                        }
-                        det.append("CANAL ").append(canalesSel.length() > 0 ? canalesSel : "AUTO");
-                    }
-                    if (escribirDualStackFinal) {
-                        if (det.length() > 0) det.append(", ");
-                        det.append("DUAL STACK OPCION ").append(dualStackOpcionFinal);
-                    }
-                    AuditLog.log(PrimeCanalActivity.this,
-                            "PROGRAMACION DE CANAL PRIME [" + det + "]", res.serialNumber);
+                    auditarProgramacion(serie, escribirCanalFinal, canalMascara,
+                            escribirDualStackFinal, dualStackOpcionFinal, null);
 
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
@@ -256,7 +258,8 @@ public class PrimeCanalActivity extends BaseActivity {
 
                 } catch (Exception e) {
                     e.printStackTrace();
-                    AuditLog.log(PrimeCanalActivity.this, "ERROR AL PROGRAMAR CANAL PRIME");
+                    auditarProgramacion(serie, escribirCanalFinal, canalMascara,
+                            escribirDualStackFinal, dualStackOpcionFinal, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnLeerActual.setEnabled(true);
@@ -273,6 +276,44 @@ public class PrimeCanalActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /** Canales marcados como "1,3,5"; si no hay ninguno, el texto indicado (p. ej. "AUTO"). */
+    private static String listaCanales(boolean[] mascara, String siNinguno) {
+        StringBuilder sb = new StringBuilder();
+        if (mascara != null) {
+            for (int i = 0; i < mascara.length; i++) {
+                if (mascara[i]) {
+                    if (sb.length() > 0) sb.append(',');
+                    sb.append(i + 1);
+                }
+            }
+        }
+        return sb.length() > 0 ? sb.toString() : siNinguno;
+    }
+
+    /**
+     * Registra en la auditoría la programación del canal PRIME y/o del Dual Stack.
+     * Solo se anota lo que se intentó escribir. Excepción: sin serie = fallo de conexión.
+     */
+    private void auditarProgramacion(String serie, boolean escribirCanal, boolean[] canalMascara,
+                                     boolean escribirDualStack, int dualStackOpcion,
+                                     Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.PRIME_CHANNEL_PROGRAM)
+                .descripcion("Programación del canal PRIME")
+                .contador(serie, "DLMS")
+                .detalle("programa_canal", escribirCanal)
+                .detalle("programa_dual_stack", escribirDualStack);
+        if (escribirCanal) {
+            ev.detalle("canales", listaCanales(canalMascara, "AUTO"));
+        }
+        if (escribirDualStack) {
+            ev.detalle("dual_stack_opcion", dualStackOpcion);
+        }
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "EXECUTION_FAILED", error.getMessage());
+        }
+        ev.registrar();
     }
 
     /**

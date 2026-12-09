@@ -3,6 +3,7 @@ package com.celnet.syncro;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
@@ -13,9 +14,14 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.utils.FtpConfigInput;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Configuración del FTP/SFTP para IEC-870. Igual que FtpActivity (DLMS), pero guarda sus datos en
@@ -94,24 +100,59 @@ public class IecFtpActivity extends BaseActivity {
     }
 
     private void guardarConfiguracion() {
-        SharedPreferences prefsActuales = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
 
-        // Se anota qué se configuró, pero nunca el valor de la contraseña.
-        boolean passCambiada = !prefsActuales.getString("pass", "").equals(editPassFtp.getText().toString());
-        AuditLog.log(this, "MODIFICACION DE CONFIGURACION FTP DE ENVIO DE REPORTES ["
-                + "PROTOCOLO " + spinnerProtocolo.getText()
-                + ", SERVIDOR " + editDirFtp.getText() + ":" + editPortFtp.getText()
-                + ", CARPETA " + editFolderFtp.getText()
-                + ", USUARIO " + editUserFtp.getText()
-                + (passCambiada ? ", CONTRASEÑA MODIFICADA" : "") + "] (IEC-870)");
+        // Valores guardados hasta ahora (mismos valores por defecto que cargar()).
+        Config ant = cargar(this);
 
-        prefsActuales.edit()
-                .putString("protocolo", spinnerProtocolo.getText().toString())
-                .putString("dir", editDirFtp.getText().toString())
-                .putString("port", editPortFtp.getText().toString())
-                .putString("folder", editFolderFtp.getText().toString())
-                .putString("user", editUserFtp.getText().toString())
-                .putString("pass", editPassFtp.getText().toString())
+        String protocoloNue = spinnerProtocolo.getText().toString();
+        String dirNue       = editDirFtp.getText().toString();
+        String portNue      = editPortFtp.getText().toString();
+        String folderNue    = editFolderFtp.getText().toString();
+        String userNue      = editUserFtp.getText().toString();
+        String passNue      = editPassFtp.getText().toString();
+
+        // Solo se audita si algo cambió. Se anota qué cambió, pero nunca el valor de la contraseña.
+        List<String> campos = new ArrayList<>();
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.FTP_CONFIG_UPDATE)
+                .descripcion("Cambio de la configuración FTP de envío de reportes (IEC-870)")
+                .detalle("origen", "IEC-870");
+
+        if (!ant.protocolo.equals(protocoloNue)) {
+            campos.add("protocolo");
+            ev.detalle("protocolo_anterior", ant.protocolo).detalle("protocolo_nuevo", protocoloNue);
+        }
+        if (!ant.dir.equals(dirNue)) {
+            campos.add("servidor");
+            ev.detalle("servidor_anterior", ant.dir).detalle("servidor_nuevo", dirNue);
+        }
+        if (!ant.port.equals(portNue)) {
+            campos.add("puerto");
+            ev.detalle("puerto_anterior", ant.port).detalle("puerto_nuevo", portNue);
+        }
+        if (!ant.folder.equals(folderNue)) {
+            campos.add("carpeta");
+            ev.detalle("carpeta_anterior", ant.folder).detalle("carpeta_nueva", folderNue);
+        }
+        if (!ant.user.equals(userNue)) {
+            campos.add("usuario");
+            ev.detalle("usuario_anterior", ant.user).detalle("usuario_nuevo", userNue);
+        }
+        if (!ant.pass.equals(passNue)) {
+            campos.add("contrasena");
+            ev.detalle("contrasena_modificada", true);
+        }
+        if (!campos.isEmpty()) {
+            ev.detalle("campos_modificados", TextUtils.join(",", campos)).registrar();
+        }
+
+        prefs.edit()
+                .putString("protocolo", protocoloNue)
+                .putString("dir", dirNue)
+                .putString("port", portNue)
+                .putString("folder", folderNue)
+                .putString("user", userNue)
+                .putString("pass", passNue)
                 .apply();
     }
 

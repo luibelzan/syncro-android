@@ -12,6 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.iec870.params.Iec870DeviceInfo;
 import com.celnet.syncro.objects.iec870.params.Iec870InfoReader;
 import com.celnet.syncro.session.ConnectionConfig;
@@ -54,7 +55,13 @@ public class IecIdsActivity extends BaseActivity {
                 try {
                     Iec870DeviceInfo info = Iec870InfoReader.leer(IecIdsActivity.this, config);
 
-                    AuditLog.log(IecIdsActivity.this, "LECTURA DE IDENTIFICADORES (IEC-870)", info.serie);
+                    AuditLog.evento(IecIdsActivity.this, AuditTipo.METER_INFO_READ)
+                            .descripcion("Lectura de identificadores del contador")
+                            .contador(info.serie, "IEC-870")
+                            .detalle("codigo_fabricante", String.valueOf(info.codigoFabricante))
+                            .detalle("modelo", String.valueOf(info.modelo))
+                            .detalle("firmware", String.valueOf(info.firmware))
+                            .registrar();
 
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, progressBar);
@@ -64,6 +71,11 @@ public class IecIdsActivity extends BaseActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
+                    AuditLog.evento(IecIdsActivity.this, AuditTipo.METER_INFO_READ)
+                            .descripcion("Lectura de identificadores del contador")
+                            .contador(null, "IEC-870")
+                            .fallo("READ_FAILED", e.getMessage())
+                            .registrar();
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, progressBar);
                         mostrarError("No se pudo leer la información del equipo.", e);

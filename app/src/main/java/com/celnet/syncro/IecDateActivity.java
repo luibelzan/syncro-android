@@ -15,7 +15,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.objects.iec870.params.Iec870DateReader;
 import com.celnet.syncro.models.iec870.params.Iec870DateTime;
 import com.celnet.syncro.models.iec870.params.Iec870DaylightChange;
@@ -45,6 +47,10 @@ public class IecDateActivity extends BaseActivity {
     // Solo para mostrar en pantalla
     private static final SimpleDateFormat SDF =
             new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+
+    // Formato estable para el registro de auditoría (no depende del idioma del teléfono)
+    private static final SimpleDateFormat FORMATO_AUDITORIA =
+            new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.ROOT);
 
     // Fecha elegida con los pickers (solo se usa con el checkbox marcado)
     private Date fechaSeleccionada = new Date();
@@ -154,7 +160,11 @@ public class IecDateActivity extends BaseActivity {
                     Iec870DateReader.Resultado res =
                             Iec870DateReader.leerFecha(IecDateActivity.this, config);
 
-                    AuditLog.log(IecDateActivity.this, "LECTURA DE FECHA Y HORA (IEC-870)");
+                    AuditLog.evento(IecDateActivity.this, AuditTipo.CLOCK_READ)
+                            .descripcion("Lectura de fecha y hora del contador")
+                            .contador(null, "IEC-870")
+                            .detalle("fecha_contador", res.fecha.toText())
+                            .registrar();
 
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, checkBoxManual, progressBar);
@@ -166,6 +176,11 @@ public class IecDateActivity extends BaseActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
+                    AuditLog.evento(IecDateActivity.this, AuditTipo.CLOCK_READ)
+                            .descripcion("Lectura de fecha y hora del contador")
+                            .contador(null, "IEC-870")
+                            .fallo("READ_FAILED", e.getMessage())
+                            .registrar();
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, checkBoxManual, progressBar);
                         mostrarError("No se pudo leer la fecha y hora del contador.", e);
@@ -215,6 +230,9 @@ public class IecDateActivity extends BaseActivity {
 
             final Iec870DateTime fNueva = nueva;
             final Iec870DaylightChange fCambio = cambio;
+            final boolean fManual = progFecha && checkBoxManual.isChecked();
+            final String fVerano = progDst ? FORMATO_AUDITORIA.format(dstVerano) : null;
+            final String fInvierno = progDst ? FORMATO_AUDITORIA.format(dstInvierno) : null;
             bloquear(true, btnRead, btnNext, checkBoxManual, progressBar);
 
             new Thread(() -> {
@@ -222,14 +240,7 @@ public class IecDateActivity extends BaseActivity {
                     Iec870DateTime leida = Iec870DateReader
                             .programar(IecDateActivity.this, config, fNueva, fCambio);
 
-                    StringBuilder det = new StringBuilder();
-                    if (fNueva != null) det.append("FECHA Y HORA ").append(fNueva.toText());
-                    if (fCambio != null) {
-                        if (det.length() > 0) det.append(", ");
-                        det.append("CAMBIO DE HORA OFICIAL");
-                    }
-                    AuditLog.log(IecDateActivity.this,
-                            "SINCRONIZACION DE FECHA Y HORA (IEC-870) [" + det + "]");
+                    auditarProgramacion(fNueva, fManual, fVerano, fInvierno, leida, null);
 
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, checkBoxManual, progressBar);
@@ -247,7 +258,7 @@ public class IecDateActivity extends BaseActivity {
                     });
                 } catch (Exception e) {
                     e.printStackTrace();
-                    AuditLog.log(IecDateActivity.this, "ERROR AL PROGRAMAR FECHA Y HORA (IEC-870)");
+                    auditarProgramacion(fNueva, fManual, fVerano, fInvierno, null, e);
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, checkBoxManual, progressBar);
                         mostrarError("No se pudo programar el contador.", e);
@@ -255,6 +266,33 @@ public class IecDateActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /**
+     * Registra en la auditoría la programación de fecha/hora y/o cambio de hora oficial.
+     * fVerano/fInvierno != null indica que se programó el cambio de hora oficial.
+     */
+    private void auditarProgramacion(Iec870DateTime nueva, boolean manual, String verano,
+                                     String invierno, Iec870DateTime leida, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.CLOCK_PROGRAM)
+                .descripcion("Programación de fecha y hora del contador")
+                .contador(null, "IEC-870")
+                .detalle("programa_fecha", nueva != null)
+                .detalle("programa_cambio_hora", verano != null);
+        if (nueva != null) {
+            ev.detalle("modo", manual ? "MANUAL" : "SINCRONIZADA_CON_MOVIL")
+                    .detalle("fecha_programada", nueva.toText());
+        }
+        if (verano != null) {
+            ev.detalle("cambio_verano", verano)
+                    .detalle("cambio_invierno", invierno);
+        }
+        if (error != null) {
+            ev.fallo("PROGRAM_FAILED", error.getMessage());
+        } else if (leida != null) {
+            ev.detalle("fecha_contador_tras_programar", leida.toText());
+        }
+        ev.registrar();
     }
 
     /** Desfase respecto a UTC del sistema en la fecha dada, en minutos (p. ej. 120 en verano). */

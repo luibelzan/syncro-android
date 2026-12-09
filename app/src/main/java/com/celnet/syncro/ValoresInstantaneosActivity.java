@@ -13,7 +13,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.models.instantvalues.RegistroS29;
 import com.celnet.syncro.models.instantvalues.TipoLecturaInstantanea;
@@ -74,18 +76,19 @@ public class ValoresInstantaneosActivity extends BaseActivity {
             btnLeer.setEnabled(false);
 
             new Thread(() -> {
+                String serie = null;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(ValoresInstantaneosActivity.this);
+                    serie = res.serialNumber;
 
                     if (tipoFinal == TipoLecturaInstantanea.VALORES_S21) {
                         // S21: se muestra en esta misma pantalla, en tarjetas.
                         String datos = InstantaneousValuesReader.leerValores(res.reader);
-                        AuditLog.log(ValoresInstantaneosActivity.this, "LECTURA DE VALORES INSTANTANEOS ["
-                                + tipoFinal.toString().toUpperCase(java.util.Locale.ROOT) + "]", res.serialNumber);
+                        auditarLectura(serie, tipoFinal, null);
 
                         // Se separa el texto en secciones para mostrarlas en tarjetas.
                         ValoresS21 valores = ValoresS21.parsear(datos);
@@ -104,8 +107,7 @@ public class ValoresInstantaneosActivity extends BaseActivity {
                         // S29: histórico completo, se muestra en su propia pantalla
                         // como tabla (RecyclerView + adapter, igual que CurvaFila).
                         List<RegistroS29> registros = InstantaneousValuesReader.leerValoresS29(res.reader);
-                        AuditLog.log(ValoresInstantaneosActivity.this, "LECTURA DE VALORES INSTANTANEOS ["
-                                + tipoFinal.toString().toUpperCase(java.util.Locale.ROOT) + "]", res.serialNumber);
+                        auditarLectura(serie, tipoFinal, null);
                         //Intent intent = new Intent(ValoresInstantaneosActivity.this, ResultadosValoresInstantaneosS29Activity.class);
 
                         runOnUiThread(() -> {
@@ -124,6 +126,7 @@ public class ValoresInstantaneosActivity extends BaseActivity {
 
                 } catch (Exception e) {
                     e.printStackTrace();
+                    auditarLectura(serie, tipoFinal, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnLeer.setEnabled(true);
@@ -140,5 +143,20 @@ public class ValoresInstantaneosActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /**
+     * Registra en la auditoría la lectura de valores instantáneos (DLMS).
+     * Excepción: sin serie = fallo de conexión; con serie = fallo de lectura.
+     */
+    private void auditarLectura(String serie, TipoLecturaInstantanea tipo, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.INSTANT_VALUES_READ)
+                .descripcion("Lectura de valores instantáneos")
+                .contador(serie, "DLMS")
+                .detalle("tipo_lectura", tipo.name());
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "READ_FAILED", error.getMessage());
+        }
+        ev.registrar();
     }
 }

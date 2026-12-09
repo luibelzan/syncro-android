@@ -3,6 +3,7 @@ package com.celnet.syncro;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
@@ -12,8 +13,14 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
+import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Configuración del STG para IEC-870. Igual que StgActivity (DLMS), pero guarda sus datos en el
@@ -119,13 +126,58 @@ public class IecStgActivity extends BaseActivity {
     }
 
     private void guardarConfiguracion() {
+        Config ant = cargar(this);
+
+        String cncNue = editCncName.getText().toString();
+        String versionNue = spinnerStgVersion.getText().toString();
+        String generarNue = spinnerAfterGenerate.getText().toString();
+        String enviarNue = spinnerAfterSend.getText().toString();
+        String formatoNue = FORMATO_GISCE.equals(spinnerFormato.getText().toString())
+                ? FORMATO_GISCE : FORMATO_EXCEL;
+
+        // Solo se audita si algo cambió (un valor aún no guardado cuenta como "")
+        List<String> campos = new ArrayList<>();
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.STG_CONFIG_UPDATE)
+                .descripcion("Cambio de la configuración STG de reportes (IEC-870)")
+                .detalle("origen", "IEC-870");
+
+        String cncAnt = ant.cncName != null ? ant.cncName : "";
+        String versionAnt = ant.stgVersion != null ? ant.stgVersion : "";
+        String generarAnt = ant.afterGenerate != null ? ant.afterGenerate : "";
+        String enviarAnt = ant.afterSend != null ? ant.afterSend : "";
+
+        if (!cncAnt.equals(cncNue)) {
+            campos.add("nombre_cnc");
+            ev.detalle("nombre_cnc_anterior", cncAnt).detalle("nombre_cnc_nuevo", cncNue);
+        }
+        if (!versionAnt.equals(versionNue)) {
+            campos.add("version_stg");
+            ev.detalle("version_stg_anterior", versionAnt).detalle("version_stg_nueva", versionNue);
+        }
+        if (!generarAnt.equals(generarNue)) {
+            campos.add("despues_de_generar");
+            ev.detalle("despues_de_generar_anterior", generarAnt)
+                    .detalle("despues_de_generar_nuevo", generarNue);
+        }
+        if (!enviarAnt.equals(enviarNue)) {
+            campos.add("despues_de_enviar");
+            ev.detalle("despues_de_enviar_anterior", enviarAnt)
+                    .detalle("despues_de_enviar_nuevo", enviarNue);
+        }
+        if (!ant.formato.equals(formatoNue)) {
+            campos.add("formato");
+            ev.detalle("formato_anterior", ant.formato).detalle("formato_nuevo", formatoNue);
+        }
+        if (!campos.isEmpty()) {
+            ev.detalle("campos_modificados", TextUtils.join(",", campos)).registrar();
+        }
+
         getSharedPreferences(IecFtpActivity.PREFS_NAME, MODE_PRIVATE).edit()
-                .putString("cncName", editCncName.getText().toString())
-                .putString("stgVersion", spinnerStgVersion.getText().toString())
-                .putString("afterGenerate", spinnerAfterGenerate.getText().toString())
-                .putString("afterSend", spinnerAfterSend.getText().toString())
-                .putString("formato", FORMATO_GISCE.equals(spinnerFormato.getText().toString())
-                        ? FORMATO_GISCE : FORMATO_EXCEL)
+                .putString("cncName", cncNue)
+                .putString("stgVersion", versionNue)
+                .putString("afterGenerate", generarNue)
+                .putString("afterSend", enviarNue)
+                .putString("formato", formatoNue)
                 .apply();
     }
 

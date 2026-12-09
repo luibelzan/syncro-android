@@ -14,7 +14,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.celnet.syncro.audit.AuditLog;
 import com.celnet.syncro.export.IecExcelExport;
 import com.celnet.syncro.models.iec870.cierres.Iec870BillingRecord;
 import com.celnet.syncro.export.Iec870CierresJson;
@@ -89,8 +88,6 @@ public class ResultadosIecCierresActivity extends BaseActivity {
                     contenedor.getPaddingRight(), contenedor.getPaddingBottom() + dp(88));
         }
         btnExport.setOnClickListener(v -> {
-            AuditLog.log(this, "EXPORTACION A EXCEL DE CIERRES "
-                    + (enCurso ? "EN CURSO " : "MEMORIZADOS ") + "(IEC-870)", cntId);
             // Formato elegido en la configuración STG de IEC (EXCEL / GISCE json)
             boolean json = IecStgActivity.cargar(this).esJson();
             if (json && enCurso) {
@@ -124,7 +121,8 @@ public class ResultadosIecCierresActivity extends BaseActivity {
     private void exportarExcel(String cntId, ArrayList<Iec870BillingRecord> registros) {
         IecExcelExport.exportar(this, cntId,
                 id -> nombreExcel(id, registros),
-                out -> Iec870CierresXlsx.generar(out, cntId != null ? cntId : "", registros));
+                out -> Iec870CierresXlsx.generar(out, cntId != null ? cntId : "", registros),
+                informe(), registros.size());
     }
 
     /** Cierres memorizados en JSON; se guarda y envía igual que el Excel (carpeta IEC + FTP de IEC). */
@@ -138,7 +136,13 @@ public class ResultadosIecCierresActivity extends BaseActivity {
                 cc != null ? cc.getIecPassword() : 0);
         IecExcelExport.exportar(this, cntId,
                 id -> IecExcelExport.limpiar(id) + "_Cierres_" + IecExcelExport.fechaActual() + ".json",
-                out -> Iec870CierresJson.generar(out, cntId != null ? cntId : "", registros, puerto));
+                out -> Iec870CierresJson.generar(out, cntId != null ? cntId : "", registros, puerto),
+                informe(), registros.size());
+    }
+
+    /** Informe que se exporta, para la auditoría (la anota IecExcelExport al generar y enviar). */
+    private String informe() {
+        return enCurso ? "CIERRES_EN_CURSO" : "CIERRES_MEMORIZADOS";
     }
 
     /**

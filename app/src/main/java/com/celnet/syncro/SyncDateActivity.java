@@ -13,7 +13,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.client.GXDLMSSecureClient2;
 import com.celnet.syncro.objects.params.DateReader;
@@ -34,6 +36,10 @@ public class SyncDateActivity extends BaseActivity {
     // así que este patrón no afecta a la sincronización en ningún caso.
     private static final SimpleDateFormat SDF =
             new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
+
+    // Formato estable para el registro de auditoría (no depende del idioma del teléfono)
+    private static final SimpleDateFormat FORMATO_AUDITORIA =
+            new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.ROOT);
 
     // Fecha/hora elegida con los pickers (o "ahora" mientras el checkbox esté desmarcado)
     private Date fechaSeleccionada = new Date();
@@ -93,25 +99,25 @@ public class SyncDateActivity extends BaseActivity {
 
             final Date finalDateTime = fechaSeleccionada;
             final int finalOffset = utcOffsetMinutes;
-            final String fechaTexto = SDF.format(finalDateTime);
+            final boolean modoManual = checkBoxManual.isChecked();
 
             progressBar.setVisibility(View.VISIBLE);
 
             new Thread(() -> {
+                String serie = null;
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 try {
                     DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(SyncDateActivity.this);
+                    serie = res.serialNumber;
 
                     GXDLMSSecureClient2 client = conn.getClient();
 
                     DateReader.syncClock(res.reader, client, finalOffset, finalDateTime);
 
-                    AuditLog.log(SyncDateActivity.this, "SINCRONIZACION DE FECHA Y HORA A "
-                                    + fechaTexto + " (UTC" + (finalOffset >= 0 ? "+" : "") + finalOffset + " MIN)",
-                            res.serialNumber);
+                    auditarSincronizacion(serie, modoManual, finalDateTime, finalOffset, null);
 
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
@@ -125,7 +131,7 @@ public class SyncDateActivity extends BaseActivity {
 
                 } catch (Exception e) {
                     e.printStackTrace();
-                    AuditLog.log(SyncDateActivity.this, "ERROR AL SINCRONIZAR FECHA Y HORA");
+                    auditarSincronizacion(serie, modoManual, finalDateTime, finalOffset, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnNext.setEnabled(true);
@@ -139,6 +145,24 @@ public class SyncDateActivity extends BaseActivity {
                 }
             }).start();
         });
+    }
+
+    /**
+     * Registra en la auditoría la sincronización de fecha y hora del contador (DLMS).
+     * Excepción: sin serie = fallo de conexión; con serie = fallo durante la operación.
+     */
+    private void auditarSincronizacion(String serie, boolean manual, Date fecha, int offsetMin,
+                                       Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.CLOCK_PROGRAM)
+                .descripcion("Sincronización de fecha y hora del contador")
+                .contador(serie, "DLMS")
+                .detalle("modo", manual ? "MANUAL" : "SINCRONIZADA_CON_MOVIL")
+                .detalle("fecha_programada", FORMATO_AUDITORIA.format(fecha))
+                .detalle("utc_offset_min", offsetMin);
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "EXECUTION_FAILED", error.getMessage());
+        }
+        ev.registrar();
     }
 
     private void mostrarDateTimePicker(EditText editDateTime) {

@@ -21,7 +21,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.celnet.syncro.adapters.ResultadosS29Adapter;
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.instantvalues.RegistroS29;
 import com.celnet.syncro.utils.Utils;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
@@ -98,6 +100,43 @@ public class ResultadosValoresInstantaneosS29Activity extends BaseActivity {
         return sb.toString();
     }
 
+    /** Registra en la auditoría la generación del reporte S29 (valores instantáneos) en el dispositivo. */
+    private void auditarGeneracion(String cntId, String archivo, int registros, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.REPORT_EXPORT)
+                .descripcion("Generación del reporte de valores instantáneos (S29)")
+                .contador(cntId, "DLMS")
+                .detalle("archivo", archivo)
+                .detalle("informe", "S29")
+                .detalle("formato", "XML")
+                .detalle("registros", registros);
+        if (error != null) {
+            ev.fallo("WRITE_FAILED", error.getMessage());
+        }
+        ev.registrar();
+    }
+
+    /**
+     * Registra en la auditoría el envío del reporte. errorCodigo == null significa envío correcto
+     * (entonces afterSend es la acción posterior configurada).
+     */
+    private void auditarEnvio(String cntId, String archivo, String protocolo, String afterSend,
+                              String errorCodigo, String errorMensaje) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.REPORT_SEND)
+                .descripcion("Envío de reporte por " + (protocolo != null ? protocolo : "FTP"))
+                .contador(cntId, "DLMS")
+                .detalle("archivo", archivo)
+                .detalle("origen", "DLMS");
+        if (protocolo != null) {
+            ev.detalle("protocolo_envio", protocolo);
+        }
+        if (errorCodigo != null) {
+            ev.fallo(errorCodigo, errorMensaje);
+        } else if (afterSend != null) {
+            ev.detalle("accion_posterior", afterSend);
+        }
+        ev.registrar();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -154,8 +193,7 @@ public class ResultadosValoresInstantaneosS29Activity extends BaseActivity {
             try (FileOutputStream fos = new FileOutputStream(file)) {
                 fos.write(xml.getBytes());
                 fos.flush();
-                AuditLog.log(ResultadosValoresInstantaneosS29Activity.this,
-                        "GENERACION DE REPORTE DE VALORES INSTANTANEOS (S29) " + file.getName(), cntId);
+                auditarGeneracion(cntId, file.getName(), registros.size(), null);
 
                 String afterGenerate = prefs.getString("afterGenerate", "Guardar e intentar enviar al FTP inmediatamente");
                 String afterSend = prefs.getString("afterSend", "Mover a la carpeta de backup del dispositivo");
@@ -176,16 +214,16 @@ public class ResultadosValoresInstantaneosS29Activity extends BaseActivity {
                         } else {
                             subidaCorrecta = Utils.subirArchivoFTP(ResultadosValoresInstantaneosS29Activity.this, file);
                         }
-                        AuditLog.log(ResultadosValoresInstantaneosS29Activity.this,
-                                (subidaCorrecta ? "ENVIO DE REPORTE " : "ERROR AL ENVIAR REPORTE ")
-                                        + file.getName() + " (" + protocolo + ")", cntId);
+                        auditarEnvio(cntId, file.getName(), protocolo, afterSend,
+                                subidaCorrecta ? null : "UPLOAD_FAILED",
+                                subidaCorrecta ? null : "El servidor rechazó o no recibió el fichero");
                         if (subidaCorrecta) {
                             Utils.gestionarArchivoTrasEnvio(file, afterSend, ResultadosValoresInstantaneosS29Activity.this);
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
-                        AuditLog.log(ResultadosValoresInstantaneosS29Activity.this,
-                                "ERROR AL ENVIAR REPORTE " + file.getName(), cntId);
+                        auditarEnvio(cntId, file.getName(), null, null, "UPLOAD_ERROR",
+                                e.getClass().getSimpleName() + ": " + e.getMessage());
                     }
 
                     boolean resultadoFinal = subidaCorrecta;
@@ -198,8 +236,7 @@ public class ResultadosValoresInstantaneosS29Activity extends BaseActivity {
 
             } catch (IOException e) {
                 e.printStackTrace();
-                AuditLog.log(ResultadosValoresInstantaneosS29Activity.this,
-                        "ERROR AL GENERAR REPORTE DE VALORES INSTANTANEOS (S29) " + nombreFichero, cntId);
+                auditarGeneracion(cntId, nombreFichero, registros.size(), e);
                 Toast.makeText(this, "Error al generar el fichero XML", Toast.LENGTH_LONG).show();
             }
         });

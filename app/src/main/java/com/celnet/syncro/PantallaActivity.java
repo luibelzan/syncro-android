@@ -17,7 +17,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.client.DLMSConnection;
 import com.celnet.syncro.objects.params.ScreenParams;
 import com.celnet.syncro.session.ConnectionConfig;
@@ -110,15 +112,23 @@ public class PantallaActivity extends AppCompatActivity {
         setBotonesEnabled(false);
 
         new Thread(() -> {
+            String serie = null;
             try {
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(PantallaActivity.this);
+                serie = res.serialNumber;
                 ScreenParams.ScreenParamsResult params = ScreenParams.leerParametrosPantalla(res.reader);
                 conn.close();
-                AuditLog.log(PantallaActivity.this, "LECTURA DE PARAMETROS DE PANTALLA", res.serialNumber);
+                AuditLog.evento(PantallaActivity.this, AuditTipo.DISPLAY_PARAMS_READ)
+                        .descripcion("Lectura de parámetros de pantalla")
+                        .contador(serie, "DLMS")
+                        .detalle("tiempo_desplazamiento", params.tiempoDesplazamiento)
+                        .detalle("modo_desplazamiento", params.modoDesplazamiento)
+                        .detalle("output_led", params.outputLed)
+                        .registrar();
 
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
@@ -149,6 +159,11 @@ public class PantallaActivity extends AppCompatActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
+                AuditLog.evento(PantallaActivity.this, AuditTipo.DISPLAY_PARAMS_READ)
+                        .descripcion("Lectura de parámetros de pantalla")
+                        .contador(serie, "DLMS")
+                        .fallo(serie == null ? "CONNECTION_FAILED" : "READ_FAILED", e.getMessage())
+                        .registrar();
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     setBotonesEnabled(true);
@@ -220,30 +235,19 @@ public class PantallaActivity extends AppCompatActivity {
         Integer finalOutputLed = outputLed;
 
         new Thread(() -> {
+            String serie = null;
             try {
                 DLMSConnection conn = (config.getType() == ConnectionConfig.ConnectionType.BLUETOOTH)
                         ? new DLMSConnection(config.getBluetoothDeviceName())
                         : new DLMSConnection(config.getIp(), config.getPort());
 
                 DLMSConnection.ConnectionResult res = conn.connectWithAutoDetect(PantallaActivity.this);
+                serie = res.serialNumber;
                 ScreenParams.ProgramarResult result = ScreenParams.programarParametrosPantalla(
                         res.reader, finalModo, finalTiempo, finalOutputLed);
                 conn.close();
 
-                StringBuilder det = new StringBuilder();
-                if (finalModo != null) det.append("MODO ").append(finalModo);
-                if (finalTiempo != null) {
-                    if (det.length() > 0) det.append(", ");
-                    det.append("TIEMPO DE DESPLAZAMIENTO ").append(finalTiempo);
-                }
-                if (finalOutputLed != null) {
-                    if (det.length() > 0) det.append(", ");
-                    det.append("OUTPUT LED ").append(finalOutputLed);
-                }
-                AuditLog.log(PantallaActivity.this,
-                        (result.todoOk() ? "" : "PARCIAL O SIN EXITO: ")
-                                + "PROGRAMACION DE PARAMETROS DE PANTALLA [" + det + "]",
-                        res.serialNumber);
+                auditarProgramacion(serie, finalModo, finalTiempo, finalOutputLed, result, null);
 
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
@@ -266,7 +270,7 @@ public class PantallaActivity extends AppCompatActivity {
 
             } catch (Exception e) {
                 e.printStackTrace();
-                AuditLog.log(PantallaActivity.this, "ERROR AL PROGRAMAR PARAMETROS DE PANTALLA");
+                auditarProgramacion(serie, finalModo, finalTiempo, finalOutputLed, null, e);
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     setBotonesEnabled(true);
@@ -276,6 +280,39 @@ public class PantallaActivity extends AppCompatActivity {
                 });
             }
         }).start();
+    }
+
+    /**
+     * Registra en la auditoría la programación de parámetros de pantalla.
+     * Solo se anotan los parámetros que se intentaron programar; si alguno falla, el resultado
+     * es parcial. Si hubo excepción, sin serie = fallo de conexión.
+     */
+    private void auditarProgramacion(String serie, String modo, Integer tiempo, Integer outputLed,
+                                     ScreenParams.ProgramarResult result, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.DISPLAY_PARAMS_PROGRAM)
+                .descripcion("Programación de parámetros de pantalla")
+                .contador(serie, "DLMS");
+        if (modo != null) ev.detalle("modo_desplazamiento", modo);
+        if (tiempo != null) ev.detalle("tiempo_desplazamiento", tiempo);
+        if (outputLed != null) ev.detalle("output_led", outputLed);
+
+        if (error != null) {
+            ev.fallo(serie == null ? "CONNECTION_FAILED" : "EXECUTION_FAILED", error.getMessage());
+        } else if (result != null && !result.todoOk()) {
+            StringBuilder fallidos = new StringBuilder();
+            if (modo != null && !result.modoOk) fallidos.append("modo_desplazamiento");
+            if (tiempo != null && !result.tiempoOk) {
+                if (fallidos.length() > 0) fallidos.append(", ");
+                fallidos.append("tiempo_desplazamiento");
+            }
+            if (outputLed != null && !result.outputLedOk) {
+                if (fallidos.length() > 0) fallidos.append(", ");
+                fallidos.append("output_led");
+                if (result.errorOutputLed != null) fallidos.append(" (").append(result.errorOutputLed).append(')');
+            }
+            ev.parcial("PARTIAL_PROGRAM", "No se pudo programar: " + fallidos);
+        }
+        ev.registrar();
     }
 
     private void mostrarError(String titulo, Exception e) {

@@ -14,7 +14,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.celnet.syncro.adapters.CierreMensualAdapter;
+import com.celnet.syncro.audit.AuditEvento;
 import com.celnet.syncro.audit.AuditLog;
+import com.celnet.syncro.audit.AuditTipo;
 import com.celnet.syncro.models.cierres.CierreMensualFila;
 import com.celnet.syncro.utils.Utils;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
@@ -73,6 +75,43 @@ public class ResultadosCierresMensualesActivity extends AppCompatActivity {
         sb.append("</Report>");
 
         return sb.toString();
+    }
+
+    /** Registra en la auditoría la generación del reporte S04 (cierres mensuales) en el dispositivo. */
+    private void auditarGeneracion(String cntId, String archivo, int registros, Exception error) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.REPORT_EXPORT)
+                .descripcion("Generación del reporte de cierres mensuales (S04)")
+                .contador(cntId, "DLMS")
+                .detalle("archivo", archivo)
+                .detalle("informe", "S04")
+                .detalle("formato", "XML")
+                .detalle("registros", registros);
+        if (error != null) {
+            ev.fallo("WRITE_FAILED", error.getMessage());
+        }
+        ev.registrar();
+    }
+
+    /**
+     * Registra en la auditoría el envío del reporte. errorCodigo == null significa envío correcto
+     * (entonces afterSend es la acción posterior configurada).
+     */
+    private void auditarEnvio(String cntId, String archivo, String protocolo, String afterSend,
+                              String errorCodigo, String errorMensaje) {
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.REPORT_SEND)
+                .descripcion("Envío de reporte por " + (protocolo != null ? protocolo : "FTP"))
+                .contador(cntId, "DLMS")
+                .detalle("archivo", archivo)
+                .detalle("origen", "DLMS");
+        if (protocolo != null) {
+            ev.detalle("protocolo_envio", protocolo);
+        }
+        if (errorCodigo != null) {
+            ev.fallo(errorCodigo, errorMensaje);
+        } else if (afterSend != null) {
+            ev.detalle("accion_posterior", afterSend);
+        }
+        ev.registrar();
     }
 
     @Override
@@ -135,8 +174,7 @@ public class ResultadosCierresMensualesActivity extends AppCompatActivity {
                 try (FileOutputStream fos = new FileOutputStream(file)) {
                     fos.write(xml.getBytes());
                     fos.flush();
-                    AuditLog.log(ResultadosCierresMensualesActivity.this,
-                            "GENERACION DE REPORTE DE CIERRES MENSUALES " + file.getName(), cntId);
+                    auditarGeneracion(cntId, file.getName(), datos.size(), null);
 
                     String afterGenerate = prefs.getString(
                             "afterGenerate",
@@ -196,9 +234,9 @@ public class ResultadosCierresMensualesActivity extends AppCompatActivity {
                                         );
                             }
 
-                            AuditLog.log(ResultadosCierresMensualesActivity.this,
-                                    (subidaCorrecta ? "ENVIO DE REPORTE " : "ERROR AL ENVIAR REPORTE ")
-                                            + file.getName() + " (" + protocolo + ")", cntId);
+                            auditarEnvio(cntId, file.getName(), protocolo, afterSend,
+                                    subidaCorrecta ? null : "UPLOAD_FAILED",
+                                    subidaCorrecta ? null : "El servidor rechazó o no recibió el fichero");
 
                             if (subidaCorrecta) {
 
@@ -211,8 +249,8 @@ public class ResultadosCierresMensualesActivity extends AppCompatActivity {
 
                         } catch (Exception e) {
                             e.printStackTrace();
-                            AuditLog.log(ResultadosCierresMensualesActivity.this,
-                                    "ERROR AL ENVIAR REPORTE " + file.getName(), cntId);
+                            auditarEnvio(cntId, file.getName(), null, null, "UPLOAD_ERROR",
+                                    e.getClass().getSimpleName() + ": " + e.getMessage());
                         }
 
                         boolean resultadoFinal = subidaCorrecta;
@@ -240,8 +278,7 @@ public class ResultadosCierresMensualesActivity extends AppCompatActivity {
                     }).start();
                 } catch (IOException e) {
                     e.printStackTrace();
-                    AuditLog.log(ResultadosCierresMensualesActivity.this,
-                            "ERROR AL GENERAR REPORTE DE CIERRES MENSUALES " + nombreFichero, cntId);
+                    auditarGeneracion(cntId, nombreFichero, datos.size(), e);
                 }
             } else {
                 Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
