@@ -34,9 +34,9 @@ import java.util.Locale;
 
 public class IcpExecuteActivity extends AppCompatActivity {
 
-    // Ajusta este texto si el valor real en tipo_operaciones_array es distinto
-    // (p.ej. "Automatico" sin tilde, "Auto", etc.)
-    private static final String TIPO_OPERACION_AUTOMATICO = "Automatico";
+    // Posición de "Automático" en tipo_operaciones_array (0 = Manual, 1 = Automático).
+    // Se compara por posición y no por texto, para que no dependa del idioma.
+    private static final int TIPO_OPERACION_AUTOMATICO = 1;
 
     private static final SimpleDateFormat FORMATO_VISUAL =
             new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
@@ -48,6 +48,9 @@ public class IcpExecuteActivity extends AppCompatActivity {
     // Calendar con la fecha/hora elegida por el usuario en modo automático.
     // Null mientras no se haya seleccionado nada.
     private Calendar fechaActivacionSeleccionada = null;
+
+    // Posición elegida en el desplegable de tipo de operación (0 = Manual por defecto)
+    private int tipoOperacionSeleccionado = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,8 +78,8 @@ public class IcpExecuteActivity extends AppCompatActivity {
 
         // Muestra/oculta el campo de fecha/hora según el tipo de operación elegido.
         spinnerTipoOperacion.setOnItemClickListener((parent, view, position, id) -> {
-            String seleccion = tiposOperacion[position];
-            boolean esAutomatico = TIPO_OPERACION_AUTOMATICO.equals(seleccion);
+            tipoOperacionSeleccionado = position;
+            boolean esAutomatico = (position == TIPO_OPERACION_AUTOMATICO);
             layoutFechaActivacion.setVisibility(esAutomatico ? View.VISIBLE : View.GONE);
             if (!esAutomatico) {
                 fechaActivacionSeleccionada = null;
@@ -103,13 +106,12 @@ public class IcpExecuteActivity extends AppCompatActivity {
         ExtendedFloatingActionButton btnNext = findViewById(R.id.btnNext);
 
         btnNext.setOnClickListener(v -> {
-            String tipoOperacion = spinnerTipoOperacion.getText().toString();
             String operacion = spinnerOperacion.getText().toString();
-            boolean esAutomatico = TIPO_OPERACION_AUTOMATICO.equals(tipoOperacion);
+            boolean esAutomatico = (tipoOperacionSeleccionado == TIPO_OPERACION_AUTOMATICO);
             boolean connect = operacion.equals("Connect");
 
             if (esAutomatico && fechaActivacionSeleccionada == null) {
-                Toast.makeText(this, "Selecciona la fecha y hora de activación.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.icp_seleccionar_fecha, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -120,7 +122,7 @@ public class IcpExecuteActivity extends AppCompatActivity {
                     : null;
 
             Toast.makeText(IcpExecuteActivity.this,
-                    "Conexión: " + config.getType() + "\n",
+                    getString(R.string.conexion_tipo, config.getType()),
                     Toast.LENGTH_LONG).show();
 
             // Bloquear interacción mientras carga
@@ -179,8 +181,9 @@ public class IcpExecuteActivity extends AppCompatActivity {
                         spinnerOperacion.setEnabled(true);
                         etFechaActivacion.setEnabled(true);
                         Toast.makeText(IcpExecuteActivity.this,
-                                "Error de conexión: " + e.getClass().getSimpleName() +
-                                        " - " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                getString(R.string.error_conexion_detalle,
+                                        e.getClass().getSimpleName(), e.getMessage()),
+                                Toast.LENGTH_LONG).show();
                     });
                 } finally {
                     conn.close();

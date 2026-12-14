@@ -178,9 +178,9 @@
     <string name="estadoIcp">Estado ICP</string>
 
     <!-- ICP EJECUCION -->
-    <string-array name="tipo_operaciones_array" tools:ignore="MissingTranslation">
+    <string-array name="tipo_operaciones_array">
         <item>Manual</item>
-        <item>Automatico</item>
+        <item>Automático</item>
     </string-array>
     <string-array name="operaciones_array" translatable="false">
         <item>Connect</item>
@@ -298,5 +298,10 @@
     <string name="licencia_caducada">La licencia ha caducado. Contacta con el soporte.</string>
     <string name="licencia_desactivada">La licencia ha sido desactivada. Contacta con el soporte.</string>
     <string name="sin_internet">Sin conexión a Internet. Verifica la red e inténtalo de nuevo.</string>
+
+    <!-- ICP EJECUTAR -->
+    <string name="icp_seleccionar_fecha">Selecciona la fecha y hora de activación.</string>
+    <string name="conexion_tipo">Conexión: %1$s</string>
+    <string name="error_conexion_detalle">Error de conexión: %1$s - %2$s</string>
 
 </resources>

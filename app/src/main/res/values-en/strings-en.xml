@@ -143,4 +143,11 @@
     <string name="licencia_caducada">The license has expired. Contact support.</string>
     <string name="licencia_desactivada">The license has been deactivated. Contact support.</string>
     <string name="sin_internet">No Internet connection. Check your network and try again.</string>
+    <string name="icp_seleccionar_fecha">Select the activation date and time.</string>
+    <string name="conexion_tipo">Connection: %1$s</string>
+    <string name="error_conexion_detalle">Connection error: %1$s - %2$s</string>
+    <string-array name="tipo_operaciones_array">
+        <item>Manual</item>
+        <item>Automatic</item>
+    </string-array>
 </resources>
