@@ -11,6 +11,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.celnet.syncro.utils.AppLanguage;
+
 public class IecConfigActivity extends AppCompatActivity {
 
     @Override
@@ -28,6 +30,7 @@ public class IecConfigActivity extends AppCompatActivity {
         LinearLayout btnStg = findViewById(R.id.btnStg);
         LinearLayout btnContador = findViewById(R.id.btnContador);
         LinearLayout btnAppLog = findViewById(R.id.btnAppLog);
+        LinearLayout btnIdioma = findViewById(R.id.btnIdioma);
 
         btnFtpStg.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -60,5 +63,7 @@ public class IecConfigActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
+        btnIdioma.setOnClickListener(v -> AppLanguage.mostrarSelector(IecConfigActivity.this, true));
     }
 }

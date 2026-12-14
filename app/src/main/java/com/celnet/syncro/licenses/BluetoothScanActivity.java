@@ -21,6 +21,7 @@ import com.celnet.syncro.MainActivity;
 import com.celnet.syncro.R;
 import com.celnet.syncro.licenses.LicenseCheckActivity;
 import com.celnet.syncro.licenses.LicenseManager;
+import com.celnet.syncro.utils.AppLanguage;
 import com.celnet.syncro.utils.ProbeBrands;
 
 import java.util.ArrayList;
@@ -52,6 +53,7 @@ public class BluetoothScanActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AppLanguage.aplicarGuardado(this);
         setContentView(R.layout.activity_bluetooth_scan);
 
         lvDevices        = findViewById(R.id.lvDevices);
@@ -70,8 +72,13 @@ public class BluetoothScanActivity extends AppCompatActivity {
             onDeviceSelected(mac);
         });
 
+        // Primer arranque: pedir idioma. Al elegirlo la pantalla se recrea y escanea sola;
+        // si el idioma elegido es el que ya tenía, se escanea con el botón.
+        boolean primeraVez = !AppLanguage.yaElegido(this);
+        AppLanguage.mostrarSiPrimeraVez(this);
+
         // Escanear automáticamente al abrir
-        scanDevices();
+        if (!primeraVez) scanDevices();
     }
 
     private void scanDevices() {
@@ -85,7 +92,7 @@ public class BluetoothScanActivity extends AppCompatActivity {
 
         BluetoothAdapter btAdapter = BluetoothAdapter.getDefaultAdapter();
         if (btAdapter == null || !btAdapter.isEnabled()) {
-            Toast.makeText(this, "Activa el Bluetooth", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.activar_bluetooth, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -111,8 +118,7 @@ public class BluetoothScanActivity extends AppCompatActivity {
         adapter.notifyDataSetChanged();
 
         if (foundDevices.isEmpty()) {
-            tvEmpty.setText("No se encontraron sondas compatibles."
-                    + "\nAsegúrate de que está vinculada en Ajustes de Bluetooth.");
+            tvEmpty.setText(R.string.sondas_no_encontradas);
             tvEmpty.setVisibility(View.VISIBLE);
         }
     }
@@ -144,7 +150,7 @@ public class BluetoothScanActivity extends AppCompatActivity {
                         btnScan.setEnabled(true);
                         lvDevices.setEnabled(true);
                         Toast.makeText(this,
-                                "La licencia ha caducado. Contacta con el soporte.",
+                                R.string.licencia_caducada,
                                 Toast.LENGTH_LONG).show();
                         break;
 
@@ -153,7 +159,7 @@ public class BluetoothScanActivity extends AppCompatActivity {
                         btnScan.setEnabled(true);
                         lvDevices.setEnabled(true);
                         Toast.makeText(this,
-                                "La licencia ha sido desactivada. Contacta con el soporte.",
+                                R.string.licencia_desactivada,
                                 Toast.LENGTH_LONG).show();
                         break;
 
@@ -162,7 +168,7 @@ public class BluetoothScanActivity extends AppCompatActivity {
                         btnScan.setEnabled(true);
                         lvDevices.setEnabled(true);
                         Toast.makeText(this,
-                                "Sin conexión a Internet. Verifica la red e inténtalo de nuevo.",
+                                R.string.sin_internet,
                                 Toast.LENGTH_LONG).show();
                         break;
 

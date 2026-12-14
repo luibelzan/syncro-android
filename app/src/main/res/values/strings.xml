@@ -1,17 +1,17 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- MAIN ACTIVITY -->
-    <string name="app_name">Syncro</string>
+    <string name="app_name" translatable="false">Syncro</string>
     <string name="tipo_sonda">Tipo de sonda a usar:</string>
-    <string name="bluetooth">Bluetooth</string>
-    <string name="tcp">TCP/IP</string>
+    <string name="bluetooth" translatable="false">Bluetooth</string>
+    <string name="tcp" translatable="false">TCP/IP</string>
     <string name="dispositivo">Dispositivo:</string>
     <string name="welcome">Configuracion Inicial</string>
-    <string-array name="sondas_array">
+    <string-array name="sondas_array" translatable="false">
         <item>TesPro</item>
         <item>Bigrid</item>
     </string-array>
     <string name="next">Siguiente</string>
-    <string name="ip">IP</string>
+    <string name="ip" translatable="false">IP</string>
     <string name="port">Puerto</string>
 
     <!-- SECOND ACTIVITY -->
@@ -40,7 +40,7 @@
     <string name="fechafin">Seleccione la fecha de fin:</string>
     <string name="dateInput">Seleccionar fecha</string>
     <string name="tipoCurva">Tipo de curva de carga:</string>
-    <string-array name="curvas_array">
+    <string-array name="curvas_array" translatable="false">
         <item>Load_Profile_1_Incremental_S02</item>
         <item>Load_Profile_2_Absoluto_S03</item>
     </string-array>
@@ -51,12 +51,12 @@
     <!-- CIERRES -->
     <string name="tipoCierre">Tipo de cierre:</string>
     <string name="contrato">Contrato a leer:</string>
-    <string-array name="cierres_array">
+    <string-array name="cierres_array" tools:ignore="MissingTranslation">
         <item>Diarios (S05)</item>
         <item>Mensuales (S04)</item>
         <item>Actuales (S27)</item>
     </string-array>
-    <string-array name="contratos_array">
+    <string-array name="contratos_array" tools:ignore="MissingTranslation">
         <item>Contrato 1</item>
         <item>Contrato 2</item>
         <item>Contrato 3</item>
@@ -68,7 +68,7 @@
 
     <!-- EVENTOS -->
     <string name="tipoEvent">Tipo de evento:</string>
-    <string-array name="events_array">
+    <string-array name="events_array" translatable="false">
         <item>Standard Event Log</item>
         <item>Fraud Event Log</item>
         <item>Disconnect Event Log</item>
@@ -88,13 +88,13 @@
     <string name="serial">Numero serial contador:</string>
     <string name="time">Timestamp</string>
     <string name="relacion">Relacion de transformacion de tension : [deciVolts]</string>
-    <string name="volRelation">Prim/sec</string>
+    <string name="volRelation" translatable="false">Prim/sec</string>
     <string name="instantVol">Tension instantanea Primario</string>
     <string name="volFase1">Fase 1 :</string>
     <string name="volFase2">Fase 2 :</string>
     <string name="volFase3">Fase 3 :</string>
     <string name="relacionA">Relacion de transformacion de corriente : [deciAmps]</string>
-    <string name="aRelation">Prim/sec</string>
+    <string name="aRelation" translatable="false">Prim/sec</string>
     <string name="instantA">Corriente instantanea Primario</string>
     <string name="aFase1">Fase 1 :</string>
     <string name="aFase2">Fase 2 :</string>
@@ -114,11 +114,11 @@
 
     <!-- MENU CONFIG -->
     <string name="configMenu">Menu de Configuracion DLMS</string>
-    <string name="ftpStg">FTP STG</string>
-    <string name="ftpFirmware">FTP Firmware</string>
-    <string name="stg">STG</string>
+    <string name="ftpStg" translatable="false">FTP STG</string>
+    <string name="ftpFirmware" translatable="false">FTP Firmware</string>
+    <string name="stg" translatable="false">STG</string>
     <string name="sonda">Sonda</string>
-    <string name="appLog">App Log</string>
+    <string name="appLog" translatable="false">App Log</string>
     <string name="cnt">Contador</string>
     <string name="cambioPassword">Cambio Contraseña</string>
 
@@ -131,7 +131,7 @@
     <string name="userFtp">Usuario</string>
     <string name="passFtp">Contraseña</string>
     <string name="saveConfig">Guardar Configuracion</string>
-    <string-array name="protocolo_array">
+    <string-array name="protocolo_array" translatable="false">
         <item>SFTP</item>
         <item>FTPS</item>
         <item>FTP</item>
@@ -142,17 +142,17 @@
     <string name="cncName">Concentrador Virtual por defecto</string>
     <string name="afterGenerate">Luego de generar reporte Sxx</string>
     <string name="afterSend">Luego de enviar un reporte al FTP</string>
-    <string-array name="afterGenerate_array">
+    <string-array name="afterGenerate_array" tools:ignore="MissingTranslation">
         <item>Guardar e intentar enviar al FTP inmediatamente</item>
         <item>Solo guardar para enviar al FTP mas tarde</item>
     </string-array>
-    <string-array name="afterSend_array">
+    <string-array name="afterSend_array" tools:ignore="MissingTranslation">
         <item>Mover a la carpeta de backup del dispositivo</item>
         <item>Eliminar del dispositivo</item>
     </string-array>
     <string name="infoStg">Los reportes se eliminan de la carpeta backup de forma automatica transcurrido 30 dias. En ese periodo puede reenviar cualquier reporte del backup al FTP</string>
     <string name="stgVersion">Versión STG</string>
-    <string-array name="stgVersion_array">
+    <string-array name="stgVersion_array" translatable="false">
         <item>3.1.c</item>
         <item>3.2</item>
         <item>3.4</item>
@@ -161,7 +161,7 @@
 
     <!-- PARAMETROS MENU -->
     <string name="paramsMenu">Menu de Parametros</string>
-    <string name="icp">ICP</string>
+    <string name="icp" translatable="false">ICP</string>
     <string name="date">Fecha y Hora</string>
     <string name="screen">Pantalla</string>
     <string name="transf">Rel. Transf.</string>
@@ -178,11 +178,11 @@
     <string name="estadoIcp">Estado ICP</string>
 
     <!-- ICP EJECUCION -->
-    <string-array name="tipo_operaciones_array">
+    <string-array name="tipo_operaciones_array" tools:ignore="MissingTranslation">
         <item>Manual</item>
         <item>Automatico</item>
     </string-array>
-    <string-array name="operaciones_array">
+    <string-array name="operaciones_array" translatable="false">
         <item>Connect</item>
         <item>Disconnect</item>
     </string-array>
@@ -204,21 +204,21 @@
     <string name="tarifContract">Contrato de tarifacion</string>
     <string name="tarif">Seleccione la tarifa a programar</string>
     <string name="powerLimit">Limite de Potencia</string>
-    <string name="t1">T1</string>
-    <string name="t2">T2</string>
-    <string name="t3">T3</string>
-    <string name="t4">T4</string>
-    <string name="t5">T5</string>
-    <string name="t6">T6</string>
-    <string name="powerInput">5000</string>
+    <string name="t1" translatable="false">T1</string>
+    <string name="t2" translatable="false">T2</string>
+    <string name="t3" translatable="false">T3</string>
+    <string name="t4" translatable="false">T4</string>
+    <string name="t5" translatable="false">T5</string>
+    <string name="t6" translatable="false">T6</string>
+    <string name="powerInput" translatable="false">5000</string>
     <string name="fechaAct">Fecha de activacion:</string>
     <string name="cierreFact">Cierre de facturacion:</string>
-    <string-array name="program_contracts_array">
+    <string-array name="program_contracts_array" tools:ignore="MissingTranslation">
         <item>Contrato 1</item>
         <item>Contrato 2</item>
         <item>Contrato 3</item>
     </string-array>
-    <string-array name="tarifas_array">
+    <string-array name="tarifas_array" translatable="false">
         <item>2.0 TD</item>
         <item>3.0 TD</item>
     </string-array>
@@ -230,7 +230,7 @@
     <string name="editTiempoDesplazamiento">Tiempo desplazamiento en segundos</string>
     <string name="editModoDesplazamiento">Modo de pantalla</string>
     <string name="output_led">Led Salida</string>
-    <string-array name="output_led_array">
+    <string-array name="output_led_array" tools:ignore="MissingTranslation">
         <item>0: Energía activa: apagado sin carga y encendido (parpadeando) con carga</item>
         <item>1: Energía reactiva: apagado sin carga y encendido (parpadeando) con carga</item>
         <item>2: Energía activa: encendido sin carga y encendido (parpadeando) con carga</item>
@@ -244,7 +244,7 @@
     <string name="primeSeguridad">Seguridad PRIME</string>
     <string name="primeParams">Parámetros Avanzados</string>
     <string name="guardar">Guardar</string>
-    <string-array name="dual_stack_prime_version_array">
+    <string-array name="dual_stack_prime_version_array" tools:ignore="MissingTranslation">
         <item>1: Comunicaciones en modo Prime 1.3.6</item>
         <item>2: Comunicaciones en modo Prime 1.4</item>
         <item>3: Comunicaciones dinámicas - 1.3.6 o 1.4</item>
@@ -276,8 +276,8 @@
 
     <!-- IEC -->
     <string name="protocolo">Protocolo</string>
-    <string name="protocolo_dlms">DLMS</string>
-    <string name="protocolo_iec870">IEC-870</string>
+    <string name="protocolo_dlms" translatable="false">DLMS</string>
+    <string name="protocolo_iec870" translatable="false">IEC-870</string>
     <string name="iec_link_address">Dirección de enlace</string>
     <string name="iec_measuring_point">Punto de medida</string>
     <string name="iec_password">Clave (opcional)</string>
@@ -288,5 +288,15 @@
     <string name="iecFtp">Configuracion FTP IEC</string>
     <string name="iecStgConfig">Configuracion STG IEC</string>
     <string name="users">Usuarios</string>
+
+    <!-- IDIOMA -->
+    <string name="idioma">Idioma</string>
+
+    <!-- BLUETOOTH SCAN -->
+    <string name="activar_bluetooth">Activa el Bluetooth</string>
+    <string name="sondas_no_encontradas">No se encontraron sondas compatibles.\nAsegúrate de que está vinculada en Ajustes de Bluetooth.</string>
+    <string name="licencia_caducada">La licencia ha caducado. Contacta con el soporte.</string>
+    <string name="licencia_desactivada">La licencia ha sido desactivada. Contacta con el soporte.</string>
+    <string name="sin_internet">Sin conexión a Internet. Verifica la red e inténtalo de nuevo.</string>
 
 </resources>
