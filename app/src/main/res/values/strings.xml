@@ -288,4 +288,13 @@
     <string name="iecFtp">Configuracion FTP IEC</string>
     <string name="iecStgConfig">Configuracion STG IEC</string>
 
+    <!-- FTP MODO -->
+    <string name="modoFtp">Modo de conexión</string>
+
+    <!-- FTP MODO (lista) -->
+    <string-array name="modo_ftp_array">
+        <item>Pasivo (recomendado)</item>
+        <item>Activo</item>
+    </string-array>
+
 </resources>

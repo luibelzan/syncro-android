@@ -68,6 +68,19 @@ public class Utils {
     public static final String PREFS_DLMS = "ftp_config";
 
     /**
+     * Modo de la conexión de datos en FTP/FTPS (clave "modo" de las preferencias).
+     * PASIVO: el móvil abre también la conexión de datos (lo habitual, funciona tras NAT/4G).
+     * ACTIVO: el servidor conecta de vuelta con el móvil (solo para servidores que lo exigen).
+     */
+    public static final String FTP_MODO_CLAVE = "modo";
+    public static final String FTP_MODO_PASIVO = "PASIVO";
+    public static final String FTP_MODO_ACTIVO = "ACTIVO";
+
+    private static boolean ftpModoActivo(SharedPreferences prefs) {
+        return FTP_MODO_ACTIVO.equals(prefs.getString(FTP_MODO_CLAVE, FTP_MODO_PASIVO));
+    }
+
+    /**
      * Sube el fichero con el protocolo ("FTP", "FTPS" o "SFTP"; otro valor = FTP) y la
      * configuración del fichero de preferencias indicado.
      */
@@ -387,8 +400,11 @@ public class Utils {
                 return UploadResult.error("El archivo no existe o no se puede leer");
             }
 
+            final boolean modoActivo = ftpModoActivo(prefs);
+
             AppLogger.i("Utils", "FTP: conectando a " + host + ":" + port
-                    + " usuario=" + user + " carpeta=" + folder);
+                    + " usuario=" + user + " carpeta=" + folder
+                    + " modo=" + (modoActivo ? FTP_MODO_ACTIVO : FTP_MODO_PASIVO));
 
             ftp.setConnectTimeout(10000);
             ftp.setDefaultTimeout(15000);
@@ -447,7 +463,11 @@ public class Utils {
                 return UploadResult.error(msg);
             }
 
-            ftp.enterLocalPassiveMode();
+            if (modoActivo) {
+                ftp.enterLocalActiveMode();
+            } else {
+                ftp.enterLocalPassiveMode();
+            }
             ftp.setFileType(FTP.BINARY_FILE_TYPE);
 
             if (!ftp.changeWorkingDirectory(folder)) {
@@ -554,8 +574,11 @@ public class Utils {
                 return UploadResult.error("El archivo no existe o no se puede leer");
             }
 
+            final boolean modoActivo = ftpModoActivo(prefs);
+
             AppLogger.i("Utils", "FTPS: conectando a " + host + ":" + port
-                    + " usuario=" + user + " carpeta=" + folder);
+                    + " usuario=" + user + " carpeta=" + folder
+                    + " modo=" + (modoActivo ? FTP_MODO_ACTIVO : FTP_MODO_PASIVO));
 
             ftps.setConnectTimeout(10000);
             ftps.setDefaultTimeout(15000);
@@ -585,7 +608,11 @@ public class Utils {
             ftps.execPBSZ(0);
             ftps.execPROT("P");
 
-            ftps.enterLocalPassiveMode();
+            if (modoActivo) {
+                ftps.enterLocalActiveMode();
+            } else {
+                ftps.enterLocalPassiveMode();
+            }
             ftps.setFileType(FTP.BINARY_FILE_TYPE);
 
             if (!ftps.changeWorkingDirectory(folder)) {
