@@ -3,7 +3,6 @@ package com.celnet.syncro;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.text.TextUtils;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
@@ -32,7 +31,9 @@ public class FtpActivity extends BaseActivity {
     private AutoCompleteTextView spinnerProtocolo;
     private AutoCompleteTextView spinnerModo;
     private TextInputLayout layoutModo;
-    // Posición elegida en el desplegable de modo: 0 = Pasivo, 1 = Activo (no se compara por texto)
+    // Claves internas de modo, en el mismo orden que modo_ftp_array (no se compara por texto)
+    private static final String[] MODOS = {
+            Utils.FTP_MODO_PASIVO, Utils.FTP_MODO_ACTIVO};
     private int modoSeleccionado = 0;
     private EditText editDirFtp, editPortFtp, editFolderFtp, editUserFtp, editPassFtp;
     private ExtendedFloatingActionButton btnNext;
@@ -112,55 +113,6 @@ public class FtpActivity extends BaseActivity {
         String folderAnt    = prefs.getString("folder", "/");
         String userAnt      = prefs.getString("user", "");
         String passAnt      = prefs.getString("pass", "");
-
-        String protocoloNue = spinnerProtocolo.getText().toString();
-        String dirNue       = editDirFtp.getText().toString();
-        String portNue      = editPortFtp.getText().toString();
-        String folderNue    = editFolderFtp.getText().toString();
-        String userNue      = editUserFtp.getText().toString();
-        String passNue      = editPassFtp.getText().toString();
-
-        // Solo se audita si algo cambió. Se anota qué cambió, pero nunca el valor de la contraseña.
-        List<String> campos = new ArrayList<>();
-        AuditEvento ev = AuditLog.evento(this, AuditTipo.FTP_CONFIG_UPDATE)
-                .descripcion("Cambio de la configuración FTP de envío de reportes (DLMS)")
-                .detalle("origen", "DLMS");
-
-        if (!protocoloAnt.equals(protocoloNue)) {
-            campos.add("protocolo");
-            ev.detalle("protocolo_anterior", protocoloAnt).detalle("protocolo_nuevo", protocoloNue);
-        }
-        if (!dirAnt.equals(dirNue)) {
-            campos.add("servidor");
-            ev.detalle("servidor_anterior", dirAnt).detalle("servidor_nuevo", dirNue);
-        }
-        if (!portAnt.equals(portNue)) {
-            campos.add("puerto");
-            ev.detalle("puerto_anterior", portAnt).detalle("puerto_nuevo", portNue);
-        }
-        if (!folderAnt.equals(folderNue)) {
-            campos.add("carpeta");
-            ev.detalle("carpeta_anterior", folderAnt).detalle("carpeta_nueva", folderNue);
-        }
-        if (!userAnt.equals(userNue)) {
-            campos.add("usuario");
-            ev.detalle("usuario_anterior", userAnt).detalle("usuario_nuevo", userNue);
-        }
-        if (!passAnt.equals(passNue)) {
-            campos.add("contrasena");
-            ev.detalle("contrasena_modificada", true);
-        }
-        if (!campos.isEmpty()) {
-            ev.detalle("campos_modificados", TextUtils.join(",", campos)).registrar();
-        }
-
-        // Valores guardados hasta ahora (mismos valores por defecto que cargarConfiguracion()).
-        String protocoloAnt = prefs.getString("protocolo", "");
-        String dirAnt       = prefs.getString("dir", "");
-        String portAnt      = prefs.getString("port", "22");
-        String folderAnt    = prefs.getString("folder", "/");
-        String userAnt      = prefs.getString("user", "");
-        String passAnt      = prefs.getString("pass", "");
         String modoAnt      = prefs.getString(Utils.FTP_MODO_CLAVE, Utils.FTP_MODO_PASIVO);
 
         String protocoloNue = spinnerProtocolo.getText().toString();
@@ -169,14 +121,14 @@ public class FtpActivity extends BaseActivity {
         String folderNue    = editFolderFtp.getText().toString();
         String userNue      = editUserFtp.getText().toString();
         String passNue      = editPassFtp.getText().toString();
-        String modoNue      = (modoSeleccionado == 1) ? Utils.FTP_MODO_ACTIVO : Utils.FTP_MODO_PASIVO;
+        String modoNue      = MODOS[modoSeleccionado];
 
         // Solo se audita si algo cambió. Se anota qué cambió, pero nunca el valor de la contraseña.
         List<String> campos = new ArrayList<>();
-        //AuditEvento ev = AuditLog.evento(this, AuditTipo.FTP_CONFIG_UPDATE)
-          //      .descripcion("Cambio de la configuración FTP de envío de reportes (DLMS)")
-            //    .detalle("origen", "DLMS");
-/*
+        AuditEvento ev = AuditLog.evento(this, AuditTipo.FTP_CONFIG_UPDATE)
+                .descripcion("Cambio de la configuración FTP de envío de reportes (DLMS)")
+                .detalle("origen", "DLMS");
+
         if (!protocoloAnt.equals(protocoloNue)) {
             campos.add("protocolo");
             ev.detalle("protocolo_anterior", protocoloAnt).detalle("protocolo_nuevo", protocoloNue);
@@ -208,7 +160,7 @@ public class FtpActivity extends BaseActivity {
         if (!campos.isEmpty()) {
             ev.detalle("campos_modificados", TextUtils.join(",", campos)).registrar();
         }
-*/
+
         SharedPreferences.Editor editor = prefs.edit();
 
         editor.putString("protocolo", protocoloNue);
@@ -240,7 +192,10 @@ public class FtpActivity extends BaseActivity {
         editPassFtp.setText(pass);
 
         // Seleccionar modo (la clave guardada se muestra con su texto en el idioma actual)
-        modoSeleccionado = Utils.FTP_MODO_ACTIVO.equals(modo) ? 1 : 0;
+        modoSeleccionado = 0;
+        for (int i = 0; i < MODOS.length; i++) {
+            if (MODOS[i].equals(modo)) modoSeleccionado = i;
+        }
         String[] modos = getResources().getStringArray(R.array.modo_ftp_array);
         spinnerModo.setText(modos[modoSeleccionado], false);
 

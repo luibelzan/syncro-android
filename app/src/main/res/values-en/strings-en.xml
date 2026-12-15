@@ -150,4 +150,9 @@
         <item>Manual</item>
         <item>Automatic</item>
     </string-array>
+    <string name="modoFtp">Connection mode</string>
+    <string-array name="modo_ftp_array">
+        <item>Passive (recommended)</item>
+        <item>Active</item>
+    </string-array>
 </resources>
