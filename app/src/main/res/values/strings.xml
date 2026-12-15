@@ -304,4 +304,13 @@
     <string name="conexion_tipo">Conexión: %1$s</string>
     <string name="error_conexion_detalle">Error de conexión: %1$s - %2$s</string>
 
+    <!-- FTP MODO -->
+    <string name="modoFtp">Modo de conexión</string>
+
+    <!-- FTP MODO (lista) -->
+    <string-array name="modo_ftp_array">
+        <item>Pasivo (recomendado)</item>
+        <item>Activo</item>
+    </string-array>
+
 </resources>
