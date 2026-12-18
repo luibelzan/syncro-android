@@ -63,7 +63,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:text="Fecha, hora y zona horaria"
+                android:text="@string/sd_titulo_card"
                 android:textColor="@color/primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -83,7 +83,7 @@
                     android:layout_marginEnd="8dp"
                     android:layout_weight="2"
                     android:paddingBottom="19dp"
-                    android:hint="Fecha y hora"
+                    android:hint="@string/sd_hint_fecha_hora"
                     app:boxCornerRadiusBottomEnd="12dp"
                     app:boxCornerRadiusBottomStart="12dp"
                     app:boxCornerRadiusTopEnd="12dp"
@@ -113,7 +113,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="Zona horaria"
+                    android:hint="@string/sd_hint_zona"
                     app:boxCornerRadiusBottomEnd="12dp"
                     app:boxCornerRadiusBottomStart="12dp"
                     app:boxCornerRadiusTopEnd="12dp"
@@ -154,7 +154,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Configurar los valores manualmente"
+                    android:text="@string/sd_manual"
                     android:textColor="@color/on_surface"
                     android:textSize="15sp" />
 

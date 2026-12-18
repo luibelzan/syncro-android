@@ -168,8 +168,9 @@ public class PantallaActivity extends AppCompatActivity {
                     progressBar.setVisibility(View.GONE);
                     setBotonesEnabled(true);
                     Toast.makeText(PantallaActivity.this,
-                            "Error de conexión: " + e.getClass().getSimpleName() +
-                                    " - " + e.getMessage(), Toast.LENGTH_LONG).show();
+                            getString(R.string.error_conexion_detalle,
+                                    e.getClass().getSimpleName(), e.getMessage()),
+                            Toast.LENGTH_LONG).show();
                 });
             }
         }).start();
@@ -181,7 +182,7 @@ public class PantallaActivity extends AppCompatActivity {
         boolean enviarOutputLed = cbOutputLed.isChecked();
 
         if (!enviarTiempo && !enviarModo && !enviarOutputLed) {
-            Toast.makeText(this, "Selecciona al menos un parámetro para programar", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.pantalla_marcar_una, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -192,13 +193,13 @@ public class PantallaActivity extends AppCompatActivity {
         if (enviarTiempo) {
             String tiempoStr = editTiempoDesplazamiento.getText().toString().trim();
             if (tiempoStr.isEmpty()) {
-                editTiempoDesplazamiento.setError("El tiempo no puede estar vacío");
+                editTiempoDesplazamiento.setError(getString(R.string.pantalla_tiempo_vacio));
                 return;
             }
             try {
                 tiempo = Integer.parseInt(tiempoStr);
             } catch (NumberFormatException e) {
-                editTiempoDesplazamiento.setError("Debe ser un número entero");
+                editTiempoDesplazamiento.setError(getString(R.string.pantalla_entero));
                 return;
             }
         }
@@ -206,11 +207,11 @@ public class PantallaActivity extends AppCompatActivity {
         if (enviarModo) {
             String modoStr = editModoDesplazamiento.getText().toString().trim();
             if (modoStr.isEmpty()) {
-                editModoDesplazamiento.setError("El modo no puede estar vacío");
+                editModoDesplazamiento.setError(getString(R.string.pantalla_modo_vacio));
                 return;
             }
             if (!modoStr.matches("[A-Z]")) {
-                editModoDesplazamiento.setError("Debe ser una sola letra mayúscula");
+                editModoDesplazamiento.setError(getString(R.string.pantalla_una_letra));
                 return;
             }
             modo = modoStr;
@@ -221,7 +222,7 @@ public class PantallaActivity extends AppCompatActivity {
             try {
                 outputLed = Integer.parseInt(seleccion.split(":")[0].trim());
             } catch (Exception e) {
-                Toast.makeText(this, "Selecciona una opción válida de Output Led", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.pantalla_led_invalido, Toast.LENGTH_SHORT).show();
                 return;
             }
         }
@@ -255,16 +256,16 @@ public class PantallaActivity extends AppCompatActivity {
 
                     if (result.todoOk()) {
                         Toast.makeText(PantallaActivity.this,
-                                "Parámetros programados correctamente", Toast.LENGTH_SHORT).show();
+                                R.string.pantalla_prog_ok, Toast.LENGTH_SHORT).show();
                     } else {
-                        StringBuilder sb = new StringBuilder("Algunos parámetros no se pudieron programar:\n");
-                        if (!result.modoOk) sb.append("- Modo de pantalla\n");
-                        if (!result.tiempoOk) sb.append("- Tiempo de desplazamiento\n");
+                        StringBuilder sb = new StringBuilder(getString(R.string.pantalla_prog_parcial_cab));
+                        if (!result.modoOk) sb.append(getString(R.string.pantalla_fallo_modo));
+                        if (!result.tiempoOk) sb.append(getString(R.string.pantalla_fallo_tiempo));
                         if (!result.outputLedOk) {
-                            sb.append("- Output Led");
+                            sb.append(getString(R.string.pantalla_fallo_led));
                             if (result.errorOutputLed != null) sb.append(": ").append(result.errorOutputLed);
                         }
-                        mostrarError("Programación parcial", new Exception(sb.toString()));
+                        mostrarError(R.string.pantalla_prog_parcial_titulo, new Exception(sb.toString()));
                     }
                 });
 
@@ -275,8 +276,9 @@ public class PantallaActivity extends AppCompatActivity {
                     progressBar.setVisibility(View.GONE);
                     setBotonesEnabled(true);
                     Toast.makeText(PantallaActivity.this,
-                            "Error de conexión: " + e.getClass().getSimpleName() +
-                                    " - " + e.getMessage(), Toast.LENGTH_LONG).show();
+                            getString(R.string.error_conexion_detalle,
+                                    e.getClass().getSimpleName(), e.getMessage()),
+                            Toast.LENGTH_LONG).show();
                 });
             }
         }).start();
@@ -315,11 +317,11 @@ public class PantallaActivity extends AppCompatActivity {
         ev.registrar();
     }
 
-    private void mostrarError(String titulo, Exception e) {
+    private void mostrarError(int tituloRes, Exception e) {
         new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Error")
-                .setMessage(titulo + "\n\n" + e.getMessage())
-                .setPositiveButton("Aceptar", null)
+                .setTitle(R.string.error_titulo)
+                .setMessage(getString(tituloRes) + "\n\n" + e.getMessage())
+                .setPositiveButton(R.string.aceptar, null)
                 .setCancelable(true)
                 .show();
     }

@@ -61,7 +61,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Fecha y hora del contador"
+                android:text="@string/rd_fecha_contador"
                 android:textAllCaps="true"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="11sp"
@@ -88,7 +88,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Fecha y hora del sistema"
+                android:text="@string/rd_fecha_sistema"
                 android:textAllCaps="true"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="11sp"
@@ -115,7 +115,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Diferencia"
+                android:text="@string/rd_diferencia"
                 android:textAllCaps="true"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="11sp"
@@ -149,7 +149,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cambio de hora oficial"
+                    android:text="@string/rid_cambio_hora"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"

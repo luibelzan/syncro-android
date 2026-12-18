@@ -40,9 +40,14 @@ import java.util.Locale;
  */
 public class IecCurvasActivity extends BaseActivity {
 
-    private static final String HORARIA = "Horaria";
-    private static final String CUARTIHORARIA = "Cuartihoraria";
-    private static final String DIARIA = "Diaria";
+    // Posiciones en iec_periodo_array (no se compara por texto, para que funcione en cualquier idioma)
+    private static final int HORARIA = 0;
+    private static final int CUARTIHORARIA = 1;
+    private static final int DIARIA = 2;
+    // Nombres fijos para la auditoría (no se traducen)
+    private static final String[] AUDIT_PERIODOS = {"HORARIA", "CUARTIHORARIA", "DIARIA"};
+
+    private int periodoSeleccionado = HORARIA;
 
     private void showDatePicker(EditText editText) {
         Calendar calendar = Calendar.getInstance();
@@ -90,25 +95,25 @@ public class IecCurvasActivity extends BaseActivity {
         ExtendedFloatingActionButton btnNext = findViewById(R.id.btnNext);
 
         TextInputLayout layoutTipo = findViewById(R.id.layoutTipoCurva);
-        layoutTipo.setHint("Periodo de la curva");
+        layoutTipo.setHint(R.string.iec_periodo_hint);
 
         AutoCompleteTextView spinnerTipo = findViewById(R.id.spinnerTipoCurvaIec);
-        String[] periodos = {HORARIA, CUARTIHORARIA, DIARIA};
+        String[] periodos = getResources().getStringArray(R.array.iec_periodo_array);
         spinnerTipo.setAdapter(new ArrayAdapter<>(
                 this, android.R.layout.simple_dropdown_item_1line, periodos));
-        spinnerTipo.setText(periodos[0], false);
+        spinnerTipo.setText(periodos[HORARIA], false);
+        spinnerTipo.setOnItemClickListener((parent, view, position, id) -> periodoSeleccionado = position);
 
         btnNext.setOnClickListener(v -> {
             if (!validarFechas(editFechaInicio, editFechaFin)) return;
 
-            String periodo = spinnerTipo.getText().toString();
-            if (DIARIA.equals(periodo)) {
-                Toast.makeText(this, "La curva " + periodo.toLowerCase(Locale.ROOT)
-                        + " aún no está disponible por IEC-870", Toast.LENGTH_LONG).show();
+            final int periodo = periodoSeleccionado;
+            if (periodo == DIARIA) {
+                Toast.makeText(this, R.string.iec_curva_diaria_no_disponible, Toast.LENGTH_LONG).show();
                 return;
             }
 
-            Iec870Client.Periodo periodoIec = CUARTIHORARIA.equals(periodo)
+            Iec870Client.Periodo periodoIec = (periodo == CUARTIHORARIA)
                     ? Iec870Client.Periodo.CUARTOHORARIA
                     : Iec870Client.Periodo.HORARIA;
             String fechaInicio = obtenerFechaInterna(editFechaInicio);
@@ -148,9 +153,9 @@ public class IecCurvasActivity extends BaseActivity {
                     runOnUiThread(() -> {
                         restaurarUi(progressBar, btnNext, editFechaInicio, editFechaFin);
                         new androidx.appcompat.app.AlertDialog.Builder(IecCurvasActivity.this)
-                                .setTitle("Error de lectura (IEC-870)")
-                                .setMessage("No se pudo leer la curva.\n\n" + e.getMessage())
-                                .setPositiveButton("Aceptar", null)
+                                .setTitle(R.string.error_lectura_iec_titulo)
+                                .setMessage(getString(R.string.curvas_error_iec, e.getMessage()))
+                                .setPositiveButton(R.string.aceptar, null)
                                 .show();
                     });
                 }
@@ -159,12 +164,12 @@ public class IecCurvasActivity extends BaseActivity {
     }
 
     /** Registra en la auditoría la lectura de curva de carga por IEC-870 (correcta o fallida). */
-    private void auditarLectura(String serie, String periodo, String fechaInicio,
+    private void auditarLectura(String serie, int periodo, String fechaInicio,
                                 String fechaFin, int registros, Exception error) {
         AuditEvento ev = AuditLog.evento(this, AuditTipo.LOAD_PROFILE_READ)
                 .descripcion("Lectura de curva de carga")
                 .contador(serie, "IEC-870")
-                .detalle("periodo", periodo.toUpperCase(Locale.ROOT))
+                .detalle("periodo", AUDIT_PERIODOS[periodo])
                 .detalle("fecha_inicio", fechaInicio.replace('/', '-'))
                 .detalle("fecha_fin", fechaFin.replace('/', '-'));
         if (error != null) {
@@ -188,12 +193,12 @@ public class IecCurvasActivity extends BaseActivity {
         String fechaFin = obtenerFechaInterna(editFechaFin);
 
         if (fechaInicio.isEmpty()) {
-            editFechaInicio.setError("Seleccione una fecha de inicio");
+            editFechaInicio.setError(getString(R.string.sel_fecha_inicio));
             editFechaInicio.requestFocus();
             return false;
         }
         if (fechaFin.isEmpty()) {
-            editFechaFin.setError("Seleccione una fecha de fin");
+            editFechaFin.setError(getString(R.string.sel_fecha_fin));
             editFechaFin.requestFocus();
             return false;
         }
@@ -203,11 +208,11 @@ public class IecCurvasActivity extends BaseActivity {
             Date inicio = sdf.parse(fechaInicio);
             Date fin = sdf.parse(fechaFin);
             if (inicio.after(fin)) {
-                editFechaInicio.setError("La fecha de inicio no puede ser posterior a la fecha fin");
+                editFechaInicio.setError(getString(R.string.err_fecha_inicio_posterior));
                 return false;
             }
         } catch (ParseException e) {
-            Toast.makeText(this, "Formato de fecha inválido", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_fecha_formato, Toast.LENGTH_SHORT).show();
             return false;
         }
         return true;

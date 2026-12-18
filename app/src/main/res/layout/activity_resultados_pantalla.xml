@@ -73,7 +73,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
-                        android:text="Desplazamiento de pantalla"
+                        android:text="@string/rp_desplazamiento"
                         android:textColor="@color/primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -81,7 +81,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Tiempo de desplazamiento"
+                        android:text="@string/rp_tiempo"
                         android:textColor="@color/on_surface_variant"
                         android:textSize="13sp" />
 
@@ -99,7 +99,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Modo de desplazamiento"
+                        android:text="@string/rp_modo"
                         android:textColor="@color/on_surface_variant"
                         android:textSize="13sp" />
 
@@ -137,7 +137,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
-                        android:text="LED de salida"
+                        android:text="@string/rp_led"
                         android:textColor="@color/primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -145,7 +145,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="LED de salida"
+                        android:text="@string/rp_led"
                         android:textColor="@color/on_surface_variant"
                         android:textSize="13sp" />
 

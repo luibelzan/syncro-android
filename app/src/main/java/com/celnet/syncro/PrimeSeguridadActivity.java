@@ -156,7 +156,7 @@ public class PrimeSeguridadActivity extends BaseActivity {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
                     btnProgramar.setEnabled(true);
-                    mostrarError("No se pudo leer la seguridad PRIME.", e);
+                    mostrarError(R.string.primeseg_error_leer, e);
                 });
             } finally {
                 if (conn != null) conn.close();
@@ -184,7 +184,7 @@ public class PrimeSeguridadActivity extends BaseActivity {
             try {
                 macMin = Integer.parseInt(editMacMin.getText().toString().trim());
             } catch (Exception e) {
-                editMacMin.setError("Valor inválido");
+                editMacMin.setError(getString(R.string.primeseg_valor_invalido));
                 editMacMin.requestFocus();
                 return;
             }
@@ -196,14 +196,14 @@ public class PrimeSeguridadActivity extends BaseActivity {
             try {
                 macMax = Integer.parseInt(editMacMax.getText().toString().trim());
             } catch (Exception e) {
-                editMacMax.setError("Valor inválido");
+                editMacMax.setError(getString(R.string.primeseg_valor_invalido));
                 editMacMax.requestFocus();
                 return;
             }
         }
 
         if (!enviarConstellationCoding && !escribirMacMin && !escribirMacMax) {
-            Toast.makeText(this, "Marca al menos una sección para programar", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.prime_marcar_una, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -241,7 +241,7 @@ public class PrimeSeguridadActivity extends BaseActivity {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
                     btnProgramar.setEnabled(true);
-                    Toast.makeText(this, "Seguridad PRIME programada correctamente", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.primeseg_ok, Toast.LENGTH_SHORT).show();
                 });
 
             } catch (Exception e) {
@@ -252,7 +252,7 @@ public class PrimeSeguridadActivity extends BaseActivity {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
                     btnProgramar.setEnabled(true);
-                    mostrarError("No se pudo programar la seguridad PRIME.", e);
+                    mostrarError(R.string.primeseg_error_programar, e);
                 });
             } finally {
                 if (conn != null) conn.close();
@@ -291,11 +291,11 @@ public class PrimeSeguridadActivity extends BaseActivity {
         ev.registrar();
     }
 
-    private void mostrarError(String titulo, Exception e) {
+    private void mostrarError(int mensajeRes, Exception e) {
         new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Error")
-                .setMessage(titulo + "\n\n" + e.getMessage())
-                .setPositiveButton("Aceptar", null)
+                .setTitle(R.string.error_titulo)
+                .setMessage(getString(mensajeRes) + "\n\n" + e.getMessage())
+                .setPositiveButton(R.string.aceptar, null)
                 .setCancelable(true)
                 .show();
     }

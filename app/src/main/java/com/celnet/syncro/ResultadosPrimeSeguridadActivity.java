@@ -38,7 +38,7 @@ public class ResultadosPrimeSeguridadActivity extends BaseActivity {
         }
 
         tvSarSize.setText(datos.getSarSize());
-        tvArq.setText(datos.isArqEnabled() ? "Enabled" : "Disabled");
+        tvArq.setText(datos.isArqEnabled() ? R.string.rps_habilitado : R.string.rps_deshabilitado);
         tvMacMin.setText(String.valueOf(datos.getMacMin()));
         tvMacMax.setText(String.valueOf(datos.getMacMax()));
         tvConstellationCoding.setText(datos.getConstellationCoding().toString());

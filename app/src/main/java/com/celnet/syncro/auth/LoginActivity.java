@@ -66,7 +66,7 @@ public class LoginActivity extends AppCompatActivity {
         String usuario = etUsuario.getText().toString().trim();
         char[] password = etPassword.getText().toString().toCharArray();
         if (usuario.isEmpty() || password.length == 0) {
-            txtError.setText("Introduce usuario y contraseña");
+            txtError.setText(R.string.login_vacio);
             return;
         }
         txtError.setText("");
@@ -93,15 +93,15 @@ public class LoginActivity extends AppCompatActivity {
             case BLOQUEADO:
                 long minutos = Math.max(1,
                         (r.bloqueadoHasta - System.currentTimeMillis() + 59_999) / 60_000);
-                txtError.setText("Demasiados intentos. Vuelve a probar en " + minutos + " min.");
+                txtError.setText(getString(R.string.login_bloqueado, String.valueOf(minutos)));
                 break;
             case DESACTIVADO:
-                txtError.setText("Este usuario está desactivado. Consulta con el administrador.");
+                txtError.setText(R.string.login_desactivado);
                 break;
             default:
                 txtError.setText(r.intentosRestantes > 0 && r.intentosRestantes < AuthManager.MAX_INTENTOS
-                        ? "Usuario o contraseña incorrectos (" + r.intentosRestantes + " intentos restantes)"
-                        : "Usuario o contraseña incorrectos");
+                        ? getString(R.string.login_incorrecto_intentos, String.valueOf(r.intentosRestantes))
+                        : getString(R.string.login_incorrecto));
                 break;
         }
     }

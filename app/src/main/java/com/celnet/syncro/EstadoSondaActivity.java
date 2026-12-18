@@ -53,7 +53,7 @@ public class EstadoSondaActivity extends BaseActivity {
 
     private void conectarYLeerEstado() {
         runOnUiThread(() -> {
-            tvBateria.setText("Conectando...");
+            tvBateria.setText(R.string.sonda_conectando);
             btnActualizar.setEnabled(false);
         });
 
@@ -62,13 +62,13 @@ public class EstadoSondaActivity extends BaseActivity {
                 BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
 
                 if (adapter == null) {
-                    mostrarError("Bluetooth no disponible");
+                    mostrarError(getString(R.string.sonda_bluetooth_no_disponible));
                     return;
                 }
 
                 if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
                         != PackageManager.PERMISSION_GRANTED) {
-                    mostrarError("Permiso Bluetooth no concedido");
+                    mostrarError(getString(R.string.sonda_permiso_bluetooth));
                     return;
                 }
 
@@ -83,13 +83,13 @@ public class EstadoSondaActivity extends BaseActivity {
                 }
 
                 if (targetDevice == null) {
-                    mostrarError("Sonda no encontrada");
+                    mostrarError(getString(R.string.sonda_no_encontrada));
                     return;
                 }
 
                 runOnUiThread(() -> {
-                    tvNombre.setText("Nombre: " + targetDevice.getName());
-                    tvMac.setText("MAC: " + targetDevice.getAddress());
+                    tvNombre.setText(getString(R.string.sonda_nombre_valor, targetDevice.getName()));
+                    tvMac.setText(getString(R.string.sonda_mac_valor, targetDevice.getAddress()));
                 });
 
                 // ── Conectar socket SPP ────────────────────────────────────
@@ -113,7 +113,7 @@ public class EstadoSondaActivity extends BaseActivity {
                 // ── PASO 1: Leer batería ───────────────────────────────────
                 // Comando del fabricante (TesPro): "GetBatteryVolt"
                 // Respuesta esperada: "V=4027" (valor en milivoltios)
-                runOnUiThread(() -> tvBateria.setText("Leyendo batería..."));
+                runOnUiThread(() -> tvBateria.setText(R.string.sonda_leyendo_bateria));
 
                 String respuestaBatt = enviarComando(out, in, "GetBatteryVolt\r\n", 3000);
                 Log.d("SONDA", "Respuesta GetBatteryVolt: '" + respuestaBatt + "'");
@@ -129,14 +129,14 @@ public class EstadoSondaActivity extends BaseActivity {
                 // ── Actualizar UI ──────────────────────────────────────────
                 final String batt = bateriaTexto;
                 runOnUiThread(() -> {
-                    tvBateria.setText("Batería: " + batt);
-                    tvMac.setText("MAC: " + mac);
+                    tvBateria.setText(getString(R.string.sonda_bateria_valor, batt));
+                    tvMac.setText(getString(R.string.sonda_mac_valor, mac));
                     btnActualizar.setEnabled(true);
                 });
 
             } catch (Exception e) {
                 Log.e("SONDA", "Error", e);
-                mostrarError("Error: " + e.getMessage());
+                mostrarError(getString(R.string.sonda_error, e.getMessage()));
             } finally {
                 cerrarConexion();
             }
@@ -149,7 +149,7 @@ public class EstadoSondaActivity extends BaseActivity {
      * basado en el rango típico de una batería LiPo (3.3V–4.2V).
      */
     private String parsearBateria(String respuesta) {
-        if (respuesta == null || respuesta.isEmpty()) return "Sin respuesta";
+        if (respuesta == null || respuesta.isEmpty()) return getString(R.string.sonda_sin_respuesta);
 
         if (respuesta.contains("V=")) {
             try {

@@ -73,7 +73,7 @@ public class ConfigContadorActivity extends BaseActivity {
 
         btnSave.setOnClickListener(v -> {
             if (saveConfig()) {
-                Toast.makeText(this, "Configuración guardada", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.dlms_guardada, Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -131,7 +131,7 @@ public class ConfigContadorActivity extends BaseActivity {
         // -- Validación básica --
         String password = etPassword.getText().toString().trim();
         if (password.isEmpty()) {
-            etPassword.setError("La contraseña no puede estar vacía");
+            etPassword.setError(getString(R.string.dlms_pass_vacia));
             etPassword.requestFocus();
             return false;
         }
@@ -142,7 +142,7 @@ public class ConfigContadorActivity extends BaseActivity {
             logicalDevice  = Integer.parseInt(etLogicalDevice.getText().toString().trim());
             physicalDevice = Integer.parseInt(etPhysicalDevice.getText().toString().trim());
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Los valores numéricos no son válidos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.dlms_valores_invalidos, Toast.LENGTH_SHORT).show();
             return false;
         }
 

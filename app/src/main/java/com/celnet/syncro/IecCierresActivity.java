@@ -26,7 +26,6 @@ import com.google.android.material.floatingactionbutton.ExtendedFloatingActionBu
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -38,8 +37,14 @@ import java.util.Locale;
  */
 public class IecCierresActivity extends BaseActivity {
 
-    private static final String MEMORIZADOS = "Memorizados";
-    private static final String EN_CURSO = "En curso";
+    // Posiciones en iec_cierres_tipo_array (no se compara por texto, para que funcione en cualquier idioma)
+    private static final int TIPO_MEMORIZADOS = 0;
+    private static final int TIPO_EN_CURSO = 1;
+    // Posición 3 de contratos_array = todos los contratos
+    private static final int CONTRATO_TODOS = 3;
+
+    private int tipoSeleccionado = TIPO_MEMORIZADOS;
+    private int contratoSeleccionado = 0;
 
     private void showDatePicker(EditText editText) {
         Calendar calendar = Calendar.getInstance();
@@ -77,13 +82,14 @@ public class IecCierresActivity extends BaseActivity {
 
         // Tipo de cierre
         AutoCompleteTextView spinnerTipoCierre = findViewById(R.id.spinnerTipoCierre);
-        String[] tipos = {MEMORIZADOS, EN_CURSO};
+        String[] tipos = getResources().getStringArray(R.array.iec_cierres_tipo_array);
         spinnerTipoCierre.setAdapter(new ArrayAdapter<>(
                 this, android.R.layout.simple_dropdown_item_1line, tipos));
         spinnerTipoCierre.setText(tipos[0], false);
-        spinnerTipoCierre.setOnItemClickListener((parent, view, position, id) ->
-                actualizarVisibilidadFechas(parent.getItemAtPosition(position).toString(),
-                        layoutFechaInicio, layoutFechaFin));
+        spinnerTipoCierre.setOnItemClickListener((parent, view, position, id) -> {
+            tipoSeleccionado = position;
+            actualizarVisibilidadFechas(position == TIPO_EN_CURSO, layoutFechaInicio, layoutFechaFin);
+        });
 
         // Contrato
         AutoCompleteTextView spinnerContrato = findViewById(R.id.spinnerContrato);
@@ -93,6 +99,8 @@ public class IecCierresActivity extends BaseActivity {
         if (contratosArray.length > 0) {
             spinnerContrato.setText(contratosArray[0], false);
         }
+        spinnerContrato.setOnItemClickListener((parent, view, position, id) ->
+                contratoSeleccionado = position);
 
         EditText editFechaInicio = findViewById(R.id.editFechaInicio);
         EditText editFechaFin = findViewById(R.id.editFechaFin);
@@ -103,9 +111,7 @@ public class IecCierresActivity extends BaseActivity {
         ExtendedFloatingActionButton btnNext = findViewById(R.id.btnNext);
 
         btnNext.setOnClickListener(v -> {
-            String tipoCierre = spinnerTipoCierre.getText().toString();
-
-            boolean enCurso = EN_CURSO.equals(tipoCierre);
+            boolean enCurso = (tipoSeleccionado == TIPO_EN_CURSO);
             if (!enCurso && !validarFechas(editFechaInicio, editFechaFin)) {
                 return;
             }
@@ -113,10 +119,9 @@ public class IecCierresActivity extends BaseActivity {
             String fechaInicio = obtenerFechaInterna(editFechaInicio);
             String fechaFin = obtenerFechaInterna(editFechaFin);
 
-            int posicion = Arrays.asList(contratosArray)
-                    .indexOf(spinnerContrato.getText().toString());
+            int posicion = contratoSeleccionado;
             // Posición 3 = todos los contratos (misma convención que en DLMS)
-            int[] contratos = (posicion == 3) ? new int[]{1, 2, 3} : new int[]{posicion + 1};
+            int[] contratos = (posicion == CONTRATO_TODOS) ? new int[]{1, 2, 3} : new int[]{posicion + 1};
 
             ConnectionConfig config = SessionManager.getInstance().getConnectionConfig();
 
@@ -140,13 +145,12 @@ public class IecCierresActivity extends BaseActivity {
                                 editFechaInicio, editFechaFin, progressBar);
                         if (res.registros.isEmpty()) {
                             new AlertDialog.Builder(IecCierresActivity.this)
-                                    .setTitle("Sin cierres")
+                                    .setTitle(R.string.iec_cierres_sin_titulo)
                                     .setMessage(enCurso
-                                            ? "El contador no devolvió valores en curso."
-                                            : "El contador no tiene cierres memorizados entre "
-                                            + editFechaInicio.getText() + " y "
-                                            + editFechaFin.getText() + ".")
-                                    .setPositiveButton("Aceptar", null)
+                                            ? getString(R.string.iec_cierres_sin_en_curso)
+                                            : getString(R.string.iec_cierres_sin_memorizados,
+                                            editFechaInicio.getText(), editFechaFin.getText()))
+                                    .setPositiveButton(R.string.aceptar, null)
                                     .show();
                             return;
                         }
@@ -155,7 +159,8 @@ public class IecCierresActivity extends BaseActivity {
                         intent.putExtra(ResultadosIecCierresActivity.EXTRA_REGISTROS, res.registros);
                         intent.putExtra("cntId", res.serie);
                         intent.putExtra(ResultadosIecCierresActivity.EXTRA_TITULO,
-                                enCurso ? "Cierres en curso" : "Cierres memorizados");
+                                enCurso ? getString(R.string.iec_cierres_titulo_en_curso)
+                                        : getString(R.string.iec_cierres_titulo_memorizados));
                         intent.putExtra(ResultadosIecCierresActivity.EXTRA_EN_CURSO, enCurso);
                         startActivity(intent);
                     });
@@ -166,10 +171,9 @@ public class IecCierresActivity extends BaseActivity {
                         bloquear(false, btnNext, spinnerTipoCierre, spinnerContrato,
                                 editFechaInicio, editFechaFin, progressBar);
                         new AlertDialog.Builder(IecCierresActivity.this)
-                                .setTitle("Error de lectura (IEC-870)")
-                                .setMessage("No se pudieron leer los cierres del contador.\n\n"
-                                        + e.getMessage())
-                                .setPositiveButton("Aceptar", null)
+                                .setTitle(R.string.error_lectura_iec_titulo)
+                                .setMessage(getString(R.string.cierres_error_lectura, e.getMessage()))
+                                .setPositiveButton(R.string.aceptar, null)
                                 .show();
                     });
                 }
@@ -206,8 +210,8 @@ public class IecCierresActivity extends BaseActivity {
         ev.registrar();
     }
 
-    private void actualizarVisibilidadFechas(String tipo, TextInputLayout inicio, TextInputLayout fin) {
-        int vis = EN_CURSO.equals(tipo) ? View.GONE : View.VISIBLE;
+    private void actualizarVisibilidadFechas(boolean enCurso, TextInputLayout inicio, TextInputLayout fin) {
+        int vis = enCurso ? View.GONE : View.VISIBLE;
         inicio.setVisibility(vis);
         fin.setVisibility(vis);
     }
@@ -228,11 +232,11 @@ public class IecCierresActivity extends BaseActivity {
         String fechaFin = obtenerFechaInterna(editFechaFin);
 
         if (fechaInicio.isEmpty()) {
-            Toast.makeText(this, "Debe seleccionar una fecha de inicio", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_fecha_inicio_vacia, Toast.LENGTH_SHORT).show();
             return false;
         }
         if (fechaFin.isEmpty()) {
-            Toast.makeText(this, "Debe seleccionar una fecha de fin", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_fecha_fin_vacia, Toast.LENGTH_SHORT).show();
             return false;
         }
         try {
@@ -241,12 +245,11 @@ public class IecCierresActivity extends BaseActivity {
             Date inicio = sdf.parse(fechaInicio);
             Date fin = sdf.parse(fechaFin);
             if (inicio.after(fin)) {
-                Toast.makeText(this, "La fecha inicio no puede ser posterior a la fecha fin",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.err_fecha_inicio_posterior, Toast.LENGTH_LONG).show();
                 return false;
             }
         } catch (Exception e) {
-            Toast.makeText(this, "Formato de fecha inválido", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_fecha_formato, Toast.LENGTH_SHORT).show();
             return false;
         }
         return true;

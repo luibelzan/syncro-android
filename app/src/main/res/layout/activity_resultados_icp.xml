@@ -80,7 +80,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Estado anterior"
+                    android:text="@string/ri_estado_anterior"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"
@@ -107,7 +107,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Estado actual"
+                android:text="@string/ri_estado_actual"
                 android:textAllCaps="true"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="11sp"
@@ -134,7 +134,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Modo"
+                android:text="@string/ri_modo"
                 android:textAllCaps="true"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="11sp"

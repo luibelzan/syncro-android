@@ -503,7 +503,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:hint="Hora"
+                            android:hint="@string/pc_hora"
                             app:boxCornerRadiusBottomEnd="12dp"
                             app:boxCornerRadiusBottomStart="12dp"
                             app:boxCornerRadiusTopEnd="12dp"
@@ -699,7 +699,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Programando contrato…"
+                android:text="@string/pc_programando"
                 android:textColor="@color/on_surface"
                 android:textSize="14sp" />
 

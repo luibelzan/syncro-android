@@ -131,10 +131,9 @@ public class ValoresInstantaneosActivity extends BaseActivity {
                         progressBar.setVisibility(View.GONE);
                         btnLeer.setEnabled(true);
                         new androidx.appcompat.app.AlertDialog.Builder(ValoresInstantaneosActivity.this)
-                                .setTitle("Error de lectura")
-                                .setMessage("No se pudieron leer los valores instantáneos del contador.\n\n"
-                                        + e.getMessage())
-                                .setPositiveButton("Aceptar", null)
+                                .setTitle(R.string.error_lectura_titulo)
+                                .setMessage(getString(R.string.vi_error_lectura, e.getMessage()))
+                                .setPositiveButton(R.string.aceptar, null)
                                 .setCancelable(true)
                                 .show();
                     });

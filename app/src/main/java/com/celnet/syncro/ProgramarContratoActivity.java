@@ -156,7 +156,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                     "FD","FE","FF"
             };
             new android.app.AlertDialog.Builder(this)
-                    .setTitle("Selecciona mes")
+                    .setTitle(R.string.pc_sel_mes)
                     .setItems(meses, (dialog, which) ->
                             editFechaFactMonth.setText(meses[which]))
                     .show();
@@ -173,7 +173,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
             dias[33] = "FF";
 
             new android.app.AlertDialog.Builder(this)
-                    .setTitle("Selecciona día")
+                    .setTitle(R.string.pc_sel_dia)
                     .setItems(dias, (dialog, which) ->
                             editFechaFactDay.setText(dias[which]))
                     .show();
@@ -243,7 +243,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
 
                 if (TextUtils.isEmpty(t1) || TextUtils.isEmpty(t2) || TextUtils.isEmpty(t3) ||
                         TextUtils.isEmpty(t4) || TextUtils.isEmpty(t5) || TextUtils.isEmpty(t6)) {
-                    Toast.makeText(this, "Completa todos los límites de potencia", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.pc_completa_potencias, Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -257,7 +257,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                             (long) Double.parseDouble(t6)
                     };
                 } catch (NumberFormatException e) {
-                    Toast.makeText(this, "Los límites de potencia deben ser numéricos", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.pc_potencias_numericas, Toast.LENGTH_SHORT).show();
                     return;
                 }
             }
@@ -269,7 +269,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                 String horaStr  = editHourAct.getText().toString().trim();
 
                 if (TextUtils.isEmpty(fechaStr) || TextUtils.isEmpty(horaStr)) {
-                    Toast.makeText(this, "Introduce fecha y hora de activación", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.pc_falta_fecha_hora, Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -277,7 +277,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault());
                     fechaActivacion = sdf.parse(fechaStr + " " + horaStr);
                 } catch (ParseException e) {
-                    Toast.makeText(this, "Formato de fecha inválido. Usa yyyy/MM/dd y HH:mm", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.pc_fecha_invalida, Toast.LENGTH_SHORT).show();
                     return;
                 }
             }
@@ -289,7 +289,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                 String day   = editFechaFactDay.getText().toString().trim();
 
                 if (TextUtils.isEmpty(month) || TextUtils.isEmpty(day)) {
-                    Toast.makeText(this, "Selecciona mes y día de facturación", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.pc_falta_mes_dia, Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -299,7 +299,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
             // ── Validar que hay algo que escribir ───────────────────────────────
             if (!checkBoxTarif.isChecked() && !checkBoxPowerLimit.isChecked() &&
                     !checkBoxFechaAct.isChecked() && !checkBoxFechaFact.isChecked()) {
-                Toast.makeText(this, "Selecciona al menos un parámetro a programar", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.pc_marca_uno, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -340,9 +340,8 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                     // Volver al hilo UI para mostrar resultado
                     runOnUiThread(() ->
                             Toast.makeText(this,
-                                    ok ? "Contrato " + contractFinal + " programado correctamente"
-                                            : "Error al programar el contrato " + contractFinal
-                                            + ". Revisa el log de la aplicación.",
+                                    ok ? getString(R.string.pc_ok, contractFinal)
+                                            : getString(R.string.pc_fallo, contractFinal),
                                     Toast.LENGTH_LONG).show()
                     );
 
@@ -352,7 +351,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                     showProgress(false);
                     runOnUiThread(() ->
                             Toast.makeText(this,
-                                    "Error al programar contrato: " + e.getMessage(),
+                                    getString(R.string.pc_error, e.getMessage()),
                                     Toast.LENGTH_LONG).show()
                     );
                 } finally {

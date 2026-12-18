@@ -74,7 +74,7 @@ public class IecTrafoActivity extends BaseActivity {
                     auditar(AuditTipo.TRAFO_RATIO_READ, "Lectura de la relación de transformación", null, e);
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, progressBar);
-                        mostrarError("No se pudo leer la relación de transformación.", e);
+                        mostrarError(R.string.iectrafo_error_leer, e);
                     });
                 }
             }).start();
@@ -93,12 +93,12 @@ public class IecTrafoActivity extends BaseActivity {
             Iec870TrafoRatio rt = new Iec870TrafoRatio(vPrim, vSec, iPrim, iSec);
 
             new AlertDialog.Builder(this)
-                    .setTitle("Programar relación de transformación")
-                    .setMessage("Tensión: " + vPrim + " / " + vSec + " dV\n"
-                            + "Corriente: " + iPrim + " / " + iSec + " dA\n\n"
-                            + "Recuerde tener activado el modo de escritura en el CN.")
-                    .setNegativeButton("Cancelar", null)
-                    .setPositiveButton("Programar", (d, w) -> {
+                    .setTitle(R.string.iectrafo_programar_titulo)
+                    .setMessage(getString(R.string.iectrafo_confirma,
+                            String.valueOf(vPrim), String.valueOf(vSec),
+                            String.valueOf(iPrim), String.valueOf(iSec)))
+                    .setNegativeButton(R.string.cancelar, null)
+                    .setPositiveButton(R.string.programar, (d, w) -> {
                         bloquear(true, btnRead, btnNext, progressBar);
                         new Thread(() -> {
                             try {
@@ -108,7 +108,7 @@ public class IecTrafoActivity extends BaseActivity {
                                 runOnUiThread(() -> {
                                     bloquear(false, btnRead, btnNext, progressBar);
                                     Toast.makeText(IecTrafoActivity.this,
-                                            "Relación de transformación programada",
+                                            R.string.iectrafo_programada,
                                             Toast.LENGTH_LONG).show();
                                 });
                             } catch (Exception e) {
@@ -117,7 +117,7 @@ public class IecTrafoActivity extends BaseActivity {
                                         "Programación de la relación de transformación", rt, e);
                                 runOnUiThread(() -> {
                                     bloquear(false, btnRead, btnNext, progressBar);
-                                    mostrarError("No se pudo programar la relación de transformación.", e);
+                                    mostrarError(R.string.iectrafo_error_programar, e);
                                 });
                             }
                         }).start();
@@ -151,7 +151,7 @@ public class IecTrafoActivity extends BaseActivity {
     private Long leerValor(EditText campo) {
         String texto = campo.getText().toString().trim();
         if (texto.isEmpty()) {
-            campo.setError("Campo obligatorio");
+            campo.setError(getString(R.string.campo_obligatorio));
             campo.requestFocus();
             return null;
         }
@@ -159,12 +159,12 @@ public class IecTrafoActivity extends BaseActivity {
         try {
             valor = Long.parseLong(texto);
         } catch (NumberFormatException e) {
-            campo.setError("Número inválido");
+            campo.setError(getString(R.string.numero_invalido));
             campo.requestFocus();
             return null;
         }
         if (valor <= 0 || valor > MAX_UINT32) {
-            campo.setError("Debe estar entre 1 y " + MAX_UINT32);
+            campo.setError(getString(R.string.iectrafo_rango, String.valueOf(MAX_UINT32)));
             campo.requestFocus();
             return null;
         }
@@ -178,11 +178,11 @@ public class IecTrafoActivity extends BaseActivity {
         progress.setVisibility(leyendo ? View.VISIBLE : View.GONE);
     }
 
-    private void mostrarError(String mensaje, Exception e) {
+    private void mostrarError(int mensajeRes, Exception e) {
         new AlertDialog.Builder(this)
-                .setTitle("Error (IEC-870)")
-                .setMessage(mensaje + "\n\n" + e.getMessage())
-                .setPositiveButton("Aceptar", null)
+                .setTitle(R.string.iecd_error_titulo)
+                .setMessage(getString(mensajeRes) + "\n\n" + e.getMessage())
+                .setPositiveButton(R.string.aceptar, null)
                 .show();
     }
 }

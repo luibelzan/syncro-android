@@ -93,7 +93,7 @@ public class IecInfoActivity extends BaseActivity {
                             .registrar();
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, progressBar);
-                        mostrarError("No se pudo leer la información del equipo.", e);
+                        mostrarError(R.string.iecinfo_error_leer, e);
                     });
                 }
             }).start();
@@ -105,8 +105,7 @@ public class IecInfoActivity extends BaseActivity {
             Iec870PortConfig p2 = leerPuerto(puerto2);
             Iec870PortConfig po = leerPuerto(optico);
             if (p1 == null && p2 == null && po == null) {
-                Toast.makeText(this, "Marque al menos un puerto a programar",
-                        Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.iecinfo_marcar_puerto, Toast.LENGTH_SHORT).show();
                 return;
             }
             Integer modo = null;
@@ -115,7 +114,7 @@ public class IecInfoActivity extends BaseActivity {
                     modo = Integer.parseInt(editModo.getText().toString().trim());
                     if (modo < 0 || modo > 255) throw new NumberFormatException();
                 } catch (NumberFormatException e) {
-                    editModo.setError("Debe estar entre 0 y 255");
+                    editModo.setError(getString(R.string.iecinfo_modo_rango));
                     editModo.requestFocus();
                     return;
                 }
@@ -127,14 +126,14 @@ public class IecInfoActivity extends BaseActivity {
             final Iec870PortConfig fp1 = p1, fp2 = p2, fpo = po;
 
             new AlertDialog.Builder(this)
-                    .setTitle("Programar puertos")
-                    .setMessage("Se programará:\n"
-                            + "Serie 1: " + resumen(p1) + (p1 != null ? ", modo " + p1.modo : "") + "\n"
-                            + "Serie 2: " + resumen(p2) + "\n"
-                            + "Óptico: " + resumen(po) + "\n\n"
-                            + "Recuerde tener activado el modo de escritura en el CN.")
-                    .setNegativeButton("Cancelar", null)
-                    .setPositiveButton("Programar", (d, w) -> {
+                    .setTitle(R.string.iecinfo_programar_titulo)
+                    .setMessage(getString(R.string.iecinfo_confirma,
+                            resumenUi(p1) + (p1 != null
+                                    ? getString(R.string.iecinfo_modo_n, String.valueOf(p1.modo)) : ""),
+                            resumenUi(p2),
+                            resumenUi(po)))
+                    .setNegativeButton(R.string.cancelar, null)
+                    .setPositiveButton(R.string.programar, (d, w) -> {
                         bloquear(true, btnRead, btnNext, progressBar);
                         new Thread(() -> {
                             try {
@@ -144,7 +143,7 @@ public class IecInfoActivity extends BaseActivity {
                                 runOnUiThread(() -> {
                                     bloquear(false, btnRead, btnNext, progressBar);
                                     Toast.makeText(IecInfoActivity.this,
-                                            "Configuración de puertos programada",
+                                            R.string.iecinfo_programada,
                                             Toast.LENGTH_LONG).show();
                                 });
                             } catch (Exception e) {
@@ -152,7 +151,7 @@ public class IecInfoActivity extends BaseActivity {
                                 auditarProgramacion(null, fp1, fp2, fpo, e);
                                 runOnUiThread(() -> {
                                     bloquear(false, btnRead, btnNext, progressBar);
-                                    mostrarError("No se pudo programar la configuración de puertos.", e);
+                                    mostrarError(R.string.iecinfo_error_programar, e);
                                 });
                             }
                         }).start();
@@ -161,9 +160,10 @@ public class IecInfoActivity extends BaseActivity {
         });
     }
 
-    private static final String NO_MODIFICAR = "No Modificar";
-
     private PuertoUi crearPuerto(int idCheck, int idVel, int idParams) {
+        // Texto del desplegable para "sin cambios" (en el idioma de la app). No se compara por texto:
+        // leerPuerto() trata cualquier valor no numérico / no reconocido como "no modificar".
+        final String NO_MODIFICAR = getString(R.string.iecinfo_no_modificar);
         PuertoUi p = new PuertoUi();
         p.modificar = findViewById(idCheck);
         p.velocidad = findViewById(idVel);
@@ -221,6 +221,15 @@ public class IecInfoActivity extends BaseActivity {
         return new Iec870PortConfig(codVel, codParams);
     }
 
+    /** Resumen para mostrar al usuario (idioma de la app). */
+    private String resumenUi(Iec870PortConfig c) {
+        if (c == null) return getString(R.string.iecinfo_sin_cambios);
+        return (c.baudios() > 0 ? getString(R.string.iecinfo_baudios, String.valueOf(c.baudios()))
+                : getString(R.string.iecinfo_vel_sin_cambios)) + ", "
+                + (c.bitsDatos() > 0 ? c.textoParams() : getString(R.string.iecinfo_params_sin_cambios));
+    }
+
+    /** Resumen para la auditoría: texto fijo en español, no se traduce. */
     private String resumen(Iec870PortConfig c) {
         if (c == null) return "sin cambios";
         return (c.baudios() > 0 ? c.baudios() + " baudios" : "velocidad sin cambios") + ", "
@@ -252,11 +261,11 @@ public class IecInfoActivity extends BaseActivity {
         progress.setVisibility(leyendo ? View.VISIBLE : View.GONE);
     }
 
-    private void mostrarError(String mensaje, Exception e) {
+    private void mostrarError(int mensajeRes, Exception e) {
         new AlertDialog.Builder(this)
-                .setTitle("Error (IEC-870)")
-                .setMessage(mensaje + "\n\n" + e.getMessage())
-                .setPositiveButton("Aceptar", null)
+                .setTitle(R.string.iecd_error_titulo)
+                .setMessage(getString(mensajeRes) + "\n\n" + e.getMessage())
+                .setPositiveButton(R.string.aceptar, null)
                 .show();
     }
 }

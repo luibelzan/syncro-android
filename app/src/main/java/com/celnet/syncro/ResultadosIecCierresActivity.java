@@ -66,13 +66,13 @@ public class ResultadosIecCierresActivity extends BaseActivity {
         String cntId = getIntent().getStringExtra("cntId");
 
         String tituloPantalla = getIntent().getStringExtra(EXTRA_TITULO);
-        addTexto(tituloPantalla != null ? tituloPantalla : "Cierres memorizados", 26, true);
+        addTexto(tituloPantalla != null ? tituloPantalla : getString(R.string.ric_titulo_defecto), 26, true);
         if (cntId != null) {
-            addTexto("Contador " + cntId, 14, false);
+            addTexto(getString(R.string.ric_contador, cntId), 14, false);
         }
 
         if (registros == null || registros.isEmpty()) {
-            addTexto("No hay registros para mostrar.", 15, false);
+            addTexto(getString(R.string.ric_sin_registros), 15, false);
             return;
         }
 
@@ -92,7 +92,7 @@ public class ResultadosIecCierresActivity extends BaseActivity {
             boolean json = IecStgActivity.cargar(this).esJson();
             if (json && enCurso) {
                 android.widget.Toast.makeText(this,
-                        "Los cierres en curso solo se exportan en Excel",
+                        R.string.ric_en_curso_solo_excel,
                         android.widget.Toast.LENGTH_LONG).show();
             }
             if (json && !enCurso) {
@@ -204,14 +204,15 @@ public class ResultadosIecCierresActivity extends BaseActivity {
         card.addView(cuerpo);
 
         TextView titulo = new TextView(this);
-        titulo.setText("Cierre contrato nº " + primero.contrato);
+        titulo.setText(getString(R.string.ric_cierre_contrato, String.valueOf(primero.contrato)));
         titulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         titulo.setTypeface(Typeface.DEFAULT_BOLD);
         titulo.setTextColor(ContextCompat.getColor(this, R.color.primary));
         cuerpo.addView(titulo);
 
         TextView periodo = new TextView(this);
-        periodo.setText("De " + fecha(primero.inicio) + "\nhasta " + fecha(primero.fin));
+        periodo.setText(getString(R.string.ric_periodo,
+                fecha(primero.inicio), fecha(primero.fin)));
         periodo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         periodo.setTextColor(ContextCompat.getColor(this, R.color.on_surface_variant));
         periodo.setPadding(0, dp(4), 0, dp(8));
@@ -227,20 +228,20 @@ public class ResultadosIecCierresActivity extends BaseActivity {
         for (int i = 0; i < n; i++) cab[i + 1] = "P" + g.get(i).tarifa;
         tabla.addView(crearFila(cab, true));
 
-        tabla.addView(crearFila(fila("Activa abs. [kWh]", g, 0), false));
-        tabla.addView(crearFila(fila("Activa inc. [kWh]", g, 1), false));
-        tabla.addView(crearFila(fila("R. inductiva abs. [kVArh]", g, 2), false));
-        tabla.addView(crearFila(fila("R. inductiva inc.", g, 3), false));
-        tabla.addView(crearFila(fila("R. capacitiva abs. [kVArh]", g, 4), false));
-        tabla.addView(crearFila(fila("R. capacitiva inc.", g, 5), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_activa_abs), g, 0), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_activa_inc), g, 1), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_ind_abs), g, 2), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_ind_inc), g, 3), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_cap_abs), g, 4), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_cap_inc), g, 5), false));
         if (!enCurso) {
-            tabla.addView(crearFila(fila("Reservado 7", g, 6), false));
-            tabla.addView(crearFila(fila("Reservado 8", g, 7), false));
+            tabla.addView(crearFila(fila(getString(R.string.ric_f_res7), g, 6), false));
+            tabla.addView(crearFila(fila(getString(R.string.ric_f_res8), g, 7), false));
         }
-        tabla.addView(crearFila(fila("Maxímetro", g, 8), false));
-        tabla.addView(crearFila(fila("Fecha maxímetro", g, 9), false));
-        tabla.addView(crearFila(fila("Exceso de potencia", g, 10), false));
-        tabla.addView(crearFila(fila("Calidad A/Ri/Rc", g, 11), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_maximetro), g, 8), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_fecha_max), g, 9), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_exceso), g, 10), false));
+        tabla.addView(crearFila(fila(getString(R.string.ric_f_calidad), g, 11), false));
 
         HorizontalScrollView scroll = new HorizontalScrollView(this);
         scroll.setHorizontalScrollBarEnabled(true);

@@ -48,7 +48,7 @@ public class ResultadosIecEventsActivity extends BaseActivity {
 
         btnExport.setOnClickListener(v -> {
             if (datos == null || datos.isEmpty()) {
-                Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
                 return;
             }
             // La generación y el envío los audita IecExcelExport (informe y nº de registros)

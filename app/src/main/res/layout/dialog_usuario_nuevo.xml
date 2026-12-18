@@ -12,7 +12,7 @@
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Usuario">
+        android:hint="@string/login_usuario">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etUsuarioNuevo"
@@ -27,7 +27,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Contraseña inicial"
+        android:hint="@string/dun_password_inicial"
         app:endIconMode="password_toggle">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -42,7 +42,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Perfil"
+        android:text="@string/dun_perfil"
         android:textColor="@color/on_surface"
         android:textStyle="bold" />
 
@@ -56,19 +56,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:checked="true"
-            android:text="Lector" />
+            android:text="@string/rol_lector" />
 
         <RadioButton
             android:id="@+id/rbGestor"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Gestor" />
+            android:text="@string/rol_gestor" />
 
         <RadioButton
             android:id="@+id/rbAdmin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Administrador" />
+            android:text="@string/rol_admin" />
     </RadioGroup>
 
     <TextView

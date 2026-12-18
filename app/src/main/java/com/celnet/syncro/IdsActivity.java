@@ -101,10 +101,9 @@ public class IdsActivity extends BaseActivity {
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     new androidx.appcompat.app.AlertDialog.Builder(IdsActivity.this)
-                            .setTitle("Error de lectura")
-                            .setMessage("No se pudieron leer los identificadores del contador.\n\n"
-                                    + e.getMessage())
-                            .setPositiveButton("Aceptar", null)
+                            .setTitle(R.string.error_lectura_titulo)
+                            .setMessage(getString(R.string.ids_error_lectura_msg, e.getMessage()))
+                            .setPositiveButton(R.string.aceptar, null)
                             .setCancelable(true)
                             .show();
                 });

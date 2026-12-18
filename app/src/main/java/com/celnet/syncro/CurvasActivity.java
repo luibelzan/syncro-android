@@ -41,6 +41,11 @@ import java.util.Locale;
 
 public class CurvasActivity extends BaseActivity {
 
+    /** Error "esperado" con texto fijo en español para la auditoría; al usuario se le muestra traducido. */
+    private static class NoDisponibleIecException extends Exception {
+        NoDisponibleIecException(String mensaje) { super(mensaje); }
+    }
+
     private void showDatePicker(EditText editText) {
         Calendar calendar = Calendar.getInstance();
         int year = calendar.get(Calendar.YEAR);
@@ -135,7 +140,7 @@ public class CurvasActivity extends BaseActivity {
                 new Thread(() -> {
                     try {
                         if (tipoFinal != TipoCurva.INCREMENTAL_S02) {
-                            throw new Exception("Por IEC-870 solo está disponible la curva de carga (S02).");
+                            throw new NoDisponibleIecException("Por IEC-870 solo está disponible la curva de carga (S02).");
                         }
                         Iec870LoadProfileReader.Resultado res = Iec870LoadProfileReader
                                 .leerCurvaCarga(CurvasActivity.this, config, fechaInicio, fechaFin);
@@ -164,9 +169,12 @@ public class CurvasActivity extends BaseActivity {
                             editFechaInicio.setEnabled(true);
                             editFechaFin.setEnabled(true);
                             new androidx.appcompat.app.AlertDialog.Builder(CurvasActivity.this)
-                                    .setTitle("Error de lectura (IEC-870)")
-                                    .setMessage("No se pudo leer la curva.\n\n" + e.getMessage())
-                                    .setPositiveButton("Aceptar", null)
+                                    .setTitle(R.string.error_lectura_iec_titulo)
+                                    .setMessage(getString(R.string.curvas_error_iec,
+                                            (e instanceof NoDisponibleIecException)
+                                                    ? getString(R.string.curvas_iec_solo_s02)
+                                                    : e.getMessage()))
+                                    .setPositiveButton(R.string.aceptar, null)
                                     .show();
                         });
                     }
@@ -229,9 +237,9 @@ public class CurvasActivity extends BaseActivity {
                         editFechaFin.setEnabled(true);
 
                         new androidx.appcompat.app.AlertDialog.Builder(CurvasActivity.this)
-                                .setTitle("Error de lectura")
-                                .setMessage("No se pudo leer la curva seleccionada.\n\n" + e.getMessage())
-                                .setPositiveButton("Aceptar", null)
+                                .setTitle(R.string.error_lectura_titulo)
+                                .setMessage(getString(R.string.curvas_error_dlms, e.getMessage()))
+                                .setPositiveButton(R.string.aceptar, null)
                                 .setCancelable(true)
                                 .show();
                     });
@@ -266,13 +274,13 @@ public class CurvasActivity extends BaseActivity {
         String fechaFin = obtenerFechaInterna(editFechaFin);
 
         if (fechaInicio.isEmpty()) {
-            editFechaInicio.setError("Seleccione una fecha de inicio");
+            editFechaInicio.setError(getString(R.string.sel_fecha_inicio));
             editFechaInicio.requestFocus();
             return false;
         }
 
         if (fechaFin.isEmpty()) {
-            editFechaFin.setError("Seleccione una fecha de fin");
+            editFechaFin.setError(getString(R.string.sel_fecha_fin));
             editFechaFin.requestFocus();
             return false;
         }
@@ -289,8 +297,7 @@ public class CurvasActivity extends BaseActivity {
 
             if (inicio.after(fin)) {
 
-                editFechaInicio.setError(
-                        "La fecha de inicio no puede ser posterior a la fecha fin");
+                editFechaInicio.setError(getString(R.string.err_fecha_inicio_posterior));
 
                 return false;
             }
@@ -299,7 +306,7 @@ public class CurvasActivity extends BaseActivity {
 
             Toast.makeText(
                     this,
-                    "Formato de fecha inválido",
+                    R.string.err_fecha_formato,
                     Toast.LENGTH_SHORT
             ).show();
 

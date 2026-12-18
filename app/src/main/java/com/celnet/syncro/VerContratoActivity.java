@@ -99,8 +99,8 @@ public class VerContratoActivity extends BaseActivity {
                         progressBar.setVisibility(View.GONE);
                         btnNext.setEnabled(true);
                         spinnerContrato.setEnabled(true);
-                        Toast.makeText(this,
-                                "Error al programar contrato: " + e.getMessage(),
+                        Toast.makeText(VerContratoActivity.this,
+                                getString(R.string.vc_error_leer, e.getMessage()),
                                 Toast.LENGTH_LONG).show();
                     });
                 }

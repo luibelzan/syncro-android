@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:id="@+id/main"
@@ -30,7 +31,7 @@
                 android:id="@+id/tvVersion"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Syncro Ver. 3.0.4 - Android"
+                android:text="@string/info_version"
                 android:textColor="#666666"
                 android:textSize="16sp" />
 
@@ -39,7 +40,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Código de Licencia : Sin licencia"
+                tools:text="Código de Licencia : Sin licencia"
                 android:textColor="#666666"
                 android:textSize="16sp" />
 
@@ -48,7 +49,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Tipo de licencia: "
+                tools:text="Tipo de licencia: "
                 android:textColor="#666666"
                 android:textSize="16sp" />
 
@@ -57,7 +58,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Licencia Válida hasta: "
+                tools:text="Licencia Válida hasta: "
                 android:textColor="#666666"
                 android:textSize="16sp" />
 
@@ -66,7 +67,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Usuario actual : admin"
+                tools:text="Usuario actual : admin"
                 android:textColor="#666666"
                 android:textSize="16sp" />
         </LinearLayout>
@@ -95,7 +96,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="http://celnet.es"
+                    android:text="@string/info_web"
                     android:textColor="#888888"
                     android:textSize="15sp" />
             </LinearLayout>
@@ -118,7 +119,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:text="C/Vendimiadoras, 5, Carrión de los Cespedes, Sevilla, 41820. P.I Novaparq"
+                    android:text="@string/info_direccion"
                     android:textColor="#888888"
                     android:textSize="15sp" />
             </LinearLayout>
@@ -139,7 +140,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="(+34) 637594882"
+                    android:text="@string/info_telefono"
                     android:textColor="#888888"
                     android:textSize="15sp" />
             </LinearLayout>

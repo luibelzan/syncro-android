@@ -163,19 +163,18 @@ public class ReportesActivity extends BaseActivity {
         }
 
         if (cantidadSeleccionada == 0) {
-            Toast.makeText(this, "Selecciona al menos un reporte", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.rep_sel_uno, Toast.LENGTH_SHORT).show();
             return;
         }
 
         final int cantidadFinal = cantidadSeleccionada;
 
         new AlertDialog.Builder(this)
-                .setTitle("Eliminar reportes")
-                .setMessage("¿Seguro que quieres eliminar " + cantidadFinal
-                        + " reporte" + (cantidadFinal == 1 ? "" : "s")
-                        + " del dispositivo? Esta acción no se puede deshacer.")
-                .setPositiveButton("Eliminar", (dialog, which) -> eliminarSeleccionados())
-                .setNegativeButton("Cancelar", null)
+                .setTitle(R.string.rep_eliminar_titulo)
+                .setMessage(getResources().getQuantityString(
+                        R.plurals.rep_eliminar_msg, cantidadFinal, cantidadFinal))
+                .setPositiveButton(R.string.eliminarSeleccionados, (dialog, which) -> eliminarSeleccionados())
+                .setNegativeButton(R.string.cancelar, null)
                 .setCancelable(true)
                 .show();
     }
@@ -225,9 +224,10 @@ public class ReportesActivity extends BaseActivity {
 
         adapter.notifyDataSetChanged();
 
-        String resumen = eliminados + " reporte" + (eliminados == 1 ? "" : "s") + " eliminados";
+        String resumen = getResources().getQuantityString(
+                R.plurals.rep_eliminados, eliminados, eliminados);
         if (fallidos > 0) {
-            resumen += ", " + fallidos + " con error";
+            resumen += getString(R.string.rep_con_error, fallidos);
         }
         Toast.makeText(this, resumen, Toast.LENGTH_LONG).show();
     }
@@ -264,7 +264,7 @@ public class ReportesActivity extends BaseActivity {
         }
 
         if (!algunoSeleccionado) {
-            Toast.makeText(this, "Selecciona al menos un reporte", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.rep_sel_uno, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -340,9 +340,10 @@ public class ReportesActivity extends BaseActivity {
 
                 btnEnviar.setEnabled(true);
 
-                String resumen = totalEnviados + " reportes enviados";
+                String resumen = getResources().getQuantityString(
+                        R.plurals.rep_enviados, totalEnviados, totalEnviados);
                 if (totalFallidos > 0) {
-                    resumen += ", " + totalFallidos + " con error";
+                    resumen += getString(R.string.rep_con_error, totalFallidos);
                 }
 
                 Toast.makeText(

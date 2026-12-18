@@ -40,7 +40,22 @@ public class ResultadosPantallaActivity extends AppCompatActivity {
         tvTiempo.setText(tiempo >= 0 ? tiempo + " s" : "N/A");
         tvModo.setText(modo != null ? modo : "N/A");
         tvOutputLed.setText(outputLed >= 0
-                ? outputLed + " - " + ScreenParams.descripcionOutputLed(outputLed)
+                ? outputLed + " - " + descripcionLed(outputLed)
                 : "N/A");
+    }
+
+    /**
+     * Descripción del LED en el idioma de la app: se toma de output_led_array (formato
+     * "N: texto"). Si no hay opción para ese valor, se usa la descripción del modelo.
+     */
+    private String descripcionLed(int codigo) {
+        String prefijo = codigo + ":";
+        for (String opcion : getResources().getStringArray(R.array.output_led_array)) {
+            String o = opcion.trim();
+            if (o.startsWith(prefijo)) {
+                return o.substring(prefijo.length()).trim();
+            }
+        }
+        return ScreenParams.descripcionOutputLed(codigo);
     }
 }

@@ -20,8 +20,6 @@ import com.celnet.syncro.session.SessionManager;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 
-import java.util.Locale;
-
 /**
  * Información del equipo por IEC-870 (solo lectura): nº de serie, fabricante, modelo, firmware,
  * fechas, batería, relaciones de transformación, periodos de integración y contratos activos.
@@ -78,7 +76,7 @@ public class IecIdsActivity extends BaseActivity {
                             .registrar();
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, progressBar);
-                        mostrarError("No se pudo leer la información del equipo.", e);
+                        mostrarError(R.string.iecids_error_leer, e);
                     });
                 }
             }).start();
@@ -87,27 +85,26 @@ public class IecIdsActivity extends BaseActivity {
 
     private String textoInfo(Iec870DeviceInfo i) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Nº de serie: ").append(i.serie).append('\n');
-        sb.append("Código de fabricante: ").append(i.codigoFabricante).append('\n');
-        sb.append("Modelo de registrador: ").append(i.modelo).append('\n');
-        sb.append("Versión de firmware: ").append(i.firmware).append('\n');
-        sb.append("Fecha de la versión del protocolo: ").append(i.fechaProtocolo).append('\n');
-        sb.append("Fecha de versión del equipo: ").append(i.fechaVersion).append('\n');
-        sb.append("Estado de carga de la batería: ").append(i.bateria).append('\n');
+        sb.append(getString(R.string.iecids_serie, i.serie)).append('\n');
+        sb.append(getString(R.string.iecids_cod_fab, String.valueOf(i.codigoFabricante))).append('\n');
+        sb.append(getString(R.string.iecids_modelo, String.valueOf(i.modelo))).append('\n');
+        sb.append(getString(R.string.iecids_firmware, String.valueOf(i.firmware))).append('\n');
+        sb.append(getString(R.string.iecids_fecha_protocolo, String.valueOf(i.fechaProtocolo))).append('\n');
+        sb.append(getString(R.string.iecids_fecha_version, String.valueOf(i.fechaVersion))).append('\n');
+        sb.append(getString(R.string.iecids_bateria, String.valueOf(i.bateria))).append('\n');
         if (!i.puerto1.cadena.isEmpty()) {
-            sb.append("Cadena de inicialización del módem: ").append(i.puerto1.cadena).append('\n');
+            sb.append(getString(R.string.iecids_modem, i.puerto1.cadena)).append('\n');
         }
-        sb.append(String.format(Locale.getDefault(), "Relación de tensión: %d / %d dV\n",
-                i.trafo.tensionPrimariaDv, i.trafo.tensionSecundariaDv));
-        sb.append(String.format(Locale.getDefault(), "Relación de corriente: %d / %d dA\n",
-                i.trafo.corrientePrimariaDa, i.trafo.corrienteSecundariaDa));
+        sb.append(getString(R.string.iecids_rel_tension,
+                i.trafo.tensionPrimariaDv, i.trafo.tensionSecundariaDv)).append('\n');
+        sb.append(getString(R.string.iecids_rel_corriente,
+                i.trafo.corrientePrimariaDa, i.trafo.corrienteSecundariaDa)).append('\n');
         for (int k = 0; k < 3; k++) {
-            sb.append("Periodo de integración curva ").append(k + 1).append(": ")
-                    .append(i.periodoIntegracion[k]).append(" min\n");
+            sb.append(getString(R.string.iecids_periodo, k + 1, String.valueOf(i.periodoIntegracion[k]))).append('\n');
         }
         for (int k = 0; k < 3; k++) {
-            sb.append("Contrato ").append(k + 1).append(": ")
-                    .append(i.contratoActivo[k] ? "activo" : "inactivo");
+            sb.append(getString(i.contratoActivo[k]
+                    ? R.string.iecids_contrato_activo : R.string.iecids_contrato_inactivo, k + 1));
             if (k < 2) sb.append('\n');
         }
         return sb.toString();
@@ -119,11 +116,11 @@ public class IecIdsActivity extends BaseActivity {
         progress.setVisibility(leyendo ? View.VISIBLE : View.GONE);
     }
 
-    private void mostrarError(String mensaje, Exception e) {
+    private void mostrarError(int mensajeRes, Exception e) {
         new AlertDialog.Builder(this)
-                .setTitle("Error (IEC-870)")
-                .setMessage(mensaje + "\n\n" + e.getMessage())
-                .setPositiveButton("Aceptar", null)
+                .setTitle(R.string.iecd_error_titulo)
+                .setMessage(getString(mensajeRes) + "\n\n" + e.getMessage())
+                .setPositiveButton(R.string.aceptar, null)
                 .show();
     }
 }

@@ -60,7 +60,7 @@
         android:id="@+id/tvSinDatos"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="No hay registros para mostrar."
+        android:text="@string/ric_sin_registros"
         android:textColor="@color/on_surface"
         android:textSize="15sp"
         android:visibility="gone"

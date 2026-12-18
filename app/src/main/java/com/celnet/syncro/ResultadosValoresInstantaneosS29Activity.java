@@ -199,7 +199,7 @@ public class ResultadosValoresInstantaneosS29Activity extends BaseActivity {
                 String afterSend = prefs.getString("afterSend", "Mover a la carpeta de backup del dispositivo");
 
                 if (afterGenerate.equals("Solo guardar para enviar al FTP mas tarde")) {
-                    Toast.makeText(this, "Archivo guardado para envío posterior", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.params_guardado_posterior, Toast.LENGTH_LONG).show();
                     return;
                 }
 
@@ -229,7 +229,7 @@ public class ResultadosValoresInstantaneosS29Activity extends BaseActivity {
                     boolean resultadoFinal = subidaCorrecta;
                     runOnUiThread(() -> {
                         Toast.makeText(ResultadosValoresInstantaneosS29Activity.this,
-                                resultadoFinal ? "Archivo enviado correctamente" : "Error al enviar archivo",
+                                resultadoFinal ? R.string.params_enviado_ok : R.string.params_enviado_error,
                                 Toast.LENGTH_LONG).show();
                     });
                 }).start();
@@ -237,7 +237,7 @@ public class ResultadosValoresInstantaneosS29Activity extends BaseActivity {
             } catch (IOException e) {
                 e.printStackTrace();
                 auditarGeneracion(cntId, nombreFichero, registros.size(), e);
-                Toast.makeText(this, "Error al generar el fichero XML", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.rcu_error_xml, Toast.LENGTH_LONG).show();
             }
         });
     }

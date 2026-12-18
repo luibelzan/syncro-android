@@ -90,7 +90,7 @@ public class TrafoActivity extends BaseActivity {
                     setBotonesEnabled(true);
 
                     if (!r.algunValor()) {
-                        Toast.makeText(this, "No se pudo leer la relación de transformación",
+                        Toast.makeText(this, R.string.tf_no_leida,
                                 Toast.LENGTH_LONG).show();
                         return;
                     }
@@ -98,7 +98,7 @@ public class TrafoActivity extends BaseActivity {
                     ponerValor(editVoltageSecondary, r.tensionSecundario);
                     ponerValor(editCurrentPrimary, r.corrientePrimario);
                     ponerValor(editCurrentSecondary, r.corrienteSecundario);
-                    Toast.makeText(this, "Relación de transformación leída",
+                    Toast.makeText(this, R.string.tf_leida,
                             Toast.LENGTH_SHORT).show();
                 });
 
@@ -133,7 +133,7 @@ public class TrafoActivity extends BaseActivity {
         boolean corriente = cp != VACIO || cs != VACIO;
 
         if (!tension && !corriente) {
-            Toast.makeText(this, "Introduce al menos una relación (tensión o corriente)",
+            Toast.makeText(this, R.string.tf_introduce_una,
                     Toast.LENGTH_SHORT).show();
             return;
         }
@@ -166,21 +166,21 @@ public class TrafoActivity extends BaseActivity {
                     setBotonesEnabled(true);
 
                     if (result.todoOk()) {
-                        Toast.makeText(this, "Relación de transformación programada correctamente",
+                        Toast.makeText(this, R.string.tf_ok,
                                 Toast.LENGTH_SHORT).show();
                     } else {
-                        StringBuilder sb = new StringBuilder("No se pudo programar:\n");
+                        StringBuilder sb = new StringBuilder(getString(R.string.tf_fallo_cab));
                         if (!result.corrienteOk) {
-                            sb.append("- Relación de corriente");
+                            sb.append(getString(R.string.tf_fallo_corriente));
                             if (result.errorCorriente != null) sb.append(": ").append(result.errorCorriente);
                             sb.append("\n");
                         }
                         if (!result.tensionOk) {
-                            sb.append("- Relación de tensión");
+                            sb.append(getString(R.string.tf_fallo_tension));
                             if (result.errorTension != null) sb.append(": ").append(result.errorTension);
                             sb.append("\n");
                         }
-                        sb.append("\nRevisa que el contador esté en modo de escritura.");
+                        sb.append(getString(R.string.tf_revisa));
                         mostrarError(sb.toString());
                     }
                 });
@@ -274,24 +274,24 @@ public class TrafoActivity extends BaseActivity {
         try {
             long v = Long.parseLong(s);
             if (v < 1 || v > TrafoParams.MAX_VALOR) {
-                campo.setError("Debe estar entre 1 y " + TrafoParams.MAX_VALOR);
+                campo.setError(getString(R.string.iectrafo_rango, String.valueOf(TrafoParams.MAX_VALOR)));
                 return INVALIDO;
             }
             campo.setError(null);
             return (int) v;
         } catch (NumberFormatException e) {
-            campo.setError("Debe ser un número entero");
+            campo.setError(getString(R.string.pantalla_entero));
             return INVALIDO;
         }
     }
 
     private boolean completa(int primario, int secundario, EditText ePrimario, EditText eSecundario) {
         if (primario == VACIO) {
-            ePrimario.setError("Rellena también este valor");
+            ePrimario.setError(getString(R.string.tf_rellena));
             return false;
         }
         if (secundario == VACIO) {
-            eSecundario.setError("Rellena también este valor");
+            eSecundario.setError(getString(R.string.tf_rellena));
             return false;
         }
         return true;
@@ -313,16 +313,17 @@ public class TrafoActivity extends BaseActivity {
             progressBar.setVisibility(View.GONE);
             setBotonesEnabled(true);
             Toast.makeText(this,
-                    "Error de conexión: " + e.getClass().getSimpleName() + " - " + e.getMessage(),
+                    getString(R.string.error_conexion_detalle,
+                            e.getClass().getSimpleName(), e.getMessage()),
                     Toast.LENGTH_LONG).show();
         });
     }
 
     private void mostrarError(String mensaje) {
         new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Error")
+                .setTitle(R.string.error_titulo)
                 .setMessage(mensaje)
-                .setPositiveButton("Aceptar", null)
+                .setPositiveButton(R.string.aceptar, null)
                 .setCancelable(true)
                 .show();
     }

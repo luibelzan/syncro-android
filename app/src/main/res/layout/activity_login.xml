@@ -19,7 +19,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Syncro"
+            android:text="@string/app_name"
             android:textColor="@color/on_surface"
             android:textSize="32sp"
             android:textStyle="bold" />
@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="32dp"
-            android:text="Inicia sesión para continuar"
+            android:text="@string/login_subtitulo"
             android:textColor="@color/on_surface"
             android:textSize="16sp" />
 
@@ -37,7 +37,7 @@
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Usuario"
+            android:hint="@string/login_usuario"
             app:boxCornerRadiusBottomEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
@@ -60,7 +60,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:hint="Contraseña"
+            android:hint="@string/login_password"
             app:boxCornerRadiusBottomEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
@@ -92,7 +92,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="16dp"
-            android:text="Entrar"
+            android:text="@string/login_entrar"
             android:textColor="@color/white"
             app:backgroundTint="@color/primary"
             app:cornerRadius="12dp" />

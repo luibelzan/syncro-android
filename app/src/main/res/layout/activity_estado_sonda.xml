@@ -18,7 +18,7 @@
         android:layout_marginStart="24dp"
         android:layout_marginTop="32dp"
         android:layout_marginEnd="24dp"
-        android:text="Estado de la Sonda"
+        android:text="@string/estado_sonda_titulo"
         android:textSize="26sp"
         android:textStyle="bold"
         android:textColor="@color/on_surface"
@@ -67,7 +67,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Nombre"
+                    android:text="@string/estado_nombre"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"
@@ -99,7 +99,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="MAC"
+                    android:text="@string/mac"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"
@@ -132,7 +132,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Batería"
+                    android:text="@string/estado_bateria"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"

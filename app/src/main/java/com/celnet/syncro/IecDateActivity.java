@@ -183,7 +183,7 @@ public class IecDateActivity extends BaseActivity {
                             .registrar();
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, checkBoxManual, progressBar);
-                        mostrarError("No se pudo leer la fecha y hora del contador.", e);
+                        mostrarError(R.string.iecd_error_leer, e);
                     });
                 }
             }).start();
@@ -194,8 +194,7 @@ public class IecDateActivity extends BaseActivity {
             boolean progFecha = checkProgramDate.isChecked();
             boolean progDst = checkProgramDst.isChecked();
             if (!progFecha && !progDst) {
-                Toast.makeText(this, "Marque al menos una de las dos opciones a programar",
-                        Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.iecd_marcar_una, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -211,8 +210,7 @@ public class IecDateActivity extends BaseActivity {
                     try {
                         offset = Integer.parseInt(editTimezone.getText().toString().trim());
                     } catch (NumberFormatException e) {
-                        Toast.makeText(this, "La zona horaria debe ser un número entero de minutos (ej: 120)",
-                                Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.iecd_zona_invalida, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     // Por encima de la hora estándar de la zona del móvil = horario de verano
@@ -246,12 +244,11 @@ public class IecDateActivity extends BaseActivity {
                         bloquear(false, btnRead, btnNext, checkBoxManual, progressBar);
                         StringBuilder msg = new StringBuilder();
                         if (leida != null) {
-                            msg.append("Fecha y hora programada correctamente.\nHora del contador: ")
-                                    .append(leida.toText());
+                            msg.append(getString(R.string.iecd_prog_ok, leida.toText()));
                         }
                         if (fCambio != null) {
                             if (msg.length() > 0) msg.append('\n');
-                            msg.append("Fechas de cambio de hora oficial programadas.");
+                            msg.append(getString(R.string.iecd_prog_dst_ok));
                         }
                         Toast.makeText(IecDateActivity.this, msg.toString(),
                                 Toast.LENGTH_LONG).show();
@@ -261,7 +258,7 @@ public class IecDateActivity extends BaseActivity {
                     auditarProgramacion(fNueva, fManual, fVerano, fInvierno, null, e);
                     runOnUiThread(() -> {
                         bloquear(false, btnRead, btnNext, checkBoxManual, progressBar);
-                        mostrarError("No se pudo programar el contador.", e);
+                        mostrarError(R.string.iecd_error_programar, e);
                     });
                 }
             }).start();
@@ -311,11 +308,11 @@ public class IecDateActivity extends BaseActivity {
         progress.setVisibility(leyendo ? View.VISIBLE : View.GONE);
     }
 
-    private void mostrarError(String mensaje, Exception e) {
+    private void mostrarError(int mensajeRes, Exception e) {
         new AlertDialog.Builder(this)
-                .setTitle("Error (IEC-870)")
-                .setMessage(mensaje + "\n\n" + e.getMessage())
-                .setPositiveButton("Aceptar", null)
+                .setTitle(R.string.iecd_error_titulo)
+                .setMessage(getString(mensajeRes) + "\n\n" + e.getMessage())
+                .setPositiveButton(R.string.aceptar, null)
                 .show();
     }
 

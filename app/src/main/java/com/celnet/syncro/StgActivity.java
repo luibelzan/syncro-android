@@ -26,6 +26,14 @@ public class StgActivity extends AppCompatActivity {
 
     private ExtendedFloatingActionButton btnNext;
 
+    /**
+     * Posición elegida en los desplegables "Tras generar" / "Tras enviar". Lo que se guarda en las
+     * preferencias son las claves históricas en español de IecStgActivity (las leen tal cual los
+     * Resultados* y Utils.gestionarArchivoTrasEnvio); lo que se muestra son los textos traducidos.
+     */
+    private int generarSeleccion = 0;
+    private int enviarSeleccion = 0;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -44,27 +52,31 @@ public class StgActivity extends AppCompatActivity {
         layoutCncName = (TextInputLayout) editCncName.getParent().getParent();
         btnNext = findViewById(R.id.btnNext);
 
-        // Configurar desplegable 1
+        // Configurar desplegable 1 (textos traducidos; se guarda la clave por posición)
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
                 this,
-                R.array.afterGenerate_array,
+                R.array.stg_after_generate_ui_array,
                 android.R.layout.simple_dropdown_item_1line
         );
         spinnerAfterGenerate.setAdapter(adapter);
         if (adapter.getCount() > 0) {
             spinnerAfterGenerate.setText(adapter.getItem(0).toString(), false);
         }
+        spinnerAfterGenerate.setOnItemClickListener(
+                (parent, view, position, id) -> generarSeleccion = position);
 
         // Configurar desplegable 2
         ArrayAdapter<CharSequence> adapter2 = ArrayAdapter.createFromResource(
                 this,
-                R.array.afterSend_array,
+                R.array.stg_after_send_ui_array,
                 android.R.layout.simple_dropdown_item_1line
         );
         spinnerAfterSend.setAdapter(adapter2);
         if (adapter2.getCount() > 0) {
             spinnerAfterSend.setText(adapter2.getItem(0).toString(), false);
         }
+        spinnerAfterSend.setOnItemClickListener(
+                (parent, view, position, id) -> enviarSeleccion = position);
 
         // Configurar desplegable de versión STG
         ArrayAdapter<CharSequence> adapter3 = ArrayAdapter.createFromResource(
@@ -100,7 +112,7 @@ public class StgActivity extends AppCompatActivity {
         String cncName = editCncName.getText() != null ? editCncName.getText().toString() : "";
 
         if (cncName.length() > CNC_NAME_MAX_LENGTH) {
-            layoutCncName.setError("Máximo " + CNC_NAME_MAX_LENGTH + " caracteres");
+            layoutCncName.setError(getString(R.string.stg_max_caracteres, CNC_NAME_MAX_LENGTH));
             editCncName.requestFocus();
             return false;
         }
@@ -115,8 +127,8 @@ public class StgActivity extends AppCompatActivity {
 
         editor.putString("cncName", editCncName.getText().toString());
         editor.putString("stgVersion", spinnerStgVersion.getText().toString());
-        editor.putString("afterGenerate", spinnerAfterGenerate.getText().toString());
-        editor.putString("afterSend", spinnerAfterSend.getText().toString());
+        editor.putString("afterGenerate", IecStgActivity.CLAVES_DESPUES_GENERAR[generarSeleccion]);
+        editor.putString("afterSend", IecStgActivity.CLAVES_DESPUES_ENVIAR[enviarSeleccion]);
 
         editor.apply();
     }
@@ -136,14 +148,22 @@ public class StgActivity extends AppCompatActivity {
             spinnerStgVersion.setText(stgVersion, false);
         }
 
-        // Restaurar spinnerAfterGenerate
-        if (afterGenerate != null) {
-            spinnerAfterGenerate.setText(afterGenerate, false);
-        }
+        // Restaurar los desplegables: la clave guardada se muestra en el idioma actual
+        generarSeleccion = indiceDe(IecStgActivity.CLAVES_DESPUES_GENERAR, afterGenerate);
+        enviarSeleccion = indiceDe(IecStgActivity.CLAVES_DESPUES_ENVIAR, afterSend);
+        spinnerAfterGenerate.setText(
+                getResources().getStringArray(R.array.stg_after_generate_ui_array)[generarSeleccion],
+                false);
+        spinnerAfterSend.setText(
+                getResources().getStringArray(R.array.stg_after_send_ui_array)[enviarSeleccion],
+                false);
+    }
 
-        // Restaurar spinnerAfterSend
-        if (afterSend != null) {
-            spinnerAfterSend.setText(afterSend, false);
+    /** Posición de la clave en la lista; 0 (la opción por defecto) si no está guardada o no se reconoce. */
+    private static int indiceDe(String[] claves, String valor) {
+        for (int i = 0; i < claves.length; i++) {
+            if (claves[i].equals(valor)) return i;
         }
+        return 0;
     }
 }

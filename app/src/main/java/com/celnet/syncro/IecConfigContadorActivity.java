@@ -34,6 +34,7 @@ public class IecConfigContadorActivity extends BaseActivity {
     private static final String KEY_STOP_BITS = "stop_bits_txt";
 
     private static final int[] DATA_BITS = {7, 8};
+    // Claves internas de paridad (se guardan y se auditan así), en el mismo orden que iec_paridad_array
     private static final String[] PARIDADES = {"None", "Even", "Odd"};
     private static final String[] STOP_BITS = {"1", "1.5", "2"};
 
@@ -71,6 +72,7 @@ public class IecConfigContadorActivity extends BaseActivity {
     }
 
     private AutoCompleteTextView spinnerBaud, spinnerDataBits, spinnerParity, spinnerStopBits;
+    private int paridadSeleccionada = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,18 +93,21 @@ public class IecConfigContadorActivity extends BaseActivity {
 
         configurar(spinnerBaud, textos(Iec870PortConfig.BAUDS));
         configurar(spinnerDataBits, textos(DATA_BITS));
-        configurar(spinnerParity, PARIDADES);
+        String[] paridadesUi = getResources().getStringArray(R.array.iec_paridad_array);
+        configurar(spinnerParity, paridadesUi);
+        spinnerParity.setOnItemClickListener((parent, view, position, id) -> paridadSeleccionada = position);
         configurar(spinnerStopBits, STOP_BITS);
 
         Config c = cargar(this);
         spinnerBaud.setText(String.valueOf(c.baud), false);
         spinnerDataBits.setText(String.valueOf(c.dataBits), false);
-        spinnerParity.setText(PARIDADES[c.parityIndex()], false);
+        paridadSeleccionada = c.parityIndex();
+        spinnerParity.setText(paridadesUi[paridadSeleccionada], false);
         spinnerStopBits.setText(c.stopBits, false);
 
         btnNext.setOnClickListener(v -> {
             guardar();
-            Toast.makeText(this, "Configuración guardada", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.dlms_guardada, Toast.LENGTH_SHORT).show();
             finish();
         });
     }
@@ -124,7 +129,7 @@ public class IecConfigContadorActivity extends BaseActivity {
         Config anterior = cargar(this);
         int baud = entero(spinnerBaud, DEFAULT_BAUD);
         int dataBits = entero(spinnerDataBits, DEFAULT_DATA_BITS);
-        String parity = spinnerParity.getText().toString();
+        String parity = PARIDADES[paridadSeleccionada];
         String stopBits = spinnerStopBits.getText().toString().trim();
 
         // Solo se audita si algo ha cambiado de verdad

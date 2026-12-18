@@ -47,7 +47,7 @@ public class IecInstantValuesActivity extends BaseActivity {
             public void handleOnBackPressed() {
                 if (leyendo) {
                     Toast.makeText(IecInstantValuesActivity.this,
-                            "Lectura en curso, espere un momento…", Toast.LENGTH_SHORT).show();
+                            R.string.lectura_en_curso, Toast.LENGTH_SHORT).show();
                 } else {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
@@ -102,10 +102,9 @@ public class IecInstantValuesActivity extends BaseActivity {
                     if (isFinishing() || isDestroyed()) return;
                     progress.setVisibility(View.GONE);
                     new AlertDialog.Builder(IecInstantValuesActivity.this)
-                            .setTitle("Error de lectura (IEC-870)")
-                            .setMessage("No se pudieron leer los valores instantáneos.\n\n"
-                                    + e.getMessage())
-                            .setPositiveButton("Aceptar", (d, w) -> finish())
+                            .setTitle(R.string.error_lectura_iec_titulo)
+                            .setMessage(getString(R.string.iec_instant_error_lectura, e.getMessage()))
+                            .setPositiveButton(R.string.aceptar, (d, w) -> finish())
                             .setOnCancelListener(d -> finish())
                             .show();
                 });

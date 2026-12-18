@@ -241,7 +241,8 @@ public class EventsActivity extends BaseActivity {
                     serie = res.serialNumber;
 
                     ArrayList<EventFila> datos = new ArrayList<>();
-                    List<String> tiposConError = new ArrayList<>();
+                    List<String> tiposConError = new ArrayList<>();      // para la auditoría (fijo en español)
+                    List<String> tiposConErrorUi = new ArrayList<>();    // para mostrar en pantalla (idioma de la app)
 
                     for (Integer event : eventosSeleccionados) {
                         try {
@@ -263,6 +264,7 @@ public class EventsActivity extends BaseActivity {
                         } catch (Exception e) {
                             e.printStackTrace();
                             tiposConError.add(nombreTipoEvento(event) + ": " + e.getMessage());
+                            tiposConErrorUi.add(nombreTipoEventoUi(event) + ": " + e.getMessage());
                         }
                     }
 
@@ -275,8 +277,8 @@ public class EventsActivity extends BaseActivity {
 
                         if (!tiposConError.isEmpty()) {
                             Toast.makeText(EventsActivity.this,
-                                    "Algunos tipos de evento no se pudieron leer:\n"
-                                            + String.join("\n", tiposConError),
+                                    getString(R.string.evt_algunos_error,
+                                            String.join("\n", tiposConErrorUi)),
                                     Toast.LENGTH_LONG).show();
                         }
 
@@ -295,10 +297,9 @@ public class EventsActivity extends BaseActivity {
                         btnNext.setEnabled(true);
 
                         new androidx.appcompat.app.AlertDialog.Builder(EventsActivity.this)
-                                .setTitle("Error de lectura")
-                                .setMessage("No se pudieron leer los eventos del contador.\n\n"
-                                        + e.getMessage())
-                                .setPositiveButton("Aceptar", null)
+                                .setTitle(R.string.error_lectura_titulo)
+                                .setMessage(getString(R.string.evt_error_lectura_msg, e.getMessage()))
+                                .setPositiveButton(R.string.aceptar, null)
                                 .setCancelable(true)
                                 .show();
                     });
@@ -339,6 +340,27 @@ public class EventsActivity extends BaseActivity {
         ev.registrar();
     }
 
+    /** Nombre del tipo de evento para mostrar al usuario (idioma de la app). */
+    private String nombreTipoEventoUi(int index) {
+        switch (index) {
+            case 0: return getString(R.string.evt_estandar);
+            case 1: return getString(R.string.evt_fraude);
+            case 2: return getString(R.string.icp);
+            case 3: return getString(R.string.evt_contrato_imp);
+            case 4: return getString(R.string.firmware);
+            case 5: return getString(R.string.evt_calidad_suministro);
+            case 6: return getString(R.string.evt_demanda);
+            case 7: return getString(R.string.evt_comunicaciones);
+            case 8: return getString(R.string.evt_sincronizacion);
+            case 9: return getString(R.string.evt_fin_calidad);
+            case 10: return getString(R.string.evt_contrato_exp);
+            case 11: return getString(R.string.evt_seg_correctas);
+            case 12: return getString(R.string.evt_seg_fallidas);
+            default: return getString(R.string.evt_tipo_n, index);
+        }
+    }
+
+    /** Nombre fijo en español: se usa solo en la auditoría, nunca se muestra ni se traduce. */
     private String nombreTipoEvento(int index) {
         switch (index) {
             case 0: return "Estándar";
@@ -366,12 +388,12 @@ public class EventsActivity extends BaseActivity {
         String fechaFin = obtenerFechaInterna(editFechaFin);
 
         if (fechaInicio.isEmpty()) {
-            Toast.makeText(this, "Debe seleccionar una fecha de inicio", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_fecha_inicio_vacia, Toast.LENGTH_SHORT).show();
             return false;
         }
 
         if (fechaFin.isEmpty()) {
-            Toast.makeText(this, "Debe seleccionar una fecha de fin", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_fecha_fin_vacia, Toast.LENGTH_SHORT).show();
             return false;
         }
 
@@ -383,14 +405,12 @@ public class EventsActivity extends BaseActivity {
             Date fin = sdf.parse(fechaFin);
 
             if (inicio.after(fin)) {
-                Toast.makeText(this,
-                        "La fecha inicio no puede ser posterior a la fecha fin",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.err_fecha_inicio_posterior, Toast.LENGTH_LONG).show();
                 return false;
             }
 
         } catch (Exception e) {
-            Toast.makeText(this, "Formato de fecha inválido", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_fecha_formato, Toast.LENGTH_SHORT).show();
             return false;
         }
 
@@ -403,7 +423,7 @@ public class EventsActivity extends BaseActivity {
         }
 
         if (!algunaSeleccionada) {
-            Toast.makeText(this, "Seleccione al menos un tipo de evento", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.evt_seleccione_tipo, Toast.LENGTH_LONG).show();
             return false;
         }
 

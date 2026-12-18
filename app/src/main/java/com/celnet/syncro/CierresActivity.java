@@ -39,6 +39,20 @@ import java.util.Locale;
 
 public class CierresActivity extends BaseActivity {
 
+    // Posición de cada tipo en cierres_array (se compara por posición, no por texto, para que
+    // no dependa del idioma de la app).
+    private static final int TIPO_S05 = 0;   // Diarios
+    private static final int TIPO_S04 = 1;   // Mensuales
+    private static final int TIPO_S27 = 2;   // Actuales
+    private static final int CONTRATO_TODOS = 3;
+
+    // Texto fijo (siempre en español) para el registro de auditoría
+    private static final String[] AUDIT_NOMBRES = {"Diarios (S05)", "Mensuales (S04)", "Actuales (S27)"};
+    private static final String[] AUDIT_CODIGOS = {"S05", "S04", "S27"};
+
+    private int tipoSeleccionado = TIPO_S05;
+    private int contratoSeleccionado = 0;
+
     private void showDatePicker(EditText editText) {
         Calendar calendar = Calendar.getInstance();
         int year = calendar.get(Calendar.YEAR);
@@ -70,10 +84,10 @@ public class CierresActivity extends BaseActivity {
         return tag != null ? tag.toString() : "";
     }
 
-    private void actualizarVisibilidadFechas(String tipo,
+    private void actualizarVisibilidadFechas(int tipo,
                                              TextInputLayout layoutFechaInicio,
                                              TextInputLayout layoutFechaFin) {
-        boolean esEnCurso = tipo.equals("Actuales (S27)");
+        boolean esEnCurso = (tipo == TIPO_S27);
         layoutFechaInicio.setVisibility(esEnCurso ? View.GONE : View.VISIBLE);
         layoutFechaFin.setVisibility(esEnCurso ? View.GONE : View.VISIBLE);
     }
@@ -102,12 +116,12 @@ public class CierresActivity extends BaseActivity {
         // Selección por defecto (equivalente al comportamiento del Spinner original)
         if (tiposCierre.length > 0) {
             spinnerTipoCierre.setText(tiposCierre[0], false);
-            actualizarVisibilidadFechas(tiposCierre[0], layoutFechaInicio, layoutFechaFin);
+            actualizarVisibilidadFechas(TIPO_S05, layoutFechaInicio, layoutFechaFin);
         }
 
         spinnerTipoCierre.setOnItemClickListener((parent, view, position, id) -> {
-            String tipo = parent.getItemAtPosition(position).toString();
-            actualizarVisibilidadFechas(tipo, layoutFechaInicio, layoutFechaFin);
+            tipoSeleccionado = position;
+            actualizarVisibilidadFechas(position, layoutFechaInicio, layoutFechaFin);
         });
 
         // Desplegable de contratos
@@ -119,6 +133,7 @@ public class CierresActivity extends BaseActivity {
         if (contratosArray.length > 0) {
             spinnerContrato.setText(contratosArray[0], false);
         }
+        spinnerContrato.setOnItemClickListener((parent, view, position, id) -> contratoSeleccionado = position);
 
         EditText editFechaInicio = findViewById(R.id.editFechaInicio);
         EditText editFechaFin = findViewById(R.id.editFechaFin);
@@ -131,10 +146,10 @@ public class CierresActivity extends BaseActivity {
 
         btnNext.setOnClickListener(v -> {
 
-            String tipoCierre = spinnerTipoCierre.getText().toString();
+            final int tipoCierre = tipoSeleccionado;
 
             if (!validarFechasCierre(
-                    tipoCierre,
+                    tipoCierre == TIPO_S27,
                     editFechaInicio,
                     editFechaFin)) {
 
@@ -144,7 +159,7 @@ public class CierresActivity extends BaseActivity {
             String fechaInicio = obtenerFechaInterna(editFechaInicio);
             String fechaFin = obtenerFechaInterna(editFechaFin);
 
-            int posicionContrato = Arrays.asList(contratosArray).indexOf(spinnerContrato.getText().toString());
+            int posicionContrato = contratoSeleccionado;
             int contrato = posicionContrato + 1;
 
             ConnectionConfig config = SessionManager.getInstance().getConnectionConfig();
@@ -173,10 +188,10 @@ public class CierresActivity extends BaseActivity {
                     serie = res.serialNumber;
 
                     // Leer curvas
-                    if (tipoCierre.equals("Diarios (S05)")) {
+                    if (tipoCierre == TIPO_S05) {
                         ArrayList<CierreFila> datos;
 
-                        if (posicionContratoFinal == 3) {
+                        if (posicionContratoFinal == CONTRATO_TODOS) {
                             datos = DailyBillingS05.leerS05Todos(res.reader, fechaInicio, fechaFin);
                         } else {
                             datos = DailyBillingS05.leerS05(res.reader, fechaInicio, fechaFin, contratoFinal);
@@ -192,10 +207,10 @@ public class CierresActivity extends BaseActivity {
                             intent.putExtra("cntId", res.serialNumber);
                             startActivity(intent);
                         });
-                    } else if (tipoCierre.equals("Mensuales (S04)")) {
+                    } else if (tipoCierre == TIPO_S04) {
                         ArrayList<CierreMensualFila> datos;
 
-                        if (posicionContratoFinal == 3) {
+                        if (posicionContratoFinal == CONTRATO_TODOS) {
                             datos = MonthlyBillingS04.leerS04Todos(res.reader, fechaInicio, fechaFin);
                         } else {
                             datos = MonthlyBillingS04.leerS04(res.reader, fechaInicio, fechaFin, contratoFinal);
@@ -211,10 +226,10 @@ public class CierresActivity extends BaseActivity {
                             intent.putExtra("cntId", res.serialNumber);
                             startActivity(intent);
                         });
-                    } else if (tipoCierre.equals("Actuales (S27)")) {
+                    } else if (tipoCierre == TIPO_S27) {
                         ArrayList<CierreEnCursoFila> datos;
 
-                        if (posicionContratoFinal == 3) {
+                        if (posicionContratoFinal == CONTRATO_TODOS) {
                             datos = CurrentBillingReader.readCurrentBilling(res.reader);
                         } else {
                             datos = CurrentBillingReader.readCurrentBilling(res.reader, contratoFinal);
@@ -231,21 +246,20 @@ public class CierresActivity extends BaseActivity {
                         });
                     }
 
-                    auditarLectura(tipoCierre, posicionContratoFinal == 3 ? "TODOS" : String.valueOf(contratoFinal),
+                    auditarLectura(tipoCierre, posicionContratoFinal == CONTRATO_TODOS ? "TODOS" : String.valueOf(contratoFinal),
                             fechaInicio, fechaFin, serie, registros, null);
                 } catch (Exception e) {
                     e.printStackTrace();
-                    auditarLectura(tipoCierre, posicionContratoFinal == 3 ? "TODOS" : String.valueOf(contratoFinal),
+                    auditarLectura(tipoCierre, posicionContratoFinal == CONTRATO_TODOS ? "TODOS" : String.valueOf(contratoFinal),
                             fechaInicio, fechaFin, serie, 0, e);
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         reactivarControles(btnNext, spinnerTipoCierre, spinnerContrato, editFechaInicio, editFechaFin);
 
                         new androidx.appcompat.app.AlertDialog.Builder(CierresActivity.this)
-                                .setTitle("Error de lectura")
-                                .setMessage("No se pudieron leer los cierres del contador.\n\n"
-                                        + e.getMessage())
-                                .setPositiveButton("Aceptar", null)
+                                .setTitle(R.string.error_lectura_titulo)
+                                .setMessage(getString(R.string.cierres_error_lectura, e.getMessage()))
+                                .setPositiveButton(R.string.aceptar, null)
                                 .setCancelable(true)
                                 .show();
                     });
@@ -260,13 +274,12 @@ public class CierresActivity extends BaseActivity {
      * Auditoría de la lectura de cierres (éxito o fallo). tipoCierre se anota como S05, S04 o S27;
      * las fechas (no aplican a S27) como yyyy-MM-dd.
      */
-    private void auditarLectura(String tipoCierre, String contrato, String fechaInicio,
+    private void auditarLectura(int tipoCierre, String contrato, String fechaInicio,
                                 String fechaFin, String serie, int registros, Exception error) {
-        int a = tipoCierre.indexOf('('), b = tipoCierre.indexOf(')');
-        String codigo = (a >= 0 && b > a) ? tipoCierre.substring(a + 1, b) : tipoCierre;
+        String codigo = AUDIT_CODIGOS[tipoCierre];
 
         AuditEvento ev = AuditLog.evento(this, AuditTipo.BILLING_READ)
-                .descripcion("Lectura de cierres " + tipoCierre)
+                .descripcion("Lectura de cierres " + AUDIT_NOMBRES[tipoCierre])
                 .contador(serie, "DLMS")
                 .detalle("tipo_cierre", codigo)
                 .detalle("contrato", contrato);
@@ -294,12 +307,12 @@ public class CierresActivity extends BaseActivity {
         editFechaFin.setEnabled(true);
     }
 
-    private boolean validarFechasCierre(String tipoCierre,
+    private boolean validarFechasCierre(boolean esEnCurso,
                                         EditText editFechaInicio,
                                         EditText editFechaFin) {
 
         // S27 no necesita fechas
-        if (tipoCierre.equals("Actuales (S27)")) {
+        if (esEnCurso) {
             return true;
         }
 
@@ -309,7 +322,7 @@ public class CierresActivity extends BaseActivity {
         if (fechaInicio.isEmpty()) {
             Toast.makeText(
                     this,
-                    "Debe seleccionar una fecha de inicio",
+                    R.string.err_fecha_inicio_vacia,
                     Toast.LENGTH_SHORT
             ).show();
             return false;
@@ -318,7 +331,7 @@ public class CierresActivity extends BaseActivity {
         if (fechaFin.isEmpty()) {
             Toast.makeText(
                     this,
-                    "Debe seleccionar una fecha de fin",
+                    R.string.err_fecha_fin_vacia,
                     Toast.LENGTH_SHORT
             ).show();
             return false;
@@ -338,7 +351,7 @@ public class CierresActivity extends BaseActivity {
 
                 Toast.makeText(
                         this,
-                        "La fecha inicio no puede ser posterior a la fecha fin",
+                        R.string.err_fecha_inicio_posterior,
                         Toast.LENGTH_LONG
                 ).show();
 
@@ -349,7 +362,7 @@ public class CierresActivity extends BaseActivity {
 
             Toast.makeText(
                     this,
-                    "Formato de fecha inválido",
+                    R.string.err_fecha_formato,
                     Toast.LENGTH_SHORT
             ).show();
 

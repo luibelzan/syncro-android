@@ -180,7 +180,7 @@ public class ResultadosCierresActivity extends BaseActivity {
 
                         Toast.makeText(
                                 this,
-                                "Archivo guardado para envío posterior",
+                                R.string.params_guardado_posterior,
                                 Toast.LENGTH_LONG
                         ).show();
 
@@ -251,7 +251,7 @@ public class ResultadosCierresActivity extends BaseActivity {
 
                                 Toast.makeText(
                                         ResultadosCierresActivity.this,
-                                        "Archivo enviado correctamente",
+                                        R.string.params_enviado_ok,
                                         Toast.LENGTH_LONG
                                 ).show();
 
@@ -259,7 +259,7 @@ public class ResultadosCierresActivity extends BaseActivity {
 
                                 Toast.makeText(
                                         ResultadosCierresActivity.this,
-                                        "Error al enviar archivo",
+                                        R.string.params_enviado_error,
                                         Toast.LENGTH_LONG
                                 ).show();
                             }
@@ -271,7 +271,7 @@ public class ResultadosCierresActivity extends BaseActivity {
                     auditarGeneracion(cntId, nombreFichero, datos.size(), e);
                 }
             } else {
-                Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
             }
         });
     }

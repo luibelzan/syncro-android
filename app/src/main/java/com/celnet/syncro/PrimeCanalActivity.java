@@ -71,6 +71,10 @@ public class PrimeCanalActivity extends BaseActivity {
                 (MaterialCheckBox) findViewById(R.id.cbChannel8)
         );
 
+        for (int i = 0; i < canales.size(); i++) {
+            canales.get(i).setText(getString(R.string.prime_canal_n, i + 1));
+        }
+
         cbAuto.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (actualizandoDesdeCanal) return;
             if (isChecked) {
@@ -174,9 +178,9 @@ public class PrimeCanalActivity extends BaseActivity {
                         btnLeerActual.setEnabled(true);
                         btnProgramar.setEnabled(true);
                         new androidx.appcompat.app.AlertDialog.Builder(PrimeCanalActivity.this)
-                                .setTitle("Error de lectura")
-                                .setMessage("No se pudo leer el canal PRIME.\n\n" + e.getMessage())
-                                .setPositiveButton("Aceptar", null)
+                                .setTitle(R.string.error_lectura_titulo)
+                                .setMessage(getString(R.string.prime_error_leer, e.getMessage()))
+                                .setPositiveButton(R.string.aceptar, null)
                                 .setCancelable(true)
                                 .show();
                     });
@@ -203,9 +207,9 @@ public class PrimeCanalActivity extends BaseActivity {
                     dualStackOpcion = Integer.parseInt(versionSeleccionada.split(":")[0].trim());
                 } catch (Exception e) {
                     new androidx.appcompat.app.AlertDialog.Builder(PrimeCanalActivity.this)
-                            .setTitle("Error")
-                            .setMessage("Selecciona una versión de Dual Stack válida.")
-                            .setPositiveButton("Aceptar", null)
+                            .setTitle(R.string.error_titulo)
+                            .setMessage(R.string.prime_dual_invalido)
+                            .setPositiveButton(R.string.aceptar, null)
                             .setCancelable(true)
                             .show();
                     return;
@@ -214,7 +218,7 @@ public class PrimeCanalActivity extends BaseActivity {
 
             if (!escribirCanal && !escribirDualStack) {
                 android.widget.Toast.makeText(this,
-                        "Marca al menos una sección para programar",
+                        R.string.prime_marcar_una,
                         android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -252,7 +256,7 @@ public class PrimeCanalActivity extends BaseActivity {
                         btnLeerActual.setEnabled(true);
                         btnProgramar.setEnabled(true);
                         android.widget.Toast.makeText(PrimeCanalActivity.this,
-                                "Canal PRIME programado correctamente",
+                                R.string.prime_ok,
                                 android.widget.Toast.LENGTH_LONG).show();
                     });
 
@@ -265,9 +269,9 @@ public class PrimeCanalActivity extends BaseActivity {
                         btnLeerActual.setEnabled(true);
                         btnProgramar.setEnabled(true);
                         new androidx.appcompat.app.AlertDialog.Builder(PrimeCanalActivity.this)
-                                .setTitle("Error al programar")
-                                .setMessage("No se pudo programar el canal PRIME.\n\n" + e.getMessage())
-                                .setPositiveButton("Aceptar", null)
+                                .setTitle(R.string.prime_error_programar_titulo)
+                                .setMessage(getString(R.string.prime_error_programar, e.getMessage()))
+                                .setPositiveButton(R.string.aceptar, null)
                                 .setCancelable(true)
                                 .show();
                     });
@@ -350,13 +354,13 @@ public class PrimeCanalActivity extends BaseActivity {
         int colorInactivo = ContextCompat.getColor(this, R.color.on_surface_variant);
 
         sb.append("------------------------------\n");
-        sb.append("Prime 1.4 Channel selection :\n");
+        sb.append(getString(R.string.prime_res_sel));
         agregarCanalesConTick(sb, resultado.channelSelection, colorActivo, colorInactivo);
 
-        sb.append("Prime 1.4 Active Channel\n");
+        sb.append(getString(R.string.prime_res_activo));
         agregarCanalesConTick(sb, resultado.activeChannel, colorActivo, colorInactivo);
 
-        sb.append("Dual stack Prime version : ").append(resultado.dualStackVersion);
+        sb.append(getString(R.string.prime_res_dual)).append(String.valueOf(resultado.dualStackVersion));
 
         return sb;
     }

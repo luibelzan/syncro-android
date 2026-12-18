@@ -266,7 +266,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
             String periodoIec = getIntent().getStringExtra("periodo_iec");
             btnExport.setOnClickListener(v -> {
                 if (registrosIec == null || registrosIec.isEmpty()) {
-                    Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
                     return;
                 }
                 // Formato elegido en la configuración STG de IEC (EXCEL / GISCE json)
@@ -285,7 +285,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
                     && tipoFinal != TipoCurva.VOLTAGE_S44
                     && tipoFinal != TipoCurva.CURRENT_S45
                     && tipoFinal != TipoCurva.ENERGY_PHASE_S43) {
-                Toast.makeText(this, "Exportación no disponible todavía para este tipo de curva", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.rcu_export_no_disponible, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -295,22 +295,22 @@ public class ResultadosCurvasActivity extends BaseActivity {
 
             if (esS44) {
                 if (finalDatosS44 == null || finalDatosS44.isEmpty()) {
-                    Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
                     return;
                 }
             } else if (esS45) {
                 if (finalDatosS45 == null || finalDatosS45.isEmpty()) {
-                    Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
                     return;
                 }
             } else if (esS43) {
                 if (finalDatosS43 == null || finalDatosS43.isEmpty()) {
-                    Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
                     return;
                 }
             } else {
                 if (finalDatosS02 == null || finalDatosS02.isEmpty()) {
-                    Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
                     return;
                 }
             }
@@ -360,7 +360,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
                 String afterSend = prefs.getString("afterSend", "Mover a la carpeta de backup del dispositivo");
 
                 if (afterGenerate.equals("Solo guardar para enviar al FTP mas tarde")) {
-                    Toast.makeText(this, "Archivo guardado para envío posterior", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.params_guardado_posterior, Toast.LENGTH_LONG).show();
                     return;
                 }
 
@@ -390,7 +390,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
                     boolean resultadoFinal = subidaCorrecta;
                     runOnUiThread(() -> {
                         Toast.makeText(ResultadosCurvasActivity.this,
-                                resultadoFinal ? "Archivo enviado correctamente" : "Error al enviar archivo",
+                                resultadoFinal ? R.string.params_enviado_ok : R.string.params_enviado_error,
                                 Toast.LENGTH_LONG).show();
                     });
                 }).start();
@@ -398,7 +398,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
             } catch (IOException e) {
                 e.printStackTrace();
                 auditarGeneracion(cntId, idReporte, nombreFichero, nRegistros, e);
-                Toast.makeText(this, "Error al generar el fichero XML", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.rcu_error_xml, Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -452,7 +452,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
     /** Guarda la curva en Descargas/Syncro/Reports/IEC como .xlsx. */
     private void exportarExcelIec(ArrayList<Iec870LoadProfileRow> registros, String contador) {
         if (registros == null || registros.isEmpty()) {
-            Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
             return;
         }
         IecExcelExport.exportar(this, contador,
@@ -488,7 +488,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
     // =========================
     private void construirCabeceraS02(LinearLayout header) {
         header.removeAllViews();
-        addHeaderCell(header, "Fecha/Hora", 2, false);
+        addHeaderCell(header, getString(R.string.rcu_fecha_hora), 2, false);
         addHeaderCell(header, "Bc", 1, true);
         addHeaderCell(header, "AI", 1, true);
         addHeaderCell(header, "AE", 1, true);
@@ -500,7 +500,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
 
     private void construirCabeceraS44(LinearLayout header) {
         header.removeAllViews();
-        addHeaderCell(header, "Fecha/Hora", 2, false);
+        addHeaderCell(header, getString(R.string.rcu_fecha_hora), 2, false);
         addHeaderCell(header, "Max_L1v", 1, true);
         addHeaderCell(header, "Max_L2v", 1, true);
         addHeaderCell(header, "Max_L3v", 1, true);
@@ -515,7 +515,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
 
     private void construirCabeceraS45(LinearLayout header) {
         header.removeAllViews();
-        addHeaderCell(header, "Fecha/Hora", 2, false);
+        addHeaderCell(header, getString(R.string.rcu_fecha_hora), 2, false);
         addHeaderCell(header, "Max_L1i", 1, true);
         addHeaderCell(header, "Max_L2i", 1, true);
         addHeaderCell(header, "Max_L3i", 1, true);
@@ -546,7 +546,7 @@ public class ResultadosCurvasActivity extends BaseActivity {
 
     private void construirCabeceraS43(LinearLayout header) {
         header.removeAllViews();
-        addHeaderCellFixed(header, "Fecha/Hora", 130);
+        addHeaderCellFixed(header, getString(R.string.rcu_fecha_hora), 130);
         addHeaderCellFixed(header, "EA+ R", 80); addHeaderCellFixed(header, "EA- R", 80);
         addHeaderCellFixed(header, "Q1 R", 80); addHeaderCellFixed(header, "Q2 R", 80);
         addHeaderCellFixed(header, "Q3 R", 80); addHeaderCellFixed(header, "Q4 R", 80);

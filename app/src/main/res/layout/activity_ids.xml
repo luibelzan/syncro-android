@@ -103,7 +103,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Número de serie"
+                    android:text="@string/ids_numero_serie"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"
@@ -130,7 +130,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Fabricante"
+                    android:text="@string/ids_fabricante"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"
@@ -173,7 +173,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Modelo"
+                    android:text="@string/ids_modelo"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"
@@ -199,7 +199,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Fabricado en"
+                    android:text="@string/ids_fabricado_en"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"
@@ -225,7 +225,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Firmware DLMS"
+                    android:text="@string/ids_firmware_dlms"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"
@@ -252,7 +252,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tipo de equipo"
+                    android:text="@string/ids_tipo_equipo"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"
@@ -278,7 +278,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Companion"
+                    android:text="@string/ids_companion"
                     android:textAllCaps="true"
                     android:textColor="@color/on_surface_variant"
                     android:textSize="11sp"

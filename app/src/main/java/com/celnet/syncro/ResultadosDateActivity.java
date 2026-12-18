@@ -38,7 +38,7 @@ public class ResultadosDateActivity extends AppCompatActivity {
         String fechaContadorRaw = getIntent().getStringExtra("date");
 
         if (fechaContadorRaw == null || fechaContadorRaw.trim().isEmpty()) {
-            tvFechaContador.setText("No se pudo obtener la fecha");
+            tvFechaContador.setText(R.string.rd_sin_fecha);
             tvDiferencia.setText("-");
             return;
         }
@@ -49,7 +49,7 @@ public class ResultadosDateActivity extends AppCompatActivity {
             // Ningún formato conocido coincidió: mostramos el texto tal cual,
             // sin arriesgarnos a calcular una diferencia sobre una fecha mal interpretada.
             tvFechaContador.setText(fechaContadorRaw);
-            tvDiferencia.setText("Formato de fecha no reconocido");
+            tvDiferencia.setText(R.string.rd_formato_no_reconocido);
             return;
         }
 
@@ -58,7 +58,9 @@ public class ResultadosDateActivity extends AppCompatActivity {
         long diferenciaSegundos = Math.abs(
                 (fechaSistema.getTime() - fechaContador.getTime()) / 1000);
 
-        tvDiferencia.setText(diferenciaSegundos + " Segundos");
+        tvDiferencia.setText(getResources().getQuantityString(
+                R.plurals.rd_segundos, (int) Math.min(diferenciaSegundos, Integer.MAX_VALUE),
+                diferenciaSegundos));
 
         boolean dentroDeTolerancia = diferenciaSegundos <= UMBRAL_DIFERENCIA_SEGUNDOS;
         tvDiferencia.setTextColor(getResources().getColor(

@@ -36,7 +36,8 @@ import java.util.Locale;
 /** Lectura de eventos por IEC-870. Opción "Todos los eventos": lee todos los registros en el rango. Registros: 52 (arranques y tensión bajo límites), 53 (sincronización y cambio de hora) 54 (cambio de parámetros), 55 (errores internos), 128 (intrusismo), 129 (comunicaciones), 130 (clave privada), 131 (contrato I), 132 (contrato II) y 133 (contrato III). */
 public class IecEventsActivity extends BaseActivity {
 
-    private static final String[] TIPOS = {
+    // Nombres fijos en español para la auditoría (no se traducen). Mismo orden que iec_eventos_tipo_array y REGISTROS.
+    private static final String[] AUDIT_TIPOS = {
             "Todos los eventos",
             "Arranques y tensión bajo límites",
             "Sincronización y cambio de hora",
@@ -62,6 +63,8 @@ public class IecEventsActivity extends BaseActivity {
             Iec870Events.REG_CONTRATO_2,
             Iec870Events.REG_CONTRATO_3
     };
+
+    private int tipoSeleccionado = 0;
 
     private void showDatePicker(EditText editText) {
         Calendar c = Calendar.getInstance();
@@ -102,25 +105,20 @@ public class IecEventsActivity extends BaseActivity {
         ExtendedFloatingActionButton btnNext = findViewById(R.id.btnNext);
 
         TextInputLayout layoutTipo = findViewById(R.id.layoutTipoEvento);
-        layoutTipo.setHint("Tipo de evento");
+        layoutTipo.setHint(R.string.iec_eventos_hint);
 
         AutoCompleteTextView spinnerTipo = findViewById(R.id.spinnerTipoEventoIec);
+        String[] tiposUi = getResources().getStringArray(R.array.iec_eventos_tipo_array);
         spinnerTipo.setAdapter(new ArrayAdapter<>(
-                this, android.R.layout.simple_dropdown_item_1line, TIPOS));
-        spinnerTipo.setText(TIPOS[0], false);
+                this, android.R.layout.simple_dropdown_item_1line, tiposUi));
+        spinnerTipo.setText(tiposUi[0], false);
+        spinnerTipo.setOnItemClickListener((parent, view, position, id) -> tipoSeleccionado = position);
 
         btnNext.setOnClickListener(v -> {
             if (!validarFechas(editFechaInicio, editFechaFin)) return;
 
-            int registro = REGISTROS[0];
-            String seleccion = spinnerTipo.getText().toString();
-            for (int i = 0; i < TIPOS.length; i++) {
-                if (TIPOS[i].equals(seleccion)) {
-                    registro = REGISTROS[i];
-                    break;
-                }
-            }
-            final int registroFinal = registro;
+            final int registroFinal = REGISTROS[tipoSeleccionado];
+            final String seleccion = AUDIT_TIPOS[tipoSeleccionado];
 
             String fechaInicio = obtenerFechaInterna(editFechaInicio);
             String fechaFin = obtenerFechaInterna(editFechaFin);
@@ -143,9 +141,11 @@ public class IecEventsActivity extends BaseActivity {
                         runOnUiThread(() -> {
                             restaurarUi(progressBar, btnNext, editFechaInicio, editFechaFin);
                             new androidx.appcompat.app.AlertDialog.Builder(IecEventsActivity.this)
-                                    .setTitle("Sin eventos")
-                                    .setMessage("El contador no tiene eventos " + (registroFinal == Iec870Events.REG_TODOS ? "" : "de este tipo ") + "en el rango seleccionado.")
-                                    .setPositiveButton("Aceptar", null)
+                                    .setTitle(R.string.iec_eventos_sin_titulo)
+                                    .setMessage(registroFinal == Iec870Events.REG_TODOS
+                                            ? R.string.iec_eventos_sin_todos
+                                            : R.string.iec_eventos_sin_tipo)
+                                    .setPositiveButton(R.string.aceptar, null)
                                     .show();
                         });
                         return;
@@ -159,8 +159,8 @@ public class IecEventsActivity extends BaseActivity {
                         restaurarUi(progressBar, btnNext, editFechaInicio, editFechaFin);
                         if (!res.avisos.isEmpty()) {
                             Toast.makeText(IecEventsActivity.this,
-                                    "Algunos registros no se pudieron leer:\n"
-                                            + android.text.TextUtils.join("\n", res.avisos),
+                                    getString(R.string.iec_eventos_avisos,
+                                            android.text.TextUtils.join("\n", res.avisos)),
                                     Toast.LENGTH_LONG).show();
                         }
                         startActivity(intent);
@@ -172,9 +172,9 @@ public class IecEventsActivity extends BaseActivity {
                     runOnUiThread(() -> {
                         restaurarUi(progressBar, btnNext, editFechaInicio, editFechaFin);
                         new androidx.appcompat.app.AlertDialog.Builder(IecEventsActivity.this)
-                                .setTitle("Error de lectura (IEC-870)")
-                                .setMessage("No se pudieron leer los eventos.\n\n" + e.getMessage())
-                                .setPositiveButton("Aceptar", null)
+                                .setTitle(R.string.error_lectura_iec_titulo)
+                                .setMessage(getString(R.string.iec_eventos_error_lectura, e.getMessage()))
+                                .setPositiveButton(R.string.aceptar, null)
                                 .show();
                     });
                 }
@@ -220,12 +220,12 @@ public class IecEventsActivity extends BaseActivity {
         String fechaFin = obtenerFechaInterna(editFechaFin);
 
         if (fechaInicio.isEmpty()) {
-            editFechaInicio.setError("Seleccione una fecha de inicio");
+            editFechaInicio.setError(getString(R.string.sel_fecha_inicio));
             editFechaInicio.requestFocus();
             return false;
         }
         if (fechaFin.isEmpty()) {
-            editFechaFin.setError("Seleccione una fecha de fin");
+            editFechaFin.setError(getString(R.string.sel_fecha_fin));
             editFechaFin.requestFocus();
             return false;
         }
@@ -235,11 +235,11 @@ public class IecEventsActivity extends BaseActivity {
             Date inicio = sdf.parse(fechaInicio);
             Date fin = sdf.parse(fechaFin);
             if (inicio.after(fin)) {
-                editFechaInicio.setError("La fecha de inicio no puede ser posterior a la fecha fin");
+                editFechaInicio.setError(getString(R.string.err_fecha_inicio_posterior));
                 return false;
             }
         } catch (ParseException e) {
-            Toast.makeText(this, "Formato de fecha inválido", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.err_fecha_formato, Toast.LENGTH_SHORT).show();
             return false;
         }
         return true;

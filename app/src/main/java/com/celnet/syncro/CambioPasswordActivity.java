@@ -59,8 +59,7 @@ public class CambioPasswordActivity extends BaseActivity {
 
         btnNext.setOnClickListener(v -> {
             if (!checkLectura.isChecked() && !checkMgmt.isChecked() && !checkFirmware.isChecked()) {
-                Toast.makeText(this, "Marque al menos una contraseña a programar",
-                        Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.pw_marcar_una, Toast.LENGTH_SHORT).show();
                 return;
             }
             if (checkLectura.isChecked() && !valida(editLectura)) {
@@ -119,6 +118,7 @@ public class CambioPasswordActivity extends BaseActivity {
                             resultado = PasswordParams.programarPasswordFirmware(resFw.reader, passwordFirmware, resultado);
                         } catch (Exception e) {
                             resultado.firmwareOk = false;
+                            // Texto fijo en español: también se registra en la auditoría
                             resultado.errorFirmware = "No se pudo abrir la sesión de firmware: " + e.getMessage();
                         }
                     }
@@ -140,20 +140,19 @@ public class CambioPasswordActivity extends BaseActivity {
                         btnNext.setEnabled(true);
                         if (fin.todoOk()) {
                             Toast.makeText(CambioPasswordActivity.this,
-                                    "Contraseña(s) programada(s) correctamente",
-                                    Toast.LENGTH_LONG).show();
+                                    R.string.pw_ok, Toast.LENGTH_LONG).show();
                         } else {
                             StringBuilder msg = new StringBuilder();
                             if (!fin.lecturaOk) {
-                                msg.append("Lectura: ").append(fin.errorLectura).append('\n');
+                                msg.append(getString(R.string.pw_linea_lectura, fin.errorLectura)).append('\n');
                             }
                             if (!fin.mgmtOk) {
-                                msg.append("Gestión: ").append(fin.errorMgmt).append('\n');
+                                msg.append(getString(R.string.pw_linea_gestion, fin.errorMgmt)).append('\n');
                             }
                             if (!fin.firmwareOk) {
-                                msg.append("Firmware: ").append(fin.errorFirmware);
+                                msg.append(getString(R.string.pw_linea_firmware, fin.errorFirmware));
                             }
-                            mostrarError("No se pudo programar alguna contraseña.", msg.toString());
+                            mostrarError(getString(R.string.pw_error_alguna), msg.toString());
                         }
                     });
                 } catch (Exception e) {
@@ -164,7 +163,7 @@ public class CambioPasswordActivity extends BaseActivity {
                     runOnUiThread(() -> {
                         progressBar.setVisibility(View.GONE);
                         btnNext.setEnabled(true);
-                        mostrarError("No se pudo conectar con el contador.", e.getMessage());
+                        mostrarError(getString(R.string.pw_error_conexion), e.getMessage());
                     });
                 } finally {
                     conn.close();
@@ -186,7 +185,7 @@ public class CambioPasswordActivity extends BaseActivity {
     private boolean valida(EditText campo) {
         String texto = campo.getText().toString().trim();
         if (!texto.matches("\\d{1,8}")) {
-            campo.setError("Debe tener de 1 a 8 cifras");
+            campo.setError(getString(R.string.pw_cifras));
             campo.requestFocus();
             return false;
         }
@@ -214,9 +213,9 @@ public class CambioPasswordActivity extends BaseActivity {
 
     private void mostrarError(String mensaje, String detalle) {
         new AlertDialog.Builder(this)
-                .setTitle("Error")
+                .setTitle(R.string.error_titulo)
                 .setMessage(mensaje + (detalle != null ? "\n\n" + detalle : ""))
-                .setPositiveButton("Aceptar", null)
+                .setPositiveButton(R.string.aceptar, null)
                 .show();
     }
 }

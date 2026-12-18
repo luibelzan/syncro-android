@@ -35,6 +35,20 @@ public class IecStgActivity extends BaseActivity {
     public static final String FORMATO_EXCEL = "EXCEL (xlsx)";
     public static final String FORMATO_GISCE = "GISCE (json)";
 
+    /**
+     * Valores que se GUARDAN en las preferencias para "después de generar" y "después de enviar".
+     * Son los textos históricos en español (no se traducen): los leen tal cual las pantallas de
+     * resultados y Utils.gestionarArchivoTrasEnvio, y así las configuraciones ya guardadas siguen
+     * siendo válidas. Mismo orden que stg_after_generate_ui_array / stg_after_send_ui_array, que son
+     * los textos que ve el usuario (traducidos).
+     */
+    public static final String[] CLAVES_DESPUES_GENERAR = {
+            "Guardar e intentar enviar al FTP inmediatamente",
+            "Solo guardar para enviar al FTP mas tarde"};
+    public static final String[] CLAVES_DESPUES_ENVIAR = {
+            "Mover a la carpeta de backup del dispositivo",
+            "Eliminar del dispositivo"};
+
     /** Valores guardados de la configuración STG de IEC (null = no guardado aún). */
     public static class Config {
         public String cncName = "Syncro";
@@ -65,6 +79,9 @@ public class IecStgActivity extends BaseActivity {
     private AutoCompleteTextView spinnerAfterGenerate, spinnerAfterSend, spinnerStgVersion, spinnerFormato;
     private EditText editCncName;
     private TextInputLayout layoutCncName;
+    // Posición elegida en cada desplegable (se guarda la clave, no el texto mostrado)
+    private int generarSeleccion = 0;
+    private int enviarSeleccion = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,9 +102,11 @@ public class IecStgActivity extends BaseActivity {
         layoutCncName = (TextInputLayout) editCncName.getParent().getParent();
         ExtendedFloatingActionButton btnNext = findViewById(R.id.btnNext);
 
-        configurarDesplegable(spinnerAfterGenerate, R.array.afterGenerate_array);
-        configurarDesplegable(spinnerAfterSend, R.array.afterSend_array);
+        configurarDesplegable(spinnerAfterGenerate, R.array.stg_after_generate_ui_array);
+        configurarDesplegable(spinnerAfterSend, R.array.stg_after_send_ui_array);
         configurarDesplegable(spinnerStgVersion, R.array.stgVersion_array);
+        spinnerAfterGenerate.setOnItemClickListener((parent, view, position, id) -> generarSeleccion = position);
+        spinnerAfterSend.setOnItemClickListener((parent, view, position, id) -> enviarSeleccion = position);
         spinnerFormato.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_dropdown_item_1line,
                 new String[]{FORMATO_EXCEL, FORMATO_GISCE}));
@@ -117,7 +136,7 @@ public class IecStgActivity extends BaseActivity {
     private boolean validarFormulario() {
         String cncName = editCncName.getText() != null ? editCncName.getText().toString() : "";
         if (cncName.length() > CNC_NAME_MAX_LENGTH) {
-            layoutCncName.setError("Máximo " + CNC_NAME_MAX_LENGTH + " caracteres");
+            layoutCncName.setError(getString(R.string.stg_max_caracteres, CNC_NAME_MAX_LENGTH));
             editCncName.requestFocus();
             return false;
         }
@@ -130,8 +149,8 @@ public class IecStgActivity extends BaseActivity {
 
         String cncNue = editCncName.getText().toString();
         String versionNue = spinnerStgVersion.getText().toString();
-        String generarNue = spinnerAfterGenerate.getText().toString();
-        String enviarNue = spinnerAfterSend.getText().toString();
+        String generarNue = CLAVES_DESPUES_GENERAR[generarSeleccion];
+        String enviarNue = CLAVES_DESPUES_ENVIAR[enviarSeleccion];
         String formatoNue = FORMATO_GISCE.equals(spinnerFormato.getText().toString())
                 ? FORMATO_GISCE : FORMATO_EXCEL;
 
@@ -181,18 +200,27 @@ public class IecStgActivity extends BaseActivity {
                 .apply();
     }
 
+    /** Posición de la clave en la lista; 0 (la opción por defecto) si no está guardada o no se reconoce. */
+    private static int indiceDe(String[] claves, String valor) {
+        for (int i = 0; i < claves.length; i++) {
+            if (claves[i].equals(valor)) return i;
+        }
+        return 0;
+    }
+
     private void mostrarConfiguracion() {
         Config c = cargar(this);
         editCncName.setText(c.cncName);
         if (c.stgVersion != null) {
             spinnerStgVersion.setText(c.stgVersion, false);
         }
-        if (c.afterGenerate != null) {
-            spinnerAfterGenerate.setText(c.afterGenerate, false);
-        }
-        if (c.afterSend != null) {
-            spinnerAfterSend.setText(c.afterSend, false);
-        }
+        // La clave guardada se muestra con su texto en el idioma actual
+        generarSeleccion = indiceDe(CLAVES_DESPUES_GENERAR, c.afterGenerate);
+        enviarSeleccion = indiceDe(CLAVES_DESPUES_ENVIAR, c.afterSend);
+        spinnerAfterGenerate.setText(
+                getResources().getStringArray(R.array.stg_after_generate_ui_array)[generarSeleccion], false);
+        spinnerAfterSend.setText(
+                getResources().getStringArray(R.array.stg_after_send_ui_array)[enviarSeleccion], false);
         spinnerFormato.setText(c.formato, false);
     }
 }

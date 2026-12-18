@@ -159,7 +159,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:paddingStart="12dp"
-                                android:text="Estándar"
+                                android:text="@string/evt_estandar"
                                 android:textColor="@color/on_surface"
                                 android:textSize="15sp"
                                 app:buttonTint="@color/primary" />
@@ -188,7 +188,7 @@
                                 android:id="@+id/cbStandard"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="General"
+                                android:text="@string/evt_general"
                                 android:textColor="@color/on_surface_variant"
                                 android:textSize="14sp"
                                 app:buttonTint="@color/primary" />
@@ -197,7 +197,7 @@
                                 android:id="@+id/cbImpPowContract"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Contrato de potencia (importación)"
+                                android:text="@string/evt_contrato_imp"
                                 android:textColor="@color/on_surface_variant"
                                 android:textSize="14sp"
                                 app:buttonTint="@color/primary" />
@@ -206,7 +206,7 @@
                                 android:id="@+id/cbFirmware"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Firmware"
+                                android:text="@string/firmware"
                                 android:textColor="@color/on_surface_variant"
                                 android:textSize="14sp"
                                 app:buttonTint="@color/primary" />
@@ -215,7 +215,7 @@
                                 android:id="@+id/cbSync"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Sincronización"
+                                android:text="@string/evt_sincronizacion"
                                 android:textColor="@color/on_surface_variant"
                                 android:textSize="14sp"
                                 app:buttonTint="@color/primary" />
@@ -224,7 +224,7 @@
                                 android:id="@+id/cbExpPowContract"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Contrato de potencia (exportación)"
+                                android:text="@string/evt_contrato_exp"
                                 android:textColor="@color/on_surface_variant"
                                 android:textSize="14sp"
                                 app:buttonTint="@color/primary" />
@@ -246,7 +246,7 @@
                         android:layout_height="wrap_content"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
-                        android:text="ICP"
+                        android:text="@string/icp"
                         android:textColor="@color/on_surface"
                         android:textSize="15sp"
                         app:buttonTint="@color/primary" />
@@ -277,7 +277,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:paddingStart="12dp"
-                                android:text="Calidad"
+                                android:text="@string/evt_calidad"
                                 android:textColor="@color/on_surface"
                                 android:textSize="15sp"
                                 app:buttonTint="@color/primary" />
@@ -306,7 +306,7 @@
                                 android:id="@+id/cbPowerQuality"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Calidad de suministro"
+                                android:text="@string/evt_calidad_suministro"
                                 android:textColor="@color/on_surface_variant"
                                 android:textSize="14sp"
                                 app:buttonTint="@color/primary" />
@@ -315,7 +315,7 @@
                                 android:id="@+id/cbFinishedPQ"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Fin de evento de calidad"
+                                android:text="@string/evt_fin_calidad"
                                 android:textColor="@color/on_surface_variant"
                                 android:textSize="14sp"
                                 app:buttonTint="@color/primary" />
@@ -337,7 +337,7 @@
                         android:layout_height="wrap_content"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
-                        android:text="Fraude"
+                        android:text="@string/evt_fraude"
                         android:textColor="@color/on_surface"
                         android:textSize="15sp"
                         app:buttonTint="@color/primary" />
@@ -356,17 +356,10 @@
                         android:layout_height="wrap_content"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
-                        android:text="Demanda"
+                        android:text="@string/evt_demanda"
                         android:textColor="@color/on_surface"
                         android:textSize="15sp"
                         app:buttonTint="@color/primary" />
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginStart="12dp"
-                        android:layout_marginEnd="12dp"
-                        android:background="@color/outline" />
 
                     <View
                         android:layout_width="match_parent"
@@ -382,7 +375,7 @@
                         android:layout_height="wrap_content"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
-                        android:text="Comunicaciones"
+                        android:text="@string/evt_comunicaciones"
                         android:textColor="@color/on_surface"
                         android:textSize="15sp"
                         app:buttonTint="@color/primary" />
@@ -413,7 +406,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:paddingStart="12dp"
-                                android:text="Seguridad"
+                                android:text="@string/evt_seguridad"
                                 android:textColor="@color/on_surface"
                                 android:textSize="15sp"
                                 app:buttonTint="@color/primary" />
@@ -442,7 +435,7 @@
                                 android:id="@+id/cbSecurityCorrect"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Operaciones de seguridad correctas"
+                                android:text="@string/evt_seg_correctas"
                                 android:textColor="@color/on_surface_variant"
                                 android:textSize="14sp"
                                 app:buttonTint="@color/primary" />
@@ -451,7 +444,7 @@
                                 android:id="@+id/cbSecurityFailed"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Operaciones de seguridad fallidas"
+                                android:text="@string/evt_seg_fallidas"
                                 android:textColor="@color/on_surface_variant"
                                 android:textSize="14sp"
                                 app:buttonTint="@color/primary" />

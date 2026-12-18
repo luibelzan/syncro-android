@@ -97,7 +97,7 @@ public class ResultadosCierresEnCursoActivity extends BaseActivity {
 
         btnExport.setOnClickListener(v -> {
             if (datos == null || datos.isEmpty()) {
-                Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -141,7 +141,7 @@ public class ResultadosCierresEnCursoActivity extends BaseActivity {
 
                 // SOLO GUARDAR
                 if (afterGenerate.equals("Solo guardar para enviar al FTP mas tarde")) {
-                    Toast.makeText(this, "Archivo guardado para envío posterior",
+                    Toast.makeText(this, R.string.params_guardado_posterior,
                             Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -183,15 +183,15 @@ public class ResultadosCierresEnCursoActivity extends BaseActivity {
 
                     runOnUiThread(() -> Toast.makeText(
                             ResultadosCierresEnCursoActivity.this,
-                            resultadoFinal ? "Archivo enviado correctamente"
-                                    : "Error al enviar archivo",
+                            resultadoFinal ? R.string.params_enviado_ok
+                                    : R.string.params_enviado_error,
                             Toast.LENGTH_LONG).show());
                 }).start();
 
             } catch (IOException e) {
                 e.printStackTrace();
                 auditarGeneracion(cntId, nombreFichero, datos.size(), e);
-                Toast.makeText(this, "Error al generar el archivo", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.rcc_error_generar, Toast.LENGTH_LONG).show();
             }
         });
     }

@@ -155,21 +155,21 @@ public class MainActivity extends BaseActivity {
 
                 if (ip.isEmpty()) {
 
-                    etIp.setError("Introduzca una dirección IP");
+                    etIp.setError(getString(R.string.main_ip_vacia));
                     etIp.requestFocus();
                     return;
                 }
 
                 if (!esIpValida(ip)) {
 
-                    etIp.setError("Formato IP inválido");
+                    etIp.setError(getString(R.string.main_ip_invalida));
                     etIp.requestFocus();
                     return;
                 }
 
                 if (puertoTexto.isEmpty()) {
 
-                    etPort.setError("Introduzca un puerto");
+                    etPort.setError(getString(R.string.main_puerto_vacio));
                     etPort.requestFocus();
                     return;
                 }
@@ -182,15 +182,14 @@ public class MainActivity extends BaseActivity {
 
                 } catch (NumberFormatException e) {
 
-                    etPort.setError("Puerto inválido");
+                    etPort.setError(getString(R.string.main_puerto_invalido));
                     etPort.requestFocus();
                     return;
                 }
 
                 if (port < 1 || port > 65535) {
 
-                    etPort.setError(
-                            "El puerto debe estar entre 1 y 65535");
+                    etPort.setError(getString(R.string.main_puerto_rango));
 
                     etPort.requestFocus();
                     return;
@@ -211,11 +210,10 @@ public class MainActivity extends BaseActivity {
             LicenseManager.LicenseType tipoLicencia = LicenseManager.getCachedType(this);
             if (esIec ? !tipoLicencia.permitsIec() : !tipoLicencia.permitsDlms()) {
                 new androidx.appcompat.app.AlertDialog.Builder(this)
-                        .setTitle("Licencia no válida para este protocolo")
-                        .setMessage("Su licencia incluye: " + tipoLicencia.label() + ".\n"
-                                + "No incluye " + (esIec ? "IEC-870" : "DLMS")
-                                + ". Contacte con soporte para ampliarla.")
-                        .setPositiveButton("Aceptar", null)
+                        .setTitle(R.string.main_licencia_titulo)
+                        .setMessage(getString(R.string.main_licencia_msg,
+                                tipoLicencia.label(), esIec ? "IEC-870" : "DLMS"))
+                        .setPositiveButton(R.string.aceptar, null)
                         .show();
                 return;
             }
@@ -229,12 +227,12 @@ public class MainActivity extends BaseActivity {
                 String claveTxt = etClave.getText().toString().trim();
 
                 if (linkTxt.isEmpty()) {
-                    etLink.setError("Introduzca la dirección de enlace");
+                    etLink.setError(getString(R.string.main_iec_link_vacio));
                     etLink.requestFocus();
                     return;
                 }
                 if (puntoTxt.isEmpty()) {
-                    etPunto.setError("Introduzca el punto de medida");
+                    etPunto.setError(getString(R.string.main_iec_punto_vacio));
                     etPunto.requestFocus();
                     return;
                 }
@@ -244,7 +242,7 @@ public class MainActivity extends BaseActivity {
                     config.setIecMeasuringPoint(Integer.parseInt(puntoTxt));
                     config.setIecPassword(claveTxt.isEmpty() ? 0L : Long.parseLong(claveTxt));
                 } catch (NumberFormatException e) {
-                    etLink.setError("Valor numérico inválido");
+                    etLink.setError(getString(R.string.main_valor_numerico));
                     etLink.requestFocus();
                     return;
                 }

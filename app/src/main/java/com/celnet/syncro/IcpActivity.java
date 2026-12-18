@@ -81,8 +81,9 @@ public class IcpActivity extends AppCompatActivity {
                         progressBar.setVisibility(View.GONE);
                         btnIcpStatus.setEnabled(true);
                         Toast.makeText(IcpActivity.this,
-                                "Error de conexión: " + e.getClass().getSimpleName() +
-                                        " - " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                getString(R.string.error_conexion_detalle,
+                                        e.getClass().getSimpleName(), e.getMessage()),
+                                Toast.LENGTH_LONG).show();
                     });
                 } finally {
                     conn.close();

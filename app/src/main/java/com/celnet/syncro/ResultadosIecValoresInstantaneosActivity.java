@@ -50,36 +50,39 @@ public class ResultadosIecValoresInstantaneosActivity extends BaseActivity {
         @SuppressWarnings("deprecation")
         Iec870InstantValues v = (Iec870InstantValues) getIntent().getSerializableExtra(EXTRA_VALORES);
         if (v == null) {
-            addTexto("No hay valores para mostrar.", 15, false);
+            addTexto(getString(R.string.riv_sin_valores), 15, false);
             return;
         }
 
-        addTexto("Valores instantáneos", 26, true);
+        addTexto(getString(R.string.riv_titulo), 26, true);
 
         // --- Contador y fecha ---
-        addTarjeta("Contador", null, new String[][]{
-                {"Contador", v.serie},
-                {"Timestamp", v.fechaHora}
+        addTarjeta(getString(R.string.riv_contador), null, new String[][]{
+                {getString(R.string.riv_contador), v.serie},
+                {getString(R.string.riv_timestamp), v.fechaHora}
         });
 
         // --- Tensión / corriente de secundario ---
         String[][] sec = new String[3][];
         for (int f = 0; f < 3; f++) {
             sec[f] = new String[]{
-                    "Fase " + (f + 1),
+                    getString(R.string.riv_fase, f + 1),
                     dec1(v.tensionSecundariaV(f)) + marca(v.ivInvalido[f]),
                     dec1(v.corrienteSecundariaA(f)) + marca(v.ivInvalido[f])
             };
         }
-        addTarjeta("Tensión / corriente de secundario",
-                new String[]{"", "Tensión [V]", "Corriente [A]"}, sec);
+        addTarjeta(getString(R.string.riv_sec),
+                new String[]{"", getString(R.string.riv_col_tension),
+                        getString(R.string.riv_col_corriente)}, sec);
 
         // --- Relaciones de transformación ---
-        addTarjeta("Relación de transformación",
-                new String[]{"", "Primario", "Secundario", "Relación"}, new String[][]{
-                        {"Tensión [dV]", String.valueOf(v.tensionPrimariaDv),
+        addTarjeta(getString(R.string.riv_relacion_titulo),
+                new String[]{"", getString(R.string.riv_col_primario),
+                        getString(R.string.riv_col_secundario),
+                        getString(R.string.riv_col_relacion)}, new String[][]{
+                        {getString(R.string.riv_tension_dv), String.valueOf(v.tensionPrimariaDv),
                                 String.valueOf(v.tensionSecundariaDv), dec3(v.relacionTension())},
-                        {"Corriente [dA]", String.valueOf(v.corrientePrimariaDa),
+                        {getString(R.string.riv_corriente_da), String.valueOf(v.corrientePrimariaDa),
                                 String.valueOf(v.corrienteSecundariaDa), dec3(v.relacionCorriente())}
                 });
 
@@ -87,16 +90,19 @@ public class ResultadosIecValoresInstantaneosActivity extends BaseActivity {
         String[][] prim = new String[3][];
         for (int f = 0; f < 3; f++) {
             prim[f] = new String[]{
-                    "Fase " + (f + 1),
+                    getString(R.string.riv_fase, f + 1),
                     dec1(v.tensionPrimariaV(f)) + marca(v.ivInvalido[f]),
                     dec1(v.corrientePrimariaA(f)) + marca(v.ivInvalido[f])
             };
         }
-        addTarjeta("Primario (calculado)",
-                new String[]{"", "Tensión [V]", "Corriente [A]"}, prim);
+        addTarjeta(getString(R.string.riv_primario_calc),
+                new String[]{"", getString(R.string.riv_col_tension),
+                        getString(R.string.riv_col_corriente)}, prim);
 
         // --- Potencias ---
-        String[] nombres = {"Total", "Fase 1", "Fase 2", "Fase 3"};
+        String[] nombres = {getString(R.string.riv_total),
+                getString(R.string.riv_fase, 1), getString(R.string.riv_fase, 2),
+                getString(R.string.riv_fase, 3)};
         String[][] pot = new String[4][];
         for (int k = 0; k < 4; k++) {
             String m = marca(v.potenciaInvalida[k]);
@@ -107,12 +113,16 @@ public class ResultadosIecValoresInstantaneosActivity extends BaseActivity {
                     dec3(v.factorPotencia(k))
             };
         }
-        addTarjeta("Potencias instantáneas",
-                new String[]{"", "Activa [kW]", "Reactiva [kVAr]", "FP"}, pot);
+        addTarjeta(getString(R.string.riv_potencias),
+                new String[]{"", getString(R.string.riv_col_activa),
+                        getString(R.string.riv_col_reactiva),
+                        getString(R.string.riv_col_fp)}, pot);
 
         // --- Energías ---
-        String[] etiquetas = {"Activa importada", "Activa exportada",
-                "Reactiva Q1", "Reactiva Q2", "Reactiva Q3", "Reactiva Q4"};
+        String[] etiquetas = {getString(R.string.riv_e_act_imp),
+                getString(R.string.riv_e_act_exp),
+                getString(R.string.riv_e_react_q, 1), getString(R.string.riv_e_react_q, 2),
+                getString(R.string.riv_e_react_q, 3), getString(R.string.riv_e_react_q, 4)};
         String[][] ener = new String[6][];
         for (int k = 0; k < 6; k++) {
             ener[k] = new String[]{
@@ -120,10 +130,10 @@ public class ResultadosIecValoresInstantaneosActivity extends BaseActivity {
                     v.energia[k] + marca(v.energiaInvalida[k]) + (k < 2 ? " kWh" : " kVArh")
             };
         }
-        addTarjeta("Energías", null, ener);
+        addTarjeta(getString(R.string.riv_energias), null, ener);
 
         if (hayInvalidos) {
-            addTexto("* Valor marcado como no válido por el contador.", 12, false);
+            addTexto(getString(R.string.riv_nota_invalido), 12, false);
         }
     }
 

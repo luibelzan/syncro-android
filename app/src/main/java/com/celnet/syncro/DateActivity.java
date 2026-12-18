@@ -85,8 +85,9 @@ public class DateActivity extends AppCompatActivity {
                         btnReadDate.setEnabled(true);
                         btnSyncDate.setEnabled(true);
                         Toast.makeText(DateActivity.this,
-                                "Error de conexión: " + e.getClass().getSimpleName() +
-                                        " - " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                getString(R.string.error_conexion_detalle,
+                                        e.getClass().getSimpleName(), e.getMessage()),
+                                Toast.LENGTH_LONG).show();
                     });
                 } finally {
                     conn.close();

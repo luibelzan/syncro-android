@@ -36,17 +36,17 @@ public class InfoActivity extends BaseActivity {
         String expires  = LicenseManager.getCachedExpires(this);
         String customer = LicenseManager.getCachedCustomer(this);
 
-        tvLicenseCode.setText("Código de licencia: " +
-                (code != null ? code : "Sin licencia"));
+        tvLicenseCode.setText(getString(R.string.info_codigo,
+                code != null ? code : getString(R.string.info_sin_licencia)));
 
         // Tipo: DLMS, IEC-870 o DLMS + IEC-870 (sin licencia guardada no se muestra tipo)
-        tvLicenseType.setText("Tipo de licencia: " +
-                (code != null ? LicenseManager.getCachedType(this).label() : "—"));
+        tvLicenseType.setText(getString(R.string.info_tipo,
+                code != null ? LicenseManager.getCachedType(this).label() : "—"));
 
-        tvExpires.setText("Licencia válida hasta: " +
-                (expires != null && !expires.isEmpty() ? expires : "—"));
+        tvExpires.setText(getString(R.string.info_valida,
+                expires != null && !expires.isEmpty() ? expires : "—"));
 
-        tvCustomer.setText("Usuario actual: " +
-                (customer != null && !customer.isEmpty() ? customer : "—"));
+        tvCustomer.setText(getString(R.string.info_usuario,
+                customer != null && !customer.isEmpty() ? customer : "—"));
     }
 }

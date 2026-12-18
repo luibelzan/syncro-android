@@ -51,12 +51,12 @@
     <!-- CIERRES -->
     <string name="tipoCierre">Tipo de cierre:</string>
     <string name="contrato">Contrato a leer:</string>
-    <string-array name="cierres_array" tools:ignore="MissingTranslation">
+    <string-array name="cierres_array">
         <item>Diarios (S05)</item>
         <item>Mensuales (S04)</item>
         <item>Actuales (S27)</item>
     </string-array>
-    <string-array name="contratos_array" tools:ignore="MissingTranslation">
+    <string-array name="contratos_array">
         <item>Contrato 1</item>
         <item>Contrato 2</item>
         <item>Contrato 3</item>
@@ -142,14 +142,6 @@
     <string name="cncName">Concentrador Virtual por defecto</string>
     <string name="afterGenerate">Luego de generar reporte Sxx</string>
     <string name="afterSend">Luego de enviar un reporte al FTP</string>
-    <string-array name="afterGenerate_array" tools:ignore="MissingTranslation">
-        <item>Guardar e intentar enviar al FTP inmediatamente</item>
-        <item>Solo guardar para enviar al FTP mas tarde</item>
-    </string-array>
-    <string-array name="afterSend_array" tools:ignore="MissingTranslation">
-        <item>Mover a la carpeta de backup del dispositivo</item>
-        <item>Eliminar del dispositivo</item>
-    </string-array>
     <string name="infoStg">Los reportes se eliminan de la carpeta backup de forma automatica transcurrido 30 dias. En ese periodo puede reenviar cualquier reporte del backup al FTP</string>
     <string name="stgVersion">Versión STG</string>
     <string-array name="stgVersion_array" translatable="false">
@@ -213,7 +205,7 @@
     <string name="powerInput" translatable="false">5000</string>
     <string name="fechaAct">Fecha de activacion:</string>
     <string name="cierreFact">Cierre de facturacion:</string>
-    <string-array name="program_contracts_array" tools:ignore="MissingTranslation">
+    <string-array name="program_contracts_array">
         <item>Contrato 1</item>
         <item>Contrato 2</item>
         <item>Contrato 3</item>
@@ -230,7 +222,7 @@
     <string name="editTiempoDesplazamiento">Tiempo desplazamiento en segundos</string>
     <string name="editModoDesplazamiento">Modo de pantalla</string>
     <string name="output_led">Led Salida</string>
-    <string-array name="output_led_array" tools:ignore="MissingTranslation">
+    <string-array name="output_led_array">
         <item>0: Energía activa: apagado sin carga y encendido (parpadeando) con carga</item>
         <item>1: Energía reactiva: apagado sin carga y encendido (parpadeando) con carga</item>
         <item>2: Energía activa: encendido sin carga y encendido (parpadeando) con carga</item>
@@ -244,7 +236,7 @@
     <string name="primeSeguridad">Seguridad PRIME</string>
     <string name="primeParams">Parámetros Avanzados</string>
     <string name="guardar">Guardar</string>
-    <string-array name="dual_stack_prime_version_array" tools:ignore="MissingTranslation">
+    <string-array name="dual_stack_prime_version_array">
         <item>1: Comunicaciones en modo Prime 1.3.6</item>
         <item>2: Comunicaciones en modo Prime 1.4</item>
         <item>3: Comunicaciones dinámicas - 1.3.6 o 1.4</item>
@@ -312,5 +304,568 @@
         <item>Pasivo (recomendado)</item>
         <item>Activo</item>
     </string-array>
+
+    <!-- CAMBIO CONTRASEÑA -->
+    <string name="contrasena">Contraseña</string>
+    <string name="error_titulo">Error</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="pw_programar_lectura">Programar contraseña lectura</string>
+    <string name="pw_programar_escritura">Programar contraseña escritura</string>
+    <string name="pw_programar_firmware">Programar contraseña firmware</string>
+    <string name="pw_firmware_actual_hint">Contraseña firmware actual (para abrir sesión)</string>
+    <string name="pw_aviso">Recuerde al programar setear el modo de escritura en el CN</string>
+    <string name="pw_marcar_una">Marque al menos una contraseña a programar</string>
+    <string name="pw_ok">Contraseña(s) programada(s) correctamente</string>
+    <string name="pw_linea_lectura">Lectura: %1$s</string>
+    <string name="pw_linea_gestion">Gestión: %1$s</string>
+    <string name="pw_linea_firmware">Firmware: %1$s</string>
+    <string name="pw_error_alguna">No se pudo programar alguna contraseña.</string>
+    <string name="pw_error_conexion">No se pudo conectar con el contador.</string>
+    <string name="pw_cifras">Debe tener de 1 a 8 cifras</string>
+
+    <!-- CIERRES / FECHAS -->
+    <string name="error_lectura_titulo">Error de lectura</string>
+    <string name="cierres_error_lectura">No se pudieron leer los cierres del contador.\n\n%1$s</string>
+    <string name="err_fecha_inicio_vacia">Debe seleccionar una fecha de inicio</string>
+    <string name="err_fecha_fin_vacia">Debe seleccionar una fecha de fin</string>
+    <string name="err_fecha_inicio_posterior">La fecha inicio no puede ser posterior a la fecha fin</string>
+    <string name="err_fecha_formato">Formato de fecha inválido</string>
+
+    <!-- CONFIGURACION DLMS (contador) -->
+    <string name="dlms_autenticacion">Autenticación</string>
+    <string name="dlms_tipo_autenticacion">Tipo de autenticación</string>
+    <string name="dlms_direcciones">Direcciones DLMS</string>
+    <string name="dlms_dir_cliente">Dirección de cliente</string>
+    <string name="dlms_dir_cliente_ayuda">Generalmente 1 (0x01)</string>
+    <string name="dlms_disp_logico">Dispositivo lógico</string>
+    <string name="dlms_disp_fisico">ID de dispositivo físico</string>
+    <string name="dlms_tam_dir">Tamaño de dirección de servidor</string>
+    <string name="dlms_tam_dir_ayuda">Usado en getServerAddress (dispositivo lógico, dispositivo físico, tamaño)</string>
+
+    <!-- CONFIGURACION DLMS (mensajes) -->
+    <string name="dlms_guardada">Configuración guardada</string>
+    <string name="dlms_pass_vacia">La contraseña no puede estar vacía</string>
+    <string name="dlms_valores_invalidos">Los valores numéricos no son válidos</string>
+
+    <!-- CURVAS -->
+    <string name="error_lectura_iec_titulo">Error de lectura (IEC-870)</string>
+    <string name="curvas_error_iec">No se pudo leer la curva.\n\n%1$s</string>
+    <string name="curvas_error_dlms">No se pudo leer la curva seleccionada.\n\n%1$s</string>
+    <string name="curvas_iec_solo_s02">Por IEC-870 solo está disponible la curva de carga (S02).</string>
+    <string name="sel_fecha_inicio">Seleccione una fecha de inicio</string>
+    <string name="sel_fecha_fin">Seleccione una fecha de fin</string>
+
+    <!-- CORRIENTE DIFERENCIAL -->
+    <string name="dcd_error_leer">No se pudo leer Differential Current Detection.</string>
+    <string name="dcd_error_programar">No se pudo programar Differential Current Detection.</string>
+    <string name="dcd_revisar_campos">Revisa que los tres campos tengan valores numéricos válidos.</string>
+    <string name="dcd_programado_ok">Differential Current Detection programado correctamente</string>
+
+    <!-- ESTADO SONDA -->
+    <string name="estado_sonda_titulo">Estado de la Sonda</string>
+    <string name="estado_nombre">Nombre</string>
+    <string name="estado_bateria">Batería</string>
+    <string name="sonda_conectando">Conectando...</string>
+    <string name="sonda_leyendo_bateria">Leyendo batería...</string>
+    <string name="sonda_bluetooth_no_disponible">Bluetooth no disponible</string>
+    <string name="sonda_permiso_bluetooth">Permiso Bluetooth no concedido</string>
+    <string name="sonda_no_encontrada">Sonda no encontrada</string>
+    <string name="sonda_nombre_valor">Nombre: %1$s</string>
+    <string name="sonda_bateria_valor">Batería: %1$s</string>
+    <string name="sonda_sin_respuesta">Sin respuesta</string>
+    <string name="sonda_error">Error: %1$s</string>
+
+    <string name="mac" translatable="false">MAC</string>
+    <string name="sonda_mac_valor" translatable="false">MAC: %1$s</string>
+    <!-- EVENTOS -->
+    <string name="evt_estandar">Estándar</string>
+    <string name="evt_general">General</string>
+    <string name="evt_contrato_imp">Contrato de potencia (importación)</string>
+    <string name="evt_sincronizacion">Sincronización</string>
+    <string name="evt_contrato_exp">Contrato de potencia (exportación)</string>
+    <string name="evt_calidad">Calidad</string>
+    <string name="evt_calidad_suministro">Calidad de suministro</string>
+    <string name="evt_fin_calidad">Fin de evento de calidad</string>
+    <string name="evt_fraude">Fraude</string>
+    <string name="evt_demanda">Demanda</string>
+    <string name="evt_comunicaciones">Comunicaciones</string>
+    <string name="evt_seguridad">Seguridad</string>
+    <string name="evt_seg_correctas">Operaciones de seguridad correctas</string>
+    <string name="evt_seg_fallidas">Operaciones de seguridad fallidas</string>
+    <string name="evt_tipo_n">Tipo de evento %1$d</string>
+    <string name="evt_algunos_error">Algunos tipos de evento no se pudieron leer:\n%1$s</string>
+    <string name="evt_error_lectura_msg">No se pudieron leer los eventos del contador.\n\n%1$s</string>
+
+    <!-- EVENTOS (2) -->
+    <string name="evt_seleccione_tipo">Seleccione al menos un tipo de evento</string>
+
+    <!-- IDENTIFICADORES -->
+    <string name="ids_numero_serie">Número de serie</string>
+    <string name="ids_fabricante">Fabricante</string>
+    <string name="ids_modelo">Modelo</string>
+    <string name="ids_fabricado_en">Fabricado en</string>
+    <string name="ids_tipo_equipo">Tipo de equipo</string>
+    <string name="ids_error_lectura_msg">No se pudieron leer los identificadores del contador.\n\n%1$s</string>
+
+    <string name="ids_firmware_dlms" translatable="false">Firmware DLMS</string>
+    <string name="ids_companion" translatable="false">Companion</string>
+    <!-- IEC CIERRES -->
+    <string-array name="iec_cierres_tipo_array">
+        <item>Memorizados</item>
+        <item>En curso</item>
+    </string-array>
+
+    <!-- IEC CIERRES -->
+    <string name="iec_cierres_sin_titulo">Sin cierres</string>
+    <string name="iec_cierres_sin_en_curso">El contador no devolvió valores en curso.</string>
+    <string name="iec_cierres_sin_memorizados">El contador no tiene cierres memorizados entre %1$s y %2$s.</string>
+    <string name="iec_cierres_titulo_en_curso">Cierres en curso</string>
+    <string name="iec_cierres_titulo_memorizados">Cierres memorizados</string>
+
+    <!-- IEC PUERTOS -->
+    <string name="iec_puertos_titulo">Configuración Puertos</string>
+    <string name="iec_paridad">Paridad</string>
+
+    <string name="iec_baud" translatable="false">Baud</string>
+    <string name="iec_databits" translatable="false">DataBits</string>
+    <string name="iec_stopbits" translatable="false">StopBits</string>
+    <!-- IEC PUERTOS -->
+    <string-array name="iec_paridad_array">
+        <item>Ninguna</item>
+        <item>Par</item>
+        <item>Impar</item>
+    </string-array>
+
+    <!-- IEC CURVAS -->
+    <string-array name="iec_periodo_array">
+        <item>Horaria</item>
+        <item>Cuartihoraria</item>
+        <item>Diaria</item>
+    </string-array>
+
+    <!-- IEC CURVAS -->
+    <string name="iec_periodo_hint">Periodo de la curva</string>
+    <string name="iec_curva_diaria_no_disponible">La curva diaria aún no está disponible por IEC-870</string>
+
+    <!-- IEC FECHA Y HORA -->
+    <string name="iecd_programar_fecha">Programar fecha y hora del Contador</string>
+    <string name="iecd_zona_horaria">Zona horaria</string>
+    <string name="iecd_manual">Configurar los valores manualmente</string>
+    <string name="iecd_manual_ayuda">Sin marcar se programa la hora actual del móvil.</string>
+    <string name="iecd_programar_dst">Programar las fechas y horas de cambio de hora oficial</string>
+    <string name="iecd_dst_verano">Cambio de horario de invierno a verano</string>
+    <string name="iecd_dst_invierno">Cambio de horario de verano a invierno</string>
+    <string name="iecd_marcar_una">Marque al menos una de las dos opciones a programar</string>
+    <string name="iecd_zona_invalida">La zona horaria debe ser un número entero de minutos (ej: 120)</string>
+    <string name="iecd_prog_ok">Fecha y hora programada correctamente.\nHora del contador: %1$s</string>
+    <string name="iecd_prog_dst_ok">Fechas de cambio de hora oficial programadas.</string>
+    <string name="iecd_error_leer">No se pudo leer la fecha y hora del contador.</string>
+    <string name="iecd_error_programar">No se pudo programar el contador.</string>
+    <string name="iecd_error_titulo">Error (IEC-870)</string>
+
+    <string name="iecd_min_utc" translatable="false">min UTC</string>
+    <!-- IEC EVENTOS -->
+    <string-array name="iec_eventos_tipo_array">
+        <item>Todos los eventos</item>
+        <item>Arranques y tensión bajo límites</item>
+        <item>Sincronización y cambio de hora</item>
+        <item>Cambio de parámetros</item>
+        <item>Errores internos</item>
+        <item>Intrusismo</item>
+        <item>Comunicaciones</item>
+        <item>Clave privada</item>
+        <item>Contrato I</item>
+        <item>Contrato II</item>
+        <item>Contrato III</item>
+    </string-array>
+
+    <!-- IEC EVENTOS -->
+    <string name="iec_eventos_hint">Tipo de evento</string>
+    <string name="iec_eventos_sin_titulo">Sin eventos</string>
+    <string name="iec_eventos_sin_todos">El contador no tiene eventos en el rango seleccionado.</string>
+    <string name="iec_eventos_sin_tipo">El contador no tiene eventos de este tipo en el rango seleccionado.</string>
+    <string name="iec_eventos_avisos">Algunos registros no se pudieron leer:\n%1$s</string>
+    <string name="iec_eventos_error_lectura">No se pudieron leer los eventos.\n\n%1$s</string>
+
+    <!-- IEC IDS -->
+    <string name="iecids_titulo">Información del equipo</string>
+    <string name="iecids_card_titulo">Información del equipo (solo lectura)</string>
+    <string name="iecids_aviso">Pulse «Leer» para obtener la información del equipo.</string>
+    <string name="iecids_serie">Nº de serie: %1$s</string>
+    <string name="iecids_cod_fab">Código de fabricante: %1$s</string>
+    <string name="iecids_modelo">Modelo de registrador: %1$s</string>
+    <string name="iecids_firmware">Versión de firmware: %1$s</string>
+    <string name="iecids_fecha_protocolo">Fecha de la versión del protocolo: %1$s</string>
+    <string name="iecids_fecha_version">Fecha de versión del equipo: %1$s</string>
+    <string name="iecids_bateria">Estado de carga de la batería: %1$s</string>
+    <string name="iecids_modem">Cadena de inicialización del módem: %1$s</string>
+    <string name="iecids_rel_tension">Relación de tensión: %1$d / %2$d dV</string>
+    <string name="iecids_rel_corriente">Relación de corriente: %1$d / %2$d dA</string>
+    <string name="iecids_periodo">Periodo de integración curva %1$d: %2$s min</string>
+    <string name="iecids_contrato_activo">Contrato %1$d: activo</string>
+    <string name="iecids_contrato_inactivo">Contrato %1$d: inactivo</string>
+    <string name="iecids_error_leer">No se pudo leer la información del equipo.</string>
+
+    <!-- IEC PUERTOS (INFO) -->
+    <string name="cancelar">Cancelar</string>
+    <string name="iecinfo_titulo">Configuración de Puertos</string>
+    <string name="iecinfo_serie1">Puerto Serie 1</string>
+    <string name="iecinfo_serie2">Puerto Serie 2</string>
+    <string name="iecinfo_optico">Puerto Óptico</string>
+    <string name="iecinfo_velocidad">Velocidad</string>
+    <string name="iecinfo_params_hint">Bits datos, Paridad, stop</string>
+    <string name="iecinfo_modo">Modo</string>
+    <string name="iecinfo_no_modificar">No Modificar</string>
+    <string name="iecinfo_marcar_puerto">Marque al menos un puerto a programar</string>
+    <string name="iecinfo_modo_rango">Debe estar entre 0 y 255</string>
+    <string name="iecinfo_programar_titulo">Programar puertos</string>
+    <string name="iecinfo_confirma">Se programará:\nSerie 1: %1$s\nSerie 2: %2$s\nÓptico: %3$s\n\nRecuerde tener activado el modo de escritura en el CN.</string>
+    <string name="iecinfo_modo_n">, modo %1$s</string>
+    <string name="iecinfo_sin_cambios">sin cambios</string>
+    <string name="iecinfo_baudios">%1$s baudios</string>
+    <string name="iecinfo_vel_sin_cambios">velocidad sin cambios</string>
+    <string name="iecinfo_params_sin_cambios">bits/paridad/stop sin cambios</string>
+    <string name="iecinfo_programada">Configuración de puertos programada</string>
+    <string name="iecinfo_error_leer">No se pudo leer la configuración de puertos.</string>
+    <string name="iecinfo_error_programar">No se pudo programar la configuración de puertos.</string>
+
+    <!-- IEC VALORES INSTANTANEOS -->
+    <string name="lectura_en_curso">Lectura en curso, espere un momento…</string>
+    <string name="iec_instant_error_lectura">No se pudieron leer los valores instantáneos.\n\n%1$s</string>
+
+    <!-- STG (opciones visibles; los valores guardados siguen siendo las claves en español) -->
+    <string-array name="stg_after_generate_ui_array">
+        <item>Guardar e intentar enviar al FTP inmediatamente</item>
+        <item>Solo guardar para enviar al FTP mas tarde</item>
+    </string-array>
+
+    <!-- STG -->
+    <string-array name="stg_after_send_ui_array">
+        <item>Mover a la carpeta de backup del dispositivo</item>
+        <item>Eliminar del dispositivo</item>
+    </string-array>
+
+    <!-- STG (2) -->
+    <string name="stg_formato">Formato reportes</string>
+    <string name="stg_max_caracteres">Máximo %1$d caracteres</string>
+
+    <!-- IEC TRAFO -->
+    <string name="iectrafo_titulo">Relación de transformación</string>
+    <string name="iectrafo_tension">Tensión</string>
+    <string name="iectrafo_corriente">Corriente</string>
+    <string name="iectrafo_num_dv">Numerador (primario) [deciVolts]</string>
+    <string name="iectrafo_den_dv">Denominador (secundario) [deciVolts]</string>
+    <string name="iectrafo_num_da">Numerador (primario) [deciAmps]</string>
+    <string name="iectrafo_den_da">Denominador (secundario) [deciAmps]</string>
+    <string name="iectrafo_programar_titulo">Programar relación de transformación</string>
+    <string name="iectrafo_confirma">Tensión: %1$s / %2$s dV\nCorriente: %3$s / %4$s dA\n\nRecuerde tener activado el modo de escritura en el CN.</string>
+    <string name="iectrafo_programada">Relación de transformación programada</string>
+    <string name="iectrafo_error_leer">No se pudo leer la relación de transformación.</string>
+    <string name="iectrafo_error_programar">No se pudo programar la relación de transformación.</string>
+    <string name="campo_obligatorio">Campo obligatorio</string>
+    <string name="numero_invalido">Número inválido</string>
+    <string name="iectrafo_rango">Debe estar entre 1 y %1$s</string>
+
+    <!-- INFO / ACERCA DE -->
+    <string name="info_codigo">Código de licencia: %1$s</string>
+    <string name="info_sin_licencia">Sin licencia</string>
+    <string name="info_tipo">Tipo de licencia: %1$s</string>
+    <string name="info_valida">Licencia válida hasta: %1$s</string>
+    <string name="info_usuario">Usuario actual: %1$s</string>
+
+    <string name="info_version" translatable="false">Syncro Ver. 3.0.5 (Pt) - Android</string>
+    <string name="info_web" translatable="false">http://celnet.es</string>
+    <string name="info_direccion" translatable="false">C/Vendimiadoras, 5, Carrión de los Cespedes, Sevilla, 41820. P.I Novaparq</string>
+    <string name="info_telefono" translatable="false">(+34) 637594882</string>
+    <!-- MAIN (CONEXIÓN) -->
+    <string name="main_ip_vacia">Introduzca una dirección IP</string>
+    <string name="main_ip_invalida">Formato IP inválido</string>
+    <string name="main_puerto_vacio">Introduzca un puerto</string>
+    <string name="main_puerto_invalido">Puerto inválido</string>
+    <string name="main_puerto_rango">El puerto debe estar entre 1 y 65535</string>
+    <string name="main_licencia_titulo">Licencia no válida para este protocolo</string>
+    <string name="main_licencia_msg">Su licencia incluye: %1$s.\nNo incluye %2$s. Contacte con soporte para ampliarla.</string>
+    <string name="main_iec_link_vacio">Introduzca la dirección de enlace</string>
+    <string name="main_iec_punto_vacio">Introduzca el punto de medida</string>
+    <string name="main_valor_numerico">Valor numérico inválido</string>
+
+    <!-- PANTALLA -->
+    <string name="pantalla_marcar_una">Selecciona al menos un parámetro para programar</string>
+    <string name="pantalla_tiempo_vacio">El tiempo no puede estar vacío</string>
+    <string name="pantalla_entero">Debe ser un número entero</string>
+    <string name="pantalla_modo_vacio">El modo no puede estar vacío</string>
+    <string name="pantalla_una_letra">Debe ser una sola letra mayúscula</string>
+    <string name="pantalla_led_invalido">Selecciona una opción válida de Led Salida</string>
+    <string name="pantalla_prog_ok">Parámetros programados correctamente</string>
+    <string name="pantalla_prog_parcial_titulo">Programación parcial</string>
+    <string name="pantalla_prog_parcial_cab">Algunos parámetros no se pudieron programar:\n</string>
+    <string name="pantalla_fallo_modo">- Modo de pantalla\n</string>
+    <string name="pantalla_fallo_tiempo">- Tiempo de desplazamiento\n</string>
+    <string name="pantalla_fallo_led">- Led Salida</string>
+
+    <!-- PARAMETERS -->
+    <string name="params_leyendo">Leyendo parámetros…</string>
+    <string name="params_sin_datos">No hay datos para exportar</string>
+    <string name="params_guardado_posterior">Archivo guardado para envío posterior</string>
+    <string name="params_enviado_ok">Archivo enviado correctamente</string>
+    <string name="params_enviado_error">Error al enviar archivo</string>
+    <string name="params_guardar_error">Error al guardar el archivo</string>
+    <string name="params_error_lectura">No se pudieron leer los parámetros del contador.\n\n%1$s</string>
+    <string name="params_fecha">Fecha</string>
+    <string name="params_serie">Número de serie</string>
+    <string name="params_fabricante">Fabricante (UNESA)</string>
+    <string name="params_modelo">Modelo (UNESA)</string>
+    <string name="params_anio">Año de fabricación</string>
+    <string name="params_tipo_equipo">Tipo de equipo</string>
+    <string name="params_fw">Versión de firmware</string>
+    <string name="params_fw_prime">Versión firmware PRIME</string>
+    <string name="params_protocolo">Protocolo</string>
+    <string name="params_multicast">Id. comunicación multicast</string>
+    <string name="params_mac">Dirección MAC PRIME</string>
+    <string name="params_tension_prim">Tensión primaria [V]</string>
+    <string name="params_tension_sec">Tensión secundaria [V]</string>
+    <string name="params_corriente_prim">Corriente primaria [A]</string>
+    <string name="params_corriente_sec">Corriente secundaria [A]</string>
+    <string name="params_umbral_huecos">Umbral huecos de tensión [s]</string>
+    <string name="params_umbral_sobret">Umbral sobretensiones [s]</string>
+    <string name="params_periodo1">Periodo 1 curva de carga [s]</string>
+    <string name="params_cierre_demanda">Cierre demanda / potencia contratada [%]</string>
+    <string name="params_tension_ref">Tensión de referencia [V]</string>
+    <string name="params_corte_largo">Umbral corte largo [s]</string>
+    <string name="params_umbral_hueco_pct">Umbral hueco de tensión [%]</string>
+    <string name="params_umbral_sobret_pct">Umbral sobretensión [%]</string>
+    <string name="params_umbral_corte_pct">Umbral corte de tensión [%]</string>
+    <string name="params_fact_mensual">Facturación mensual automática</string>
+    <string name="params_modo_rotativa">Modo de visualización rotativa</string>
+    <string name="params_tiempo_rotativa">Tiempo de visualización rotativa</string>
+
+    <!-- PRIME CANAL -->
+    <string name="prime_resultado">Resultado</string>
+    <string name="prime_modulacion">Modulación Prime</string>
+    <string name="prime_sel_canales">Prime 1.4 Selección de canales</string>
+    <string name="prime_canal_n">Canal %1$d</string>
+    <string name="prime_res_sel">Prime 1.4 Selección de canales :\n</string>
+    <string name="prime_res_activo">Prime 1.4 Canal activo\n</string>
+    <string name="prime_res_dual">Versión Dual Stack Prime : </string>
+    <string name="prime_dual_invalido">Selecciona una versión de Dual Stack válida.</string>
+    <string name="prime_marcar_una">Marca al menos una sección para programar</string>
+    <string name="prime_ok">Canal PRIME programado correctamente</string>
+    <string name="prime_error_programar_titulo">Error al programar</string>
+    <string name="prime_error_programar">No se pudo programar el canal PRIME.\n\n%1$s</string>
+    <string name="prime_error_leer">No se pudo leer el canal PRIME.\n\n%1$s</string>
+
+    <string name="prime_auto" translatable="false">AUTO</string>
+    <!-- PRIME SEGURIDAD -->
+    <string name="primeseg_constelacion">Constelación/codificación Prime 1.4</string>
+    <string name="primeseg_mac_max">Tiempo máximo de búsqueda de banda de MAC de Prime 1.4</string>
+    <string name="primeseg_mac_min">Tiempo mínimo de búsqueda de banda de MAC de Prime 1.4</string>
+    <string name="primeseg_valor_invalido">Valor inválido</string>
+    <string name="primeseg_ok">Seguridad PRIME programada correctamente</string>
+    <string name="primeseg_error_leer">No se pudo leer la seguridad PRIME.</string>
+    <string name="primeseg_error_programar">No se pudo programar la seguridad PRIME.</string>
+
+    <!-- PROGRAMAR CONTRATO -->
+    <string name="pc_hora">Hora</string>
+    <string name="pc_programando">Programando contrato…</string>
+    <string name="pc_sel_mes">Selecciona mes</string>
+    <string name="pc_sel_dia">Selecciona día</string>
+    <string name="pc_completa_potencias">Completa todos los límites de potencia</string>
+    <string name="pc_potencias_numericas">Los límites de potencia deben ser numéricos</string>
+    <string name="pc_falta_fecha_hora">Introduce fecha y hora de activación</string>
+    <string name="pc_fecha_invalida">Fecha u hora de activación inválida</string>
+    <string name="pc_falta_mes_dia">Selecciona mes y día de facturación</string>
+    <string name="pc_marca_uno">Selecciona al menos un parámetro a programar</string>
+    <string name="pc_ok">Contrato %1$d programado correctamente</string>
+    <string name="pc_fallo">Error al programar el contrato %1$d. Revisa el log de la aplicación.</string>
+    <string name="pc_error">Error al programar contrato: %1$s</string>
+
+    <!-- REPORTES -->
+    <string name="rep_todos">Todos</string>
+    <string name="rep_sel_uno">Selecciona al menos un reporte</string>
+    <string name="rep_eliminar_titulo">Eliminar reportes</string>
+    <string name="rep_con_error">, %1$d con error</string>
+
+    <plurals name="rep_eliminar_msg">
+        <item quantity="one">¿Seguro que quieres eliminar %1$d reporte del dispositivo? Esta acción no se puede deshacer.</item>
+        <item quantity="other">¿Seguro que quieres eliminar %1$d reportes del dispositivo? Esta acción no se puede deshacer.</item>
+    </plurals>
+    <plurals name="rep_eliminados">
+        <item quantity="one">%1$d reporte eliminado</item>
+        <item quantity="other">%1$d reportes eliminados</item>
+    </plurals>
+    <plurals name="rep_enviados">
+        <item quantity="one">%1$d reporte enviado</item>
+        <item quantity="other">%1$d reportes enviados</item>
+    </plurals>
+    <!-- RESULTADOS CIERRES -->
+    <string name="rc_col_contrato">Contrato</string>
+    <string name="rc_col_periodo">Periodo</string>
+
+    <!-- RESULTADOS CIERRES EN CURSO -->
+    <string name="rcc_error_generar">Error al generar el archivo</string>
+
+    <!-- RESULTADOS CIERRES MENSUALES -->
+    <string name="rcm_col_fecha_fin">Fecha Fin</string>
+    <string name="rcm_col_fecha_max">Fecha Max</string>
+
+    <!-- RESULTADOS CURVAS -->
+    <string name="rcu_fecha_hora">Fecha/Hora</string>
+    <string name="rcu_export_no_disponible">Exportación no disponible todavía para este tipo de curva</string>
+    <string name="rcu_error_xml">Error al generar el fichero XML</string>
+
+    <!-- RESULTADOS DATE -->
+    <string name="rd_fecha_contador">Fecha y hora del contador</string>
+    <string name="rd_fecha_sistema">Fecha y hora del sistema</string>
+    <string name="rd_diferencia">Diferencia</string>
+    <string name="rd_sin_fecha">No se pudo obtener la fecha</string>
+    <string name="rd_formato_no_reconocido">Formato de fecha no reconocido</string>
+
+    <plurals name="rd_segundos">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <!-- RESULTADOS EVENTS -->
+    <string name="re_col_fecha_hora">Fecha / Hora</string>
+    <string name="re_col_grupo">Grupo</string>
+    <string name="re_col_descripcion">Descripción</string>
+
+    <!-- RESULTADOS ICP -->
+    <string name="ri_estado_anterior">Estado anterior</string>
+    <string name="ri_estado_actual">Estado actual</string>
+    <string name="ri_modo">Modo</string>
+
+    <!-- RESULTADOS IEC CIERRES -->
+    <string name="ric_titulo_defecto">Cierres memorizados</string>
+    <string name="ric_contador">Contador %1$s</string>
+    <string name="ric_sin_registros">No hay registros para mostrar.</string>
+    <string name="ric_en_curso_solo_excel">Los cierres en curso solo se exportan en Excel</string>
+    <string name="ric_cierre_contrato">Cierre contrato nº %1$s</string>
+    <string name="ric_periodo">De %1$s\nhasta %2$s</string>
+    <string name="ric_f_activa_abs">Activa abs. [kWh]</string>
+    <string name="ric_f_activa_inc">Activa inc. [kWh]</string>
+    <string name="ric_f_ind_abs">R. inductiva abs. [kVArh]</string>
+    <string name="ric_f_ind_inc">R. inductiva inc.</string>
+    <string name="ric_f_cap_abs">R. capacitiva abs. [kVArh]</string>
+    <string name="ric_f_cap_inc">R. capacitiva inc.</string>
+    <string name="ric_f_res7">Reservado 7</string>
+    <string name="ric_f_res8">Reservado 8</string>
+    <string name="ric_f_maximetro">Maxímetro</string>
+    <string name="ric_f_fecha_max">Fecha maxímetro</string>
+    <string name="ric_f_exceso">Exceso de potencia</string>
+    <string name="ric_f_calidad">Calidad A/Ri/Rc</string>
+
+    <!-- RESULTADOS IEC DATE -->
+    <string name="rid_cambio_hora">Cambio de hora oficial</string>
+    <string name="rid_verano">"Verano:   %1$s"</string>
+    <string name="rid_invierno">"Invierno: %1$s"</string>
+
+    <!-- RESULTADOS IEC VALORES INSTANTANEOS -->
+    <string name="riv_sin_valores">No hay valores para mostrar.</string>
+    <string name="riv_titulo">Valores instantáneos</string>
+    <string name="riv_contador">Contador</string>
+    <string name="riv_timestamp">Timestamp</string>
+    <string name="riv_fase">Fase %1$d</string>
+    <string name="riv_sec">Tensión / corriente de secundario</string>
+    <string name="riv_col_tension">Tensión [V]</string>
+    <string name="riv_col_corriente">Corriente [A]</string>
+    <string name="riv_relacion_titulo">Relación de transformación</string>
+    <string name="riv_col_primario">Primario</string>
+    <string name="riv_col_secundario">Secundario</string>
+    <string name="riv_col_relacion">Relación</string>
+    <string name="riv_tension_dv">Tensión [dV]</string>
+    <string name="riv_corriente_da">Corriente [dA]</string>
+    <string name="riv_primario_calc">Primario (calculado)</string>
+    <string name="riv_potencias">Potencias instantáneas</string>
+    <string name="riv_total">Total</string>
+    <string name="riv_col_activa">Activa [kW]</string>
+    <string name="riv_col_reactiva">Reactiva [kVAr]</string>
+    <string name="riv_col_fp">FP</string>
+    <string name="riv_energias">Energías</string>
+    <string name="riv_e_act_imp">Activa importada</string>
+    <string name="riv_e_act_exp">Activa exportada</string>
+    <string name="riv_e_react_q">Reactiva Q%1$d</string>
+    <string name="riv_nota_invalido">* Valor marcado como no válido por el contador.</string>
+
+    <!-- RESULTADOS PANTALLA -->
+    <string name="rp_desplazamiento">Desplazamiento de pantalla</string>
+    <string name="rp_tiempo">Tiempo de desplazamiento</string>
+    <string name="rp_modo">Modo de desplazamiento</string>
+    <string name="rp_led">LED de salida</string>
+
+    <!-- RESULTADOS PRIME SEGURIDAD -->
+    <string name="rps_parametros">Parámetros Prime 1.4</string>
+    <string name="rps_habilitado">Habilitado</string>
+    <string name="rps_deshabilitado">Deshabilitado</string>
+
+    <!-- SYNC DATE -->
+    <string name="sd_titulo_card">Fecha, hora y zona horaria</string>
+    <string name="sd_hint_fecha_hora">Fecha y hora</string>
+    <string name="sd_hint_zona">Zona horaria</string>
+    <string name="sd_manual">Configurar los valores manualmente</string>
+    <string name="sd_zona_invalida">La zona horaria debe ser un número entero (ej: 120)</string>
+    <string name="sd_ok">Fecha y hora sincronizada correctamente</string>
+
+    <!-- TRAFO (DLMS) -->
+    <string name="tf_no_leida">No se pudo leer la relación de transformación</string>
+    <string name="tf_leida">Relación de transformación leída</string>
+    <string name="tf_introduce_una">Introduce al menos una relación (tensión o corriente)</string>
+    <string name="tf_ok">Relación de transformación programada correctamente</string>
+    <string name="tf_fallo_cab">No se pudo programar:\n</string>
+    <string name="tf_fallo_corriente">- Relación de corriente</string>
+    <string name="tf_fallo_tension">- Relación de tensión</string>
+    <string name="tf_revisa">\nRevisa que el contador esté en modo de escritura.</string>
+    <string name="tf_rellena">Rellena también este valor</string>
+
+    <!-- VALORES INSTANTANEOS (DLMS) -->
+    <string name="vi_error_lectura">No se pudieron leer los valores instantáneos del contador.\n\n%1$s</string>
+
+    <!-- VER CONTRATO (DLMS) -->
+    <string name="vc_error_leer">Error al leer el contrato: %1$s</string>
+
+    <!-- LOGIN -->
+    <string name="login_subtitulo">Inicia sesión para continuar</string>
+    <string name="login_usuario">Usuario</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_entrar">Entrar</string>
+    <string name="login_vacio">Introduce usuario y contraseña</string>
+    <string name="login_bloqueado">Demasiados intentos. Vuelve a probar en %1$s min.</string>
+    <string name="login_desactivado">Este usuario está desactivado. Consulta con el administrador.</string>
+    <string name="login_incorrecto">Usuario o contraseña incorrectos</string>
+    <string name="login_incorrecto_intentos">Usuario o contraseña incorrectos (%1$s intentos restantes)</string>
+
+    <!-- USUARIOS -->
+    <string name="us_solo_admin">Solo un administrador puede gestionar usuarios</string>
+    <string name="us_accion_perfil">Cambiar perfil</string>
+    <string name="us_accion_restablecer">Restablecer contraseña</string>
+    <string name="us_accion_desactivar">Desactivar usuario</string>
+    <string name="us_accion_activar">Activar usuario</string>
+    <string name="us_desactivado">Usuario desactivado</string>
+    <string name="us_activado">Usuario activado</string>
+    <string name="us_cerrar">Cerrar</string>
+    <string name="us_perfil_de">Perfil de %1$s</string>
+    <string name="us_guardar">Guardar</string>
+    <string name="us_perfil_actualizado">Perfil actualizado</string>
+    <string name="us_pass_temporal">Contraseña temporal</string>
+    <string name="us_restablecer_titulo">Restablecer contraseña de %1$s</string>
+    <string name="us_restablecer_msg">El usuario tendrá que cambiarla en su próximo acceso.</string>
+    <string name="us_restablecer_btn">Restablecer</string>
+    <string name="us_pass_restablecida">Contraseña restablecida</string>
+    <string name="us_nuevo">Nuevo usuario</string>
+    <string name="us_crear">Crear</string>
+    <string name="us_creado">Usuario creado. Deberá cambiar la contraseña al entrar.</string>
+    <string name="us_det_desactivado">Desactivado</string>
+    <string name="us_det_pendiente">Pendiente de cambiar contraseña</string>
+    <string name="us_titulo">Usuarios</string>
+    <string name="rol_admin">Administrador</string>
+    <string name="rol_gestor">Gestor</string>
+    <string name="rol_lector">Lector</string>
+
+    <!-- DIALOGO CAMBIAR PASSWORD (auth) -->
+    <string name="dcp_nueva">Contraseña nueva</string>
+    <string name="dcp_repetir">Repite la contraseña</string>
+
+    <!-- DIALOGO USUARIO NUEVO -->
+    <string name="dun_password_inicial">Contraseña inicial</string>
+    <string name="dun_perfil">Perfil</string>
 
 </resources>

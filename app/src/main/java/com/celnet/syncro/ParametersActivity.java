@@ -135,7 +135,7 @@ public class ParametersActivity extends BaseActivity {
             );
 
             if (afterGenerate.equals("Solo guardar para enviar al FTP mas tarde")) {
-                Toast.makeText(this, "Archivo guardado para envío posterior", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.params_guardado_posterior, Toast.LENGTH_LONG).show();
                 return;
             }
 
@@ -162,14 +162,14 @@ public class ParametersActivity extends BaseActivity {
                 boolean resultado = subidaCorrecta;
                 runOnUiThread(() -> Toast.makeText(
                         ParametersActivity.this,
-                        resultado ? "Archivo enviado correctamente" : "Error al enviar archivo",
+                        resultado ? R.string.params_enviado_ok : R.string.params_enviado_error,
                         Toast.LENGTH_LONG
                 ).show());
             }).start();
 
         } catch (IOException e) {
             e.printStackTrace();
-            Toast.makeText(this, "Error al guardar el archivo", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.params_guardar_error, Toast.LENGTH_LONG).show();
         }
     }
 
@@ -200,7 +200,7 @@ public class ParametersActivity extends BaseActivity {
             if (lastParametros != null) {
                 exportar(lastParametros, lastCntId);
             } else {
-                Toast.makeText(this, "No hay datos para exportar", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.params_sin_datos, Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -245,10 +245,9 @@ public class ParametersActivity extends BaseActivity {
                 runOnUiThread(() -> {
                     progressBar.setVisibility(View.GONE);
                     new androidx.appcompat.app.AlertDialog.Builder(ParametersActivity.this)
-                            .setTitle("Error de lectura")
-                            .setMessage("No se pudieron leer los parametros del contador.\n\n"
-                                    + e.getMessage())
-                            .setPositiveButton("Aceptar", null)
+                            .setTitle(R.string.error_lectura_titulo)
+                            .setMessage(getString(R.string.params_error_lectura, e.getMessage()))
+                            .setPositiveButton(R.string.aceptar, null)
                             .setCancelable(true)
                             .show();
                 });
@@ -263,34 +262,34 @@ public class ParametersActivity extends BaseActivity {
     private void rellenarCampos(LinearLayout contenedor, ParametrosS06 p) {
         contenedor.removeAllViews();
 
-        agregarFila(contenedor, "Fecha", p.fecha);
-        agregarFila(contenedor, "Número de serie", p.serialNumber);
-        agregarFila(contenedor, "Fabricante (UNESA)", p.unesaManufacturer);
-        agregarFila(contenedor, "Modelo (UNESA)", p.unesaModelType);
-        agregarFila(contenedor, "Año de fabricación", p.manufacturingYear);
-        agregarFila(contenedor, "Tipo de equipo", p.typeOfEquipment);
-        agregarFila(contenedor, "Versión de firmware", p.firmwareVersion);
-        agregarFila(contenedor, "Versión firmware PRIME", p.primeFirmwareVersion);
-        agregarFila(contenedor, "Protocolo", p.protocol);
-        agregarFila(contenedor, "Id. comunicación multicast", p.idComunicMulticast);
-        agregarFila(contenedor, "Dirección MAC PRIME", p.primeMacAddress);
-        agregarFila(contenedor, "Tensión primaria [V]", String.format("%.1f", p.primaryVoltage));
-        agregarFila(contenedor, "Tensión secundaria [V]", String.format("%.1f", p.secondaryVoltage));
-        agregarFila(contenedor, "Corriente primaria [A]", String.format("%.1f", p.primaryCurrent));
-        agregarFila(contenedor, "Corriente secundaria [A]", String.format("%.1f", p.secondaryCurrent));
-        agregarFila(contenedor, "Umbral huecos de tensión [s]", String.valueOf(p.thresholdVoltageSags));
-        agregarFila(contenedor, "Umbral sobretensiones [s]", String.valueOf(p.thresholdVoltageSwells));
-        agregarFila(contenedor, "Periodo 1 curva de carga [s]", String.valueOf(p.loadProfilePeriod1));
-        agregarFila(contenedor, "Cierre demanda / potencia contratada [%]",
+        agregarFila(contenedor, getString(R.string.params_fecha), p.fecha);
+        agregarFila(contenedor, getString(R.string.params_serie), p.serialNumber);
+        agregarFila(contenedor, getString(R.string.params_fabricante), p.unesaManufacturer);
+        agregarFila(contenedor, getString(R.string.params_modelo), p.unesaModelType);
+        agregarFila(contenedor, getString(R.string.params_anio), p.manufacturingYear);
+        agregarFila(contenedor, getString(R.string.params_tipo_equipo), p.typeOfEquipment);
+        agregarFila(contenedor, getString(R.string.params_fw), p.firmwareVersion);
+        agregarFila(contenedor, getString(R.string.params_fw_prime), p.primeFirmwareVersion);
+        agregarFila(contenedor, getString(R.string.params_protocolo), p.protocol);
+        agregarFila(contenedor, getString(R.string.params_multicast), p.idComunicMulticast);
+        agregarFila(contenedor, getString(R.string.params_mac), p.primeMacAddress);
+        agregarFila(contenedor, getString(R.string.params_tension_prim), String.format("%.1f", p.primaryVoltage));
+        agregarFila(contenedor, getString(R.string.params_tension_sec), String.format("%.1f", p.secondaryVoltage));
+        agregarFila(contenedor, getString(R.string.params_corriente_prim), String.format("%.1f", p.primaryCurrent));
+        agregarFila(contenedor, getString(R.string.params_corriente_sec), String.format("%.1f", p.secondaryCurrent));
+        agregarFila(contenedor, getString(R.string.params_umbral_huecos), String.valueOf(p.thresholdVoltageSags));
+        agregarFila(contenedor, getString(R.string.params_umbral_sobret), String.valueOf(p.thresholdVoltageSwells));
+        agregarFila(contenedor, getString(R.string.params_periodo1), String.valueOf(p.loadProfilePeriod1));
+        agregarFila(contenedor, getString(R.string.params_cierre_demanda),
                 String.format("%.2f", p.demandCloseContractedPower));
-        agregarFila(contenedor, "Tensión de referencia [V]", String.valueOf(p.referenceVoltage));
-        agregarFila(contenedor, "Umbral corte largo [s]", String.valueOf(p.longPowerFailureThreshold));
-        agregarFila(contenedor, "Umbral hueco de tensión [%]", String.format("%.2f", p.voltageSagThreshold));
-        agregarFila(contenedor, "Umbral sobretensión [%]", String.format("%.2f", p.voltageSwellThreshold));
-        agregarFila(contenedor, "Umbral corte de tensión [%]", String.format("%.2f", p.voltageCutOffThreshold));
-        agregarFila(contenedor, "Facturación mensual automática", p.automaticMonthlyBilling);
-        agregarFila(contenedor, "Modo de visualización rotativa", p.scrollDisplayMode);
-        agregarFila(contenedor, "Tiempo de visualización rotativa", String.valueOf(p.timeForScrollDisplay));
+        agregarFila(contenedor, getString(R.string.params_tension_ref), String.valueOf(p.referenceVoltage));
+        agregarFila(contenedor, getString(R.string.params_corte_largo), String.valueOf(p.longPowerFailureThreshold));
+        agregarFila(contenedor, getString(R.string.params_umbral_hueco_pct), String.format("%.2f", p.voltageSagThreshold));
+        agregarFila(contenedor, getString(R.string.params_umbral_sobret_pct), String.format("%.2f", p.voltageSwellThreshold));
+        agregarFila(contenedor, getString(R.string.params_umbral_corte_pct), String.format("%.2f", p.voltageCutOffThreshold));
+        agregarFila(contenedor, getString(R.string.params_fact_mensual), p.automaticMonthlyBilling);
+        agregarFila(contenedor, getString(R.string.params_modo_rotativa), p.scrollDisplayMode);
+        agregarFila(contenedor, getString(R.string.params_tiempo_rotativa), String.valueOf(p.timeForScrollDisplay));
     }
 
     private void agregarFila(LinearLayout contenedor, String etiqueta, String valor) {

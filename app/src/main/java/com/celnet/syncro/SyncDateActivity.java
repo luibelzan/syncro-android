@@ -89,7 +89,7 @@ public class SyncDateActivity extends BaseActivity {
             try {
                 utcOffsetMinutes = Integer.parseInt(timezoneStr);
             } catch (NumberFormatException e) {
-                Toast.makeText(this, "La zona horaria debe ser un número entero (ej: 120)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.sd_zona_invalida, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -125,7 +125,7 @@ public class SyncDateActivity extends BaseActivity {
                         checkBoxManual.setEnabled(true);
 
                         Toast.makeText(SyncDateActivity.this,
-                                "Fecha y hora sincronizada correctamente",
+                                R.string.sd_ok,
                                 Toast.LENGTH_LONG).show();
                     });
 
@@ -137,8 +137,9 @@ public class SyncDateActivity extends BaseActivity {
                         btnNext.setEnabled(true);
                         checkBoxManual.setEnabled(true);
                         Toast.makeText(SyncDateActivity.this,
-                                "Error de conexión: " + e.getClass().getSimpleName() +
-                                        " - " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                getString(R.string.error_conexion_detalle,
+                                        e.getClass().getSimpleName(), e.getMessage()),
+                                Toast.LENGTH_LONG).show();
                     });
                 } finally {
                     conn.close();

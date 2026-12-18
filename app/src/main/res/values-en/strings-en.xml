@@ -155,4 +155,475 @@
         <item>Passive (recommended)</item>
         <item>Active</item>
     </string-array>
+    <string name="contrasena">Password</string>
+    <string name="error_titulo">Error</string>
+    <string name="aceptar">OK</string>
+    <string name="pw_programar_lectura">Program read password</string>
+    <string name="pw_programar_escritura">Program write password</string>
+    <string name="pw_programar_firmware">Program firmware password</string>
+    <string name="pw_firmware_actual_hint">Current firmware password (to open the session)</string>
+    <string name="pw_aviso">When programming, remember to set the write mode on the CN</string>
+    <string name="pw_marcar_una">Select at least one password to program</string>
+    <string name="pw_ok">Password(s) programmed successfully</string>
+    <string name="pw_linea_lectura">Read: %1$s</string>
+    <string name="pw_linea_gestion">Management: %1$s</string>
+    <string name="pw_linea_firmware">Firmware: %1$s</string>
+    <string name="pw_error_alguna">Some password could not be programmed.</string>
+    <string name="pw_error_conexion">Could not connect to the meter.</string>
+    <string name="pw_cifras">Must have 1 to 8 digits</string>
+    <string name="error_lectura_titulo">Read error</string>
+    <string name="cierres_error_lectura">The meter closures could not be read.\n\n%1$s</string>
+    <string name="err_fecha_inicio_vacia">You must select a start date</string>
+    <string name="err_fecha_fin_vacia">You must select an end date</string>
+    <string name="err_fecha_inicio_posterior">The start date cannot be later than the end date</string>
+    <string name="err_fecha_formato">Invalid date format</string>
+    <string-array name="cierres_array">
+        <item>Daily (S05)</item>
+        <item>Monthly (S04)</item>
+        <item>Current (S27)</item>
+    </string-array>
+    <string-array name="contratos_array">
+        <item>Contract 1</item>
+        <item>Contract 2</item>
+        <item>Contract 3</item>
+        <item>All contracts</item>
+    </string-array>
+    <string name="dlms_autenticacion">Authentication</string>
+    <string name="dlms_tipo_autenticacion">Authentication type</string>
+    <string name="dlms_direcciones">DLMS addresses</string>
+    <string name="dlms_dir_cliente">Client address</string>
+    <string name="dlms_dir_cliente_ayuda">Usually 1 (0x01)</string>
+    <string name="dlms_disp_logico">Logical device</string>
+    <string name="dlms_disp_fisico">Physical device ID</string>
+    <string name="dlms_tam_dir">Server address size</string>
+    <string name="dlms_tam_dir_ayuda">Used in getServerAddress (logical device, physical device, size)</string>
+    <string name="dlms_guardada">Settings saved</string>
+    <string name="dlms_pass_vacia">The password cannot be empty</string>
+    <string name="dlms_valores_invalidos">The numeric values are not valid</string>
+    <string name="error_lectura_iec_titulo">Read error (IEC-870)</string>
+    <string name="curvas_error_iec">The load profile could not be read.\n\n%1$s</string>
+    <string name="curvas_error_dlms">The selected load profile could not be read.\n\n%1$s</string>
+    <string name="curvas_iec_solo_s02">Over IEC-870 only the load profile (S02) is available.</string>
+    <string name="sel_fecha_inicio">Select a start date</string>
+    <string name="sel_fecha_fin">Select an end date</string>
+    <string name="dcd_error_leer">Could not read Differential Current Detection.</string>
+    <string name="dcd_error_programar">Could not program Differential Current Detection.</string>
+    <string name="dcd_revisar_campos">Check that all three fields have valid numeric values.</string>
+    <string name="dcd_programado_ok">Differential Current Detection programmed successfully</string>
+    <string name="estado_sonda_titulo">Probe status</string>
+    <string name="estado_nombre">Name</string>
+    <string name="estado_bateria">Battery</string>
+    <string name="sonda_conectando">Connecting...</string>
+    <string name="sonda_leyendo_bateria">Reading battery...</string>
+    <string name="sonda_bluetooth_no_disponible">Bluetooth not available</string>
+    <string name="sonda_permiso_bluetooth">Bluetooth permission not granted</string>
+    <string name="sonda_no_encontrada">Probe not found</string>
+    <string name="sonda_nombre_valor">Name: %1$s</string>
+    <string name="sonda_bateria_valor">Battery: %1$s</string>
+    <string name="sonda_sin_respuesta">No response</string>
+    <string name="sonda_error">Error: %1$s</string>
+    <string name="evt_estandar">Standard</string>
+    <string name="evt_general">General</string>
+    <string name="evt_contrato_imp">Power contract (import)</string>
+    <string name="evt_sincronizacion">Synchronization</string>
+    <string name="evt_contrato_exp">Power contract (export)</string>
+    <string name="evt_calidad">Quality</string>
+    <string name="evt_calidad_suministro">Power quality</string>
+    <string name="evt_fin_calidad">End of quality event</string>
+    <string name="evt_fraude">Fraud</string>
+    <string name="evt_demanda">Demand</string>
+    <string name="evt_comunicaciones">Communications</string>
+    <string name="evt_seguridad">Security</string>
+    <string name="evt_seg_correctas">Successful security operations</string>
+    <string name="evt_seg_fallidas">Failed security operations</string>
+    <string name="evt_tipo_n">Event type %1$d</string>
+    <string name="evt_algunos_error">Some event types could not be read:\n%1$s</string>
+    <string name="evt_error_lectura_msg">The meter events could not be read.\n\n%1$s</string>
+    <string name="evt_seleccione_tipo">Select at least one event type</string>
+    <string name="ids_numero_serie">Serial number</string>
+    <string name="ids_fabricante">Manufacturer</string>
+    <string name="ids_modelo">Model</string>
+    <string name="ids_fabricado_en">Made in</string>
+    <string name="ids_tipo_equipo">Equipment type</string>
+    <string name="ids_error_lectura_msg">The meter identifiers could not be read.\n\n%1$s</string>
+    <string-array name="iec_cierres_tipo_array">
+        <item>Stored</item>
+        <item>Current</item>
+    </string-array>
+    <string name="iec_cierres_sin_titulo">No closures</string>
+    <string name="iec_cierres_sin_en_curso">The meter returned no current values.</string>
+    <string name="iec_cierres_sin_memorizados">The meter has no stored closures between %1$s and %2$s.</string>
+    <string name="iec_cierres_titulo_en_curso">Current closures</string>
+    <string name="iec_cierres_titulo_memorizados">Stored closures</string>
+    <string name="iec_puertos_titulo">Port settings</string>
+    <string name="iec_paridad">Parity</string>
+    <string-array name="iec_paridad_array">
+        <item>None</item>
+        <item>Even</item>
+        <item>Odd</item>
+    </string-array>
+    <string-array name="iec_periodo_array">
+        <item>Hourly</item>
+        <item>Quarter-hourly</item>
+        <item>Daily</item>
+    </string-array>
+    <string name="iec_periodo_hint">Profile period</string>
+    <string name="iec_curva_diaria_no_disponible">The daily profile is not yet available over IEC-870</string>
+    <string name="iecd_programar_fecha">Set meter date and time</string>
+    <string name="iecd_zona_horaria">Time zone</string>
+    <string name="iecd_manual">Set the values manually</string>
+    <string name="iecd_manual_ayuda">If unchecked, the current time of the phone is set.</string>
+    <string name="iecd_programar_dst">Set the official daylight saving change dates and times</string>
+    <string name="iecd_dst_verano">Change from winter to summer time</string>
+    <string name="iecd_dst_invierno">Change from summer to winter time</string>
+    <string name="iecd_marcar_una">Select at least one of the two options to set</string>
+    <string name="iecd_zona_invalida">The time zone must be a whole number of minutes (e.g. 120)</string>
+    <string name="iecd_prog_ok">Date and time set successfully.\nMeter time: %1$s</string>
+    <string name="iecd_prog_dst_ok">Official daylight saving change dates set.</string>
+    <string name="iecd_error_leer">The meter date and time could not be read.</string>
+    <string name="iecd_error_programar">The meter could not be programmed.</string>
+    <string name="iecd_error_titulo">Error (IEC-870)</string>
+    <string-array name="iec_eventos_tipo_array">
+        <item>All events</item>
+        <item>Start-ups and voltage below limits</item>
+        <item>Synchronization and time change</item>
+        <item>Parameter change</item>
+        <item>Internal errors</item>
+        <item>Intrusion</item>
+        <item>Communications</item>
+        <item>Private key</item>
+        <item>Contract I</item>
+        <item>Contract II</item>
+        <item>Contract III</item>
+    </string-array>
+    <string name="iec_eventos_hint">Event type</string>
+    <string name="iec_eventos_sin_titulo">No events</string>
+    <string name="iec_eventos_sin_todos">The meter has no events in the selected range.</string>
+    <string name="iec_eventos_sin_tipo">The meter has no events of this type in the selected range.</string>
+    <string name="iec_eventos_avisos">Some records could not be read:\n%1$s</string>
+    <string name="iec_eventos_error_lectura">The events could not be read.\n\n%1$s</string>
+    <string name="iecids_titulo">Device information</string>
+    <string name="iecids_card_titulo">Device information (read-only)</string>
+    <string name="iecids_aviso">Press “Read” to get the device information.</string>
+    <string name="iecids_serie">Serial no.: %1$s</string>
+    <string name="iecids_cod_fab">Manufacturer code: %1$s</string>
+    <string name="iecids_modelo">Recorder model: %1$s</string>
+    <string name="iecids_firmware">Firmware version: %1$s</string>
+    <string name="iecids_fecha_protocolo">Protocol version date: %1$s</string>
+    <string name="iecids_fecha_version">Device version date: %1$s</string>
+    <string name="iecids_bateria">Battery charge status: %1$s</string>
+    <string name="iecids_modem">Modem initialization string: %1$s</string>
+    <string name="iecids_rel_tension">Voltage ratio: %1$d / %2$d dV</string>
+    <string name="iecids_rel_corriente">Current ratio: %1$d / %2$d dA</string>
+    <string name="iecids_periodo">Load profile %1$d integration period: %2$s min</string>
+    <string name="iecids_contrato_activo">Contract %1$d: active</string>
+    <string name="iecids_contrato_inactivo">Contract %1$d: inactive</string>
+    <string name="iecids_error_leer">The device information could not be read.</string>
+    <string name="cancelar">Cancel</string>
+    <string name="iecinfo_titulo">Port configuration</string>
+    <string name="iecinfo_serie1">Serial port 1</string>
+    <string name="iecinfo_serie2">Serial port 2</string>
+    <string name="iecinfo_optico">Optical port</string>
+    <string name="iecinfo_velocidad">Speed</string>
+    <string name="iecinfo_params_hint">Data bits, parity, stop</string>
+    <string name="iecinfo_modo">Mode</string>
+    <string name="iecinfo_no_modificar">Do not modify</string>
+    <string name="iecinfo_marcar_puerto">Select at least one port to program</string>
+    <string name="iecinfo_modo_rango">Must be between 0 and 255</string>
+    <string name="iecinfo_programar_titulo">Program ports</string>
+    <string name="iecinfo_confirma">The following will be programmed:\nSerial 1: %1$s\nSerial 2: %2$s\nOptical: %3$s\n\nRemember to have the write mode enabled on the CN.</string>
+    <string name="iecinfo_modo_n">, mode %1$s</string>
+    <string name="iecinfo_sin_cambios">no changes</string>
+    <string name="iecinfo_baudios">%1$s baud</string>
+    <string name="iecinfo_vel_sin_cambios">speed unchanged</string>
+    <string name="iecinfo_params_sin_cambios">bits/parity/stop unchanged</string>
+    <string name="iecinfo_programada">Port configuration programmed</string>
+    <string name="iecinfo_error_leer">The port configuration could not be read.</string>
+    <string name="iecinfo_error_programar">The port configuration could not be programmed.</string>
+    <string name="lectura_en_curso">Reading in progress, please wait…</string>
+    <string name="iec_instant_error_lectura">The instantaneous values could not be read.\n\n%1$s</string>
+    <string-array name="stg_after_generate_ui_array">
+        <item>Save and try to send to the FTP immediately</item>
+        <item>Only save, to send to the FTP later</item>
+    </string-array>
+    <string-array name="stg_after_send_ui_array">
+        <item>Move to the device\'s backup folder</item>
+        <item>Delete from the device</item>
+    </string-array>
+    <string name="stg_formato">Report format</string>
+    <string name="stg_max_caracteres">Maximum %1$d characters</string>
+    <string name="iectrafo_titulo">Transformation ratio</string>
+    <string name="iectrafo_tension">Voltage</string>
+    <string name="iectrafo_corriente">Current</string>
+    <string name="iectrafo_num_dv">Numerator (primary) [deciVolts]</string>
+    <string name="iectrafo_den_dv">Denominator (secondary) [deciVolts]</string>
+    <string name="iectrafo_num_da">Numerator (primary) [deciAmps]</string>
+    <string name="iectrafo_den_da">Denominator (secondary) [deciAmps]</string>
+    <string name="iectrafo_programar_titulo">Program transformation ratio</string>
+    <string name="iectrafo_confirma">Voltage: %1$s / %2$s dV\nCurrent: %3$s / %4$s dA\n\nRemember to have the write mode enabled on the CN.</string>
+    <string name="iectrafo_programada">Transformation ratio programmed</string>
+    <string name="iectrafo_error_leer">The transformation ratio could not be read.</string>
+    <string name="iectrafo_error_programar">The transformation ratio could not be programmed.</string>
+    <string name="campo_obligatorio">Required field</string>
+    <string name="numero_invalido">Invalid number</string>
+    <string name="iectrafo_rango">Must be between 1 and %1$s</string>
+    <string name="info_codigo">License code: %1$s</string>
+    <string name="info_sin_licencia">No license</string>
+    <string name="info_tipo">License type: %1$s</string>
+    <string name="info_valida">License valid until: %1$s</string>
+    <string name="info_usuario">Current user: %1$s</string>
+    <string name="main_ip_vacia">Enter an IP address</string>
+    <string name="main_ip_invalida">Invalid IP format</string>
+    <string name="main_puerto_vacio">Enter a port</string>
+    <string name="main_puerto_invalido">Invalid port</string>
+    <string name="main_puerto_rango">The port must be between 1 and 65535</string>
+    <string name="main_licencia_titulo">License not valid for this protocol</string>
+    <string name="main_licencia_msg">Your license includes: %1$s.\nIt does not include %2$s. Contact support to extend it.</string>
+    <string name="main_iec_link_vacio">Enter the link address</string>
+    <string name="main_iec_punto_vacio">Enter the measuring point</string>
+    <string name="main_valor_numerico">Invalid numeric value</string>
+    <string-array name="output_led_array">
+        <item>0: Active energy: off with no load and on (blinking) with load</item>
+        <item>1: Reactive energy: off with no load and on (blinking) with load</item>
+        <item>2: Active energy: on with no load and on (blinking) with load</item>
+        <item>3: Reactive energy: on with no load and on (blinking) with load</item>
+        <item>4: All LEDs on (meters with 2 LEDs)</item>
+        <item>5: All LEDs off (meters with 2 LEDs)</item>
+    </string-array>
+    <string name="pantalla_marcar_una">Select at least one parameter to program</string>
+    <string name="pantalla_tiempo_vacio">The time cannot be empty</string>
+    <string name="pantalla_entero">Must be a whole number</string>
+    <string name="pantalla_modo_vacio">The mode cannot be empty</string>
+    <string name="pantalla_una_letra">Must be a single uppercase letter</string>
+    <string name="pantalla_led_invalido">Select a valid Output LED option</string>
+    <string name="pantalla_prog_ok">Parameters programmed successfully</string>
+    <string name="pantalla_prog_parcial_titulo">Partial programming</string>
+    <string name="pantalla_prog_parcial_cab">Some parameters could not be programmed:\n</string>
+    <string name="pantalla_fallo_modo">- Display mode\n</string>
+    <string name="pantalla_fallo_tiempo">- Scroll time\n</string>
+    <string name="pantalla_fallo_led">- Output LED</string>
+    <string name="params_leyendo">Reading parameters…</string>
+    <string name="params_sin_datos">No data to export</string>
+    <string name="params_guardado_posterior">File saved for later sending</string>
+    <string name="params_enviado_ok">File sent successfully</string>
+    <string name="params_enviado_error">Error sending file</string>
+    <string name="params_guardar_error">Error saving the file</string>
+    <string name="params_error_lectura">The meter parameters could not be read.\n\n%1$s</string>
+    <string name="params_fecha">Date</string>
+    <string name="params_serie">Serial number</string>
+    <string name="params_fabricante">Manufacturer (UNESA)</string>
+    <string name="params_modelo">Model (UNESA)</string>
+    <string name="params_anio">Manufacturing year</string>
+    <string name="params_tipo_equipo">Equipment type</string>
+    <string name="params_fw">Firmware version</string>
+    <string name="params_fw_prime">PRIME firmware version</string>
+    <string name="params_protocolo">Protocol</string>
+    <string name="params_multicast">Multicast communication ID</string>
+    <string name="params_mac">PRIME MAC address</string>
+    <string name="params_tension_prim">Primary voltage [V]</string>
+    <string name="params_tension_sec">Secondary voltage [V]</string>
+    <string name="params_corriente_prim">Primary current [A]</string>
+    <string name="params_corriente_sec">Secondary current [A]</string>
+    <string name="params_umbral_huecos">Voltage sag threshold [s]</string>
+    <string name="params_umbral_sobret">Overvoltage threshold [s]</string>
+    <string name="params_periodo1">Load profile period 1 [s]</string>
+    <string name="params_cierre_demanda">Demand close / contracted power [%]</string>
+    <string name="params_tension_ref">Reference voltage [V]</string>
+    <string name="params_corte_largo">Long outage threshold [s]</string>
+    <string name="params_umbral_hueco_pct">Voltage sag threshold [%]</string>
+    <string name="params_umbral_sobret_pct">Overvoltage threshold [%]</string>
+    <string name="params_umbral_corte_pct">Voltage cut-off threshold [%]</string>
+    <string name="params_fact_mensual">Automatic monthly billing</string>
+    <string name="params_modo_rotativa">Scroll display mode</string>
+    <string name="params_tiempo_rotativa">Scroll display time</string>
+    <string-array name="dual_stack_prime_version_array">
+        <item>1: Communications in Prime 1.3.6 mode</item>
+        <item>2: Communications in Prime 1.4 mode</item>
+        <item>3: Dynamic communications - 1.3.6 or 1.4</item>
+    </string-array>
+    <string name="prime_resultado">Result</string>
+    <string name="prime_modulacion">Prime modulation</string>
+    <string name="prime_sel_canales">Prime 1.4 Channel selection</string>
+    <string name="prime_canal_n">Channel %1$d</string>
+    <string name="prime_res_sel">Prime 1.4 Channel selection :\n</string>
+    <string name="prime_res_activo">Prime 1.4 Active channel\n</string>
+    <string name="prime_res_dual">Dual stack Prime version : </string>
+    <string name="prime_dual_invalido">Select a valid Dual Stack version.</string>
+    <string name="prime_marcar_una">Check at least one section to program</string>
+    <string name="prime_ok">PRIME channel programmed successfully</string>
+    <string name="prime_error_programar_titulo">Programming error</string>
+    <string name="prime_error_programar">The PRIME channel could not be programmed.\n\n%1$s</string>
+    <string name="prime_error_leer">The PRIME channel could not be read.\n\n%1$s</string>
+    <string name="primeseg_constelacion">Prime 1.4 constellation/coding</string>
+    <string name="primeseg_mac_max">Prime 1.4 MAC maximum band search time</string>
+    <string name="primeseg_mac_min">Prime 1.4 MAC minimum band search time</string>
+    <string name="primeseg_valor_invalido">Invalid value</string>
+    <string name="primeseg_ok">PRIME security programmed successfully</string>
+    <string name="primeseg_error_leer">The PRIME security could not be read.</string>
+    <string name="primeseg_error_programar">The PRIME security could not be programmed.</string>
+    <string-array name="program_contracts_array">
+        <item>Contract 1</item>
+        <item>Contract 2</item>
+        <item>Contract 3</item>
+    </string-array>
+    <string name="pc_hora">Time</string>
+    <string name="pc_programando">Programming contract…</string>
+    <string name="pc_sel_mes">Select month</string>
+    <string name="pc_sel_dia">Select day</string>
+    <string name="pc_completa_potencias">Fill in all power limits</string>
+    <string name="pc_potencias_numericas">Power limits must be numeric</string>
+    <string name="pc_falta_fecha_hora">Enter the activation date and time</string>
+    <string name="pc_fecha_invalida">Invalid activation date or time</string>
+    <string name="pc_falta_mes_dia">Select the billing month and day</string>
+    <string name="pc_marca_uno">Select at least one parameter to program</string>
+    <string name="pc_ok">Contract %1$d programmed successfully</string>
+    <string name="pc_fallo">Error programming contract %1$d. Check the application log.</string>
+    <string name="pc_error">Error programming contract: %1$s</string>
+    <string name="rep_todos">All</string>
+    <string name="rep_sel_uno">Select at least one report</string>
+    <string name="rep_eliminar_titulo">Delete reports</string>
+    <string name="rep_con_error">, %1$d with errors</string>
+    <plurals name="rep_eliminar_msg">
+        <item quantity="one">Are you sure you want to delete %1$d report from the device? This action cannot be undone.</item>
+        <item quantity="other">Are you sure you want to delete %1$d reports from the device? This action cannot be undone.</item>
+    </plurals>
+    <plurals name="rep_eliminados">
+        <item quantity="one">%1$d report deleted</item>
+        <item quantity="other">%1$d reports deleted</item>
+    </plurals>
+    <plurals name="rep_enviados">
+        <item quantity="one">%1$d report sent</item>
+        <item quantity="other">%1$d reports sent</item>
+    </plurals>
+    <string name="rc_col_contrato">Contract</string>
+    <string name="rc_col_periodo">Period</string>
+    <string name="rcc_error_generar">Error generating the file</string>
+    <string name="rcm_col_fecha_fin">End Date</string>
+    <string name="rcm_col_fecha_max">Max Date</string>
+    <string name="rcu_fecha_hora">Date/Time</string>
+    <string name="rcu_export_no_disponible">Export not yet available for this curve type</string>
+    <string name="rcu_error_xml">Error generating the XML file</string>
+    <string name="rd_fecha_contador">Meter date and time</string>
+    <string name="rd_fecha_sistema">System date and time</string>
+    <string name="rd_diferencia">Difference</string>
+    <string name="rd_sin_fecha">The date could not be obtained</string>
+    <string name="rd_formato_no_reconocido">Unrecognised date format</string>
+    <plurals name="rd_segundos">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <string name="re_col_fecha_hora">Date / Time</string>
+    <string name="re_col_grupo">Group</string>
+    <string name="re_col_descripcion">Description</string>
+    <string name="ri_estado_anterior">Previous state</string>
+    <string name="ri_estado_actual">Current state</string>
+    <string name="ri_modo">Mode</string>
+    <string name="ric_titulo_defecto">Stored billing closings</string>
+    <string name="ric_contador">Meter %1$s</string>
+    <string name="ric_sin_registros">No records to show.</string>
+    <string name="ric_en_curso_solo_excel">Current billing closings can only be exported to Excel</string>
+    <string name="ric_cierre_contrato">Closing for contract no. %1$s</string>
+    <string name="ric_periodo">From %1$s\nto %2$s</string>
+    <string name="ric_f_activa_abs">Active abs. [kWh]</string>
+    <string name="ric_f_activa_inc">Active inc. [kWh]</string>
+    <string name="ric_f_ind_abs">Inductive react. abs. [kVArh]</string>
+    <string name="ric_f_ind_inc">Inductive react. inc.</string>
+    <string name="ric_f_cap_abs">Capacitive react. abs. [kVArh]</string>
+    <string name="ric_f_cap_inc">Capacitive react. inc.</string>
+    <string name="ric_f_res7">Reserved 7</string>
+    <string name="ric_f_res8">Reserved 8</string>
+    <string name="ric_f_maximetro">Maximeter</string>
+    <string name="ric_f_fecha_max">Maximeter date</string>
+    <string name="ric_f_exceso">Power excess</string>
+    <string name="ric_f_calidad">Quality A/Ri/Rc</string>
+    <string name="rid_cambio_hora">Official time change</string>
+    <string name="rid_verano">"Summer:   %1$s"</string>
+    <string name="rid_invierno">"Winter:   %1$s"</string>
+    <string name="riv_sin_valores">No values to show.</string>
+    <string name="riv_titulo">Instantaneous values</string>
+    <string name="riv_contador">Meter</string>
+    <string name="riv_timestamp">Timestamp</string>
+    <string name="riv_fase">Phase %1$d</string>
+    <string name="riv_sec">Secondary voltage / current</string>
+    <string name="riv_col_tension">Voltage [V]</string>
+    <string name="riv_col_corriente">Current [A]</string>
+    <string name="riv_relacion_titulo">Transformation ratio</string>
+    <string name="riv_col_primario">Primary</string>
+    <string name="riv_col_secundario">Secondary</string>
+    <string name="riv_col_relacion">Ratio</string>
+    <string name="riv_tension_dv">Voltage [dV]</string>
+    <string name="riv_corriente_da">Current [dA]</string>
+    <string name="riv_primario_calc">Primary (calculated)</string>
+    <string name="riv_potencias">Instantaneous power</string>
+    <string name="riv_total">Total</string>
+    <string name="riv_col_activa">Active [kW]</string>
+    <string name="riv_col_reactiva">Reactive [kVAr]</string>
+    <string name="riv_col_fp">PF</string>
+    <string name="riv_energias">Energies</string>
+    <string name="riv_e_act_imp">Active import</string>
+    <string name="riv_e_act_exp">Active export</string>
+    <string name="riv_e_react_q">Reactive Q%1$d</string>
+    <string name="riv_nota_invalido">* Value flagged as invalid by the meter.</string>
+    <string name="rp_desplazamiento">Display scrolling</string>
+    <string name="rp_tiempo">Scroll time</string>
+    <string name="rp_modo">Scroll mode</string>
+    <string name="rp_led">Output LED</string>
+    <string name="rps_parametros">Prime 1.4 parameters</string>
+    <string name="rps_habilitado">Enabled</string>
+    <string name="rps_deshabilitado">Disabled</string>
+    <string name="sd_titulo_card">Date, time and time zone</string>
+    <string name="sd_hint_fecha_hora">Date and time</string>
+    <string name="sd_hint_zona">Time zone</string>
+    <string name="sd_manual">Set the values manually</string>
+    <string name="sd_zona_invalida">The time zone must be a whole number (e.g. 120)</string>
+    <string name="sd_ok">Date and time synchronised successfully</string>
+    <string name="tf_no_leida">The transformation ratio could not be read</string>
+    <string name="tf_leida">Transformation ratio read</string>
+    <string name="tf_introduce_una">Enter at least one ratio (voltage or current)</string>
+    <string name="tf_ok">Transformation ratio programmed successfully</string>
+    <string name="tf_fallo_cab">Could not program:\n</string>
+    <string name="tf_fallo_corriente">- Current ratio</string>
+    <string name="tf_fallo_tension">- Voltage ratio</string>
+    <string name="tf_revisa">\nCheck that the meter is in write mode.</string>
+    <string name="tf_rellena">Fill in this value too</string>
+    <string name="vi_error_lectura">The meter instantaneous values could not be read.\n\n%1$s</string>
+    <string name="vc_error_leer">Error reading the contract: %1$s</string>
+    <string name="login_subtitulo">Sign in to continue</string>
+    <string name="login_usuario">Username</string>
+    <string name="login_password">Password</string>
+    <string name="login_entrar">Sign in</string>
+    <string name="login_vacio">Enter username and password</string>
+    <string name="login_bloqueado">Too many attempts. Try again in %1$s min.</string>
+    <string name="login_desactivado">This user is disabled. Contact the administrator.</string>
+    <string name="login_incorrecto">Incorrect username or password</string>
+    <string name="login_incorrecto_intentos">Incorrect username or password (%1$s attempts left)</string>
+    <string name="us_solo_admin">Only an administrator can manage users</string>
+    <string name="us_accion_perfil">Change profile</string>
+    <string name="us_accion_restablecer">Reset password</string>
+    <string name="us_accion_desactivar">Disable user</string>
+    <string name="us_accion_activar">Enable user</string>
+    <string name="us_desactivado">User disabled</string>
+    <string name="us_activado">User enabled</string>
+    <string name="us_cerrar">Close</string>
+    <string name="us_perfil_de">Profile of %1$s</string>
+    <string name="us_guardar">Save</string>
+    <string name="us_perfil_actualizado">Profile updated</string>
+    <string name="us_pass_temporal">Temporary password</string>
+    <string name="us_restablecer_titulo">Reset password for %1$s</string>
+    <string name="us_restablecer_msg">The user will have to change it on next sign-in.</string>
+    <string name="us_restablecer_btn">Reset</string>
+    <string name="us_pass_restablecida">Password reset</string>
+    <string name="us_nuevo">New user</string>
+    <string name="us_crear">Create</string>
+    <string name="us_creado">User created. They must change the password on first sign-in.</string>
+    <string name="us_det_desactivado">Disabled</string>
+    <string name="us_det_pendiente">Password change pending</string>
+    <string name="us_titulo">Users</string>
+    <string name="rol_admin">Administrator</string>
+    <string name="rol_gestor">Manager</string>
+    <string name="rol_lector">Reader</string>
+    <string name="dcp_nueva">New password</string>
+    <string name="dcp_repetir">Repeat the password</string>
+    <string name="dun_password_inicial">Initial password</string>
+    <string name="dun_perfil">Profile</string>
 </resources>

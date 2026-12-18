@@ -101,7 +101,7 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
                     btnProgramar.setEnabled(true);
-                    mostrarError("No se pudo leer Differential Current Detection.", e);
+                    mostrarError(getString(R.string.dcd_error_leer), e);
                 });
             } finally {
                 if (conn != null) conn.close();
@@ -118,8 +118,7 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
         Double umbralCorrienteMinima = parseDoubleSeguro(etUmbralCorrienteMinima.getText().toString());
 
         if (umbralVariacion == null || umbralTiempo == null || umbralCorrienteMinima == null) {
-            Toast.makeText(this, "Revisa que los tres campos tengan valores numéricos válidos.",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.dcd_revisar_campos, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -149,8 +148,7 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
                     btnProgramar.setEnabled(true);
-                    Toast.makeText(this, "Differential Current Detection programado correctamente",
-                            Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.dcd_programado_ok, Toast.LENGTH_SHORT).show();
                 });
 
             } catch (Exception e) {
@@ -160,7 +158,7 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
                     progressBar.setVisibility(View.GONE);
                     btnLeerActual.setEnabled(true);
                     btnProgramar.setEnabled(true);
-                    mostrarError("No se pudo programar Differential Current Detection.", e);
+                    mostrarError(getString(R.string.dcd_error_programar), e);
                 });
             } finally {
                 if (conn != null) conn.close();
@@ -208,9 +206,9 @@ public class DeteccionCorrienteDiferencialActivity extends BaseActivity {
 
     private void mostrarError(String titulo, Exception e) {
         new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Error")
+                .setTitle(R.string.error_titulo)
                 .setMessage(titulo + "\n\n" + e.getMessage())
-                .setPositiveButton("Aceptar", null)
+                .setPositiveButton(R.string.aceptar, null)
                 .setCancelable(true)
                 .show();
     }
