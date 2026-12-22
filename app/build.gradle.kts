@@ -64,4 +64,6 @@ dependencies {
 // Room 2.6.1 falla con proyectos compilados con Kotlin 2.1:
 // "Provided Metadata instance has version 2.1.0, while maximum supported version is 2.0.0".
     implementation("androidx.recyclerview:recyclerview:1.3.2")   // si no la tienes ya
+    implementation("androidx.work:work-runtime:2.10.0")
+    implementation("com.google.firebase:firebase-auth")
 }

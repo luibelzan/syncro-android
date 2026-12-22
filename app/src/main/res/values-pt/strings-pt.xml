@@ -626,4 +626,6 @@
     <string name="dcp_repetir">Repita a palavra-passe</string>
     <string name="dun_password_inicial">Palavra-passe inicial</string>
     <string name="dun_perfil">Perfil</string>
+    <string name="pc_act_inmediata">Ativação imediata</string>
+    <string name="pc_act_programada">Definir data de ativação</string>
 </resources>

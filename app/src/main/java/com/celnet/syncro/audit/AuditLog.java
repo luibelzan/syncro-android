@@ -56,7 +56,9 @@ public final class AuditLog {
             synchronized (AuditLog.class) {
                 if (instancia == null) {
                     Context app = contexto.getApplicationContext();
-                    instancia = new AuditLog(new File(app.getFilesDir(), DIR), AuditMeta.deContexto(app));
+                    AuditLog nueva = new AuditLog(new File(app.getFilesDir(), DIR), AuditMeta.deContexto(app));
+                    nueva.appCtx = app;
+                    instancia = nueva;
                 }
             }
         }
@@ -93,6 +95,7 @@ public final class AuditLog {
 
     private final File dir;
     private final AuditMeta meta;
+    private volatile Context appCtx; // para avisar a la subida (AuditSync); null en pruebas fuera de Android
     private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "audit-log");
         t.setDaemon(true);
@@ -266,6 +269,7 @@ public final class AuditLog {
         campo(d, "motivo_fin", motivo).append('}');
         anadir(ficheroSesion, linea("F", sesionId, d.toString()));
         sesionId = null;
+        if (appCtx != null) AuditSync.solicitar(appCtx); // sesión completa: pedir la subida
     }
 
     private void escribirEventoEnIo(AuditEvento e, Date fecha) throws IOException {

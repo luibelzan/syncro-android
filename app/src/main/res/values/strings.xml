@@ -573,7 +573,7 @@
     <string name="info_valida">Licencia válida hasta: %1$s</string>
     <string name="info_usuario">Usuario actual: %1$s</string>
 
-    <string name="info_version" translatable="false">Syncro Ver. 3.0.5 (Pt) - Android</string>
+    <string name="info_version" translatable="false">Syncro Ver. 3.0.4 - Android</string>
     <string name="info_web" translatable="false">http://celnet.es</string>
     <string name="info_direccion" translatable="false">C/Vendimiadoras, 5, Carrión de los Cespedes, Sevilla, 41820. P.I Novaparq</string>
     <string name="info_telefono" translatable="false">(+34) 637594882</string>
@@ -867,5 +867,9 @@
     <!-- DIALOGO USUARIO NUEVO -->
     <string name="dun_password_inicial">Contraseña inicial</string>
     <string name="dun_perfil">Perfil</string>
+
+    <!-- PROGRAMAR CONTRATO - ACTIVACION -->
+    <string name="pc_act_inmediata">Activación inmediata</string>
+    <string name="pc_act_programada">Establecer fecha de activación</string>
 
 </resources>

@@ -7,11 +7,17 @@ import android.view.WindowManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.celnet.syncro.audit.AuditSync;
+
 public class MyApplication extends Application {
 
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // Subida de la auditoría a Firestore: periódica y una vez al arrancar (solo con red).
+        AuditSync.programar(this);
+        AuditSync.solicitar(this);
 
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override

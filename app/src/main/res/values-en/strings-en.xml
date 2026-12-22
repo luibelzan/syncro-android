@@ -626,4 +626,6 @@
     <string name="dcp_repetir">Repeat the password</string>
     <string name="dun_password_inicial">Initial password</string>
     <string name="dun_perfil">Profile</string>
+    <string name="pc_act_inmediata">Immediate activation</string>
+    <string name="pc_act_programada">Set activation date</string>
 </resources>

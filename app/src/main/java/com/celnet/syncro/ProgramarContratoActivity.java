@@ -10,6 +10,8 @@ import android.widget.AutoCompleteTextView;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -26,6 +28,7 @@ import com.celnet.syncro.objects.contracts.ProgramContract;
 import com.celnet.syncro.session.ConnectionConfig;
 import com.celnet.syncro.session.SessionManager;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -39,7 +42,10 @@ public class ProgramarContratoActivity extends AppCompatActivity {
     // CheckBoxes
     private CheckBox checkBoxTarif;
     private CheckBox checkBoxPowerLimit;
-    private CheckBox checkBoxFechaAct;
+    private RadioButton rbActInmediata;
+    private RadioButton rbActProgramada;
+    private TextInputLayout layoutFechaAct;
+    private TextInputLayout layoutHoraAct;
     private CheckBox checkBoxFechaFact;
 
     // Desplegables
@@ -262,9 +268,12 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                 }
             }
 
-            // ── Fecha de activación ─────────────────────────────────────────────
+            // ── Fecha de activación (obligatoria: inmediata o la elegida) ───────
+            final boolean activacionInmediata = rbActInmediata.isChecked();
             Date fechaActivacion = null;
-            if (checkBoxFechaAct.isChecked()) {
+            if (activacionInmediata) {
+                fechaActivacion = new Date(); // activación inmediata = ahora
+            } else {
                 String fechaStr = obtenerFechaInterna(editFechaAct);
                 String horaStr  = editHourAct.getText().toString().trim();
 
@@ -294,13 +303,6 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                 }
 
                 cierreMes = "FFFF/" + month + "/" + day;
-            }
-
-            // ── Validar que hay algo que escribir ───────────────────────────────
-            if (!checkBoxTarif.isChecked() && !checkBoxPowerLimit.isChecked() &&
-                    !checkBoxFechaAct.isChecked() && !checkBoxFechaFact.isChecked()) {
-                Toast.makeText(this, R.string.pc_marca_uno, Toast.LENGTH_SHORT).show();
-                return;
             }
 
             // ── Capturar referencias finales para el hilo ───────────────────────
@@ -335,7 +337,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
                     showProgress(false);
 
                     auditarProgramacion(serie, contractFinal, tarifaFinal, thresholdsFinal,
-                            activacionFinal, cierreFinal, ok, null);
+                            activacionFinal, activacionInmediata, cierreFinal, ok, null);
 
                     // Volver al hilo UI para mostrar resultado
                     runOnUiThread(() ->
@@ -347,7 +349,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
 
                 } catch (Exception e) {
                     auditarProgramacion(serie, contractFinal, tarifaFinal, thresholdsFinal,
-                            activacionFinal, cierreFinal, false, e);
+                            activacionFinal, activacionInmediata, cierreFinal, false, e);
                     showProgress(false);
                     runOnUiThread(() ->
                             Toast.makeText(this,
@@ -367,7 +369,8 @@ public class ProgramarContratoActivity extends AppCompatActivity {
      * Excepción: sin serie = fallo de conexión.
      */
     private void auditarProgramacion(String serie, int contrato, String tarifa, long[] potencias,
-                                     Date activacion, String cierre, boolean ok, Exception error) {
+                                     Date activacion, boolean inmediata, String cierre,
+                                     boolean ok, Exception error) {
         AuditEvento ev = AuditLog.evento(this, AuditTipo.CONTRACT_PROGRAM)
                 .descripcion("Programación del contrato " + contrato)
                 .contador(serie, "DLMS")
@@ -383,6 +386,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
             }
             ev.detalle("potencias", sb.toString());
         }
+        ev.detalle("activacion", inmediata ? "INMEDIATA" : "PROGRAMADA");
         if (activacion != null) {
             ev.detalle("fecha_activacion",
                     new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.ROOT).format(activacion));
@@ -403,7 +407,13 @@ public class ProgramarContratoActivity extends AppCompatActivity {
         // CheckBoxes
         checkBoxTarif = findViewById(R.id.checkBoxTarif);
         checkBoxPowerLimit = findViewById(R.id.checkBoxPowerLimit);
-        checkBoxFechaAct = findViewById(R.id.checkBoxFechaAct);
+        rbActInmediata = findViewById(R.id.rbActInmediata);
+        rbActProgramada = findViewById(R.id.rbActProgramada);
+        layoutFechaAct = findViewById(R.id.layoutFechaAct);
+        layoutHoraAct = findViewById(R.id.layoutHoraAct);
+        RadioGroup rgActivacion = findViewById(R.id.rgActivacion);
+        rgActivacion.setOnCheckedChangeListener((grupo, id) -> actualizarCamposActivacion());
+        actualizarCamposActivacion();
         checkBoxFechaFact = findViewById(R.id.checkBoxFechaFact);
 
         // Potencias
@@ -421,6 +431,15 @@ public class ProgramarContratoActivity extends AppCompatActivity {
         editFechaFactMonth = findViewById(R.id.editFechaFactMonth);
         editFechaFactDay   = findViewById(R.id.editFechaFactDay);
         progressOverlay = findViewById(R.id.progressOverlay);
+    }
+
+    /** Fecha y hora solo se pueden tocar si se eligió "Establecer fecha de activación". */
+    private void actualizarCamposActivacion() {
+        boolean programada = rbActProgramada.isChecked();
+        layoutFechaAct.setEnabled(programada);
+        layoutHoraAct.setEnabled(programada);
+        layoutFechaAct.setAlpha(programada ? 1f : 0.5f);
+        layoutHoraAct.setAlpha(programada ? 1f : 0.5f);
     }
 
     private void showProgress(boolean show) {
