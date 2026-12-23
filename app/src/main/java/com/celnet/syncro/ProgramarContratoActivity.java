@@ -39,6 +39,9 @@ import java.util.Locale;
 
 public class ProgramarContratoActivity extends AppCompatActivity {
 
+    /** Una activación inmediata se escribe como una fecha pasada (así lo indica la especificación). */
+    private static final long MARGEN_ACTIVACION_INMEDIATA_MS = 60L * 60 * 1000;
+
     // CheckBoxes
     private CheckBox checkBoxTarif;
     private CheckBox checkBoxPowerLimit;
@@ -272,7 +275,9 @@ public class ProgramarContratoActivity extends AppCompatActivity {
             final boolean activacionInmediata = rbActInmediata.isChecked();
             Date fechaActivacion = null;
             if (activacionInmediata) {
-                fechaActivacion = new Date(); // activación inmediata = ahora
+                // Activación inmediata = fecha anterior a la actual del contador. Se resta un margen
+                // para no depender de que el reloj del móvil y el del contador coincidan.
+                fechaActivacion = new Date(System.currentTimeMillis() - MARGEN_ACTIVACION_INMEDIATA_MS);
             } else {
                 String fechaStr = obtenerFechaInterna(editFechaAct);
                 String horaStr  = editHourAct.getText().toString().trim();
@@ -387,7 +392,7 @@ public class ProgramarContratoActivity extends AppCompatActivity {
             ev.detalle("potencias", sb.toString());
         }
         ev.detalle("activacion", inmediata ? "INMEDIATA" : "PROGRAMADA");
-        if (activacion != null) {
+        if (activacion != null && !inmediata) {
             ev.detalle("fecha_activacion",
                     new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.ROOT).format(activacion));
         }

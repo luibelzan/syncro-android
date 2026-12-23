@@ -5,6 +5,7 @@ import com.celnet.syncro.utils.AppLogger;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 import gurux.dlms.GXDateTime;
 import gurux.dlms.objects.GXDLMSActivityCalendar;
@@ -162,16 +163,7 @@ public class ViewContract {
         }
 
         sb.append("Umbrales de potencia Activos :\n");
-        for (int p = 1; p <= 6; p++) {
-            String obisT = String.format("0.1.94.34.%d.255", p);
-            GXDLMSRegister reg = new GXDLMSRegister(obisT);
-            long val = 0;
-            try {
-                reader.read(reg, 2);
-                val = ((Number) reg.getValue()).longValue();
-            } catch (Exception ignored) {}
-            sb.append(String.format(" Tarifa %d : %d [W]%n", p, val));
-        }
+        anadirUmbrales(sb, reader, contract, false);
 
         // ── Calendario PASIVO ─────────────────────────────────────────────────
         reader.read(cal, 6);
@@ -230,10 +222,19 @@ public class ViewContract {
             }
         }
 
+        // Festivos del contrato pasivo: Special Days Table x = 4..6 (contrato 1 -> 4, 2 -> 5, 3 -> 6)
+        GXDLMSSpecialDay[] holidaysPasivo = null;
+        try {
+            GXDLMSSpecialDaysTable sdtPasivo = new GXDLMSSpecialDaysTable(
+                    String.format("0.0.11.0.%d.255", 3 + contract));
+            reader.read(sdtPasivo, 2);
+            holidaysPasivo = sdtPasivo.getEntries();
+        } catch (Exception ignored) {}
+
         sb.append("Holidays:\n");
         sb.append(String.format(" %-12s %-6s%n", "Date", "Profile"));
-        if (holidays != null && holidays.length > 0) {
-            for (GXDLMSSpecialDay sd : holidays) {
+        if (holidaysPasivo != null && holidaysPasivo.length > 0) {
+            for (GXDLMSSpecialDay sd : holidaysPasivo) {
                 sb.append(String.format(" %-12s  %d%n",
                         formatGXDate(sd.getDate()), sd.getDayId()));
             }
@@ -277,8 +278,38 @@ public class ViewContract {
         }
 
         sb.append("Umbrales de potencia pasivos :\n");
+        anadirUmbrales(sb, reader, contract, true);
+
+        return sb.toString();
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    /**
+     * Base de los umbrales de demanda de un contrato: el del periodo p es el objeto
+     * 0-1:94.34.(base + p).255. Contrato 1: activos 1..6 y pasivos 11..16; contrato 3:
+     * activos 21..26 y pasivos 41..46. Del contrato 2 no hay umbrales definidos (-1).
+     */
+    private static int baseUmbrales(int contract, boolean pasivos) {
+        switch (contract) {
+            case 1:
+                return pasivos ? 10 : 0;
+            case 3:
+                return pasivos ? 40 : 20;
+            default:
+                return -1;
+        }
+    }
+
+    private static void anadirUmbrales(StringBuilder sb, GXDLMSReader reader,
+                                       int contract, boolean pasivos) {
+        int base = baseUmbrales(contract, pasivos);
+        if (base < 0) {
+            sb.append(" No disponible para este contrato\n");
+            return;
+        }
         for (int p = 1; p <= 6; p++) {
-            String obisT = String.format("0.1.94.34.%d.255", 0x0A + p);
+            String obisT = String.format(Locale.ROOT, "0.1.94.34.%d.255", base + p);
             GXDLMSRegister reg = new GXDLMSRegister(obisT);
             long val = 0;
             try {
@@ -287,11 +318,7 @@ public class ViewContract {
             } catch (Exception ignored) {}
             sb.append(String.format(" Tarifa %d : %d [W]%n", p, val));
         }
-
-        return sb.toString();
     }
-
-    // ── Helpers ───────────────────────────────────────────────────────────────
 
     private static GXDateTime aGxDateTime(Object item) {
         try {

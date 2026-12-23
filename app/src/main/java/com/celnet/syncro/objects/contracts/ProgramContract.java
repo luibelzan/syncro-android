@@ -145,6 +145,12 @@ public class ProgramContract {
         // tocar el contador (la excepción llega a la pantalla; el try de abajo la tragaría).
         final CalendarioTarifa calendario = (tarifa != null) ? calendarioDe(tarifa) : null;
 
+        // Igual que la tarifa: si el contrato no tiene umbrales de potencia definidos, se
+        // falla antes de escribir nada en el contador.
+        if (thresholds != null && thresholds.length > 0) {
+            baseUmbralesPasivos(contract);
+        }
+
         AppLogger.i(TAG, "=== Programando contrato " + contract
                 + (calendario != null ? " tarifa " + calendario.nombre.trim() : "") + " ===");
 
@@ -160,7 +166,7 @@ public class ProgramContract {
                 // Los festivos apuntan a un perfil diario del calendario que se acaba de
                 // escribir, así que solo se escriben junto con una tarifa.
                 try {
-                    escribirDiasEspeciales(reader, calendario);
+                    escribirDiasEspeciales(reader, contract, calendario);
                 } catch (Exception e) {
                     AppLogger.i(TAG, "Special Days Table no soportada, omitiendo: " + e.getMessage());
                 }
@@ -351,11 +357,12 @@ public class ProgramContract {
     }
 
     private static void escribirDiasEspeciales(
-            GXDLMSReader reader, CalendarioTarifa calendario
+            GXDLMSReader reader, int contract, CalendarioTarifa calendario
     ) throws Exception {
-        // El contador usa 0.0.11.0.4.255 para escritura del pasivo
-        // independientemente del contrato activo
-        String obis = "0.0.11.0.4.255";
+        // Special Days Table: x = 1..3 contratos activos, x = 4..6 contratos pasivos
+        // (contrato 1 -> 4, contrato 2 -> 5, contrato 3 -> 6). Se activa junto con el
+        // calendario del contrato (activate_passive_calendar_time).
+        String obis = String.format(OBIS_SPECIAL_DAYS, 3 + contract);
         AppLogger.i(TAG, "Updating Special Days Table " + obis
                 + " (perfil diario de festivos: " + calendario.diaFestivo + ")");
         GXDLMSSpecialDaysTable sdt = new GXDLMSSpecialDaysTable(obis);
@@ -423,15 +430,42 @@ public class ProgramContract {
         }
     }
 
+    /**
+     * Base de los umbrales de demanda PASIVOS de un contrato: el umbral del periodo p es el
+     * objeto 0-1:94.34.(base + p).255 (clase 3). Cada contrato tiene los suyos y se activan con
+     * el activate_passive_calendar_time del calendario de ESE contrato:
+     * <pre>
+     *   contrato 1: pasivos 11..16 (activos  1..6)
+     *   contrato 3: pasivos 41..46 (activos 21..26)
+     * </pre>
+     * Del contrato 2 no hay umbrales definidos en la documentación disponible.
+     *
+     * @throws IllegalArgumentException si el contrato no tiene umbrales definidos
+     */
+    static int baseUmbralesPasivos(int contract) {
+        switch (contract) {
+            case 1:
+                return 10;
+            case 3:
+                return 40;
+            default:
+                throw new IllegalArgumentException(
+                        "El contrato " + contract + " no tiene límites de potencia definidos "
+                                + "(solo los contratos 1 y 3)");
+        }
+    }
+
     private static void escribirUmbralesPotencia(
             GXDLMSReader reader, int contract, long[] thresholds
     ) throws Exception {
+        int base = baseUmbralesPasivos(contract);
         int numPeriodos = Math.min(thresholds.length, NUM_PERIODOS);
         for (int p = 0; p < numPeriodos; p++) {
             int periodoNum = p + 1;
             long valorW    = thresholds[p];
-            String obisThreshold = String.format("0.1.94.34.%d.255", 0x0A + periodoNum);
-            AppLogger.i(TAG, "Writing new threshold " + periodoNum + " -> " + valorW);
+            String obisThreshold = String.format(Locale.ROOT, "0.1.94.34.%d.255", base + periodoNum);
+            AppLogger.i(TAG, "Writing new threshold contrato " + contract + " P" + periodoNum
+                    + " (" + obisThreshold + ") -> " + valorW);
             GXDLMSRegister reg = new GXDLMSRegister(obisThreshold);
             reg.setDataType(2, DataType.UINT32);
             reg.setValue(valorW);
@@ -471,10 +505,14 @@ public class ProgramContract {
         byte[] dtBytes;
 
         if (activacion != null) {
-            // Leer reloj del contador para confirmar desviación real actual
-            int deviationHi = 0xFF;
-            int deviationLo = 0x88;
-            int statusByte  = 0x80;
+            // Desviación y estado de verano según la fecha que se escribe (zona horaria del
+            // dispositivo): verano = -120 min y bit 0x80; invierno = -60 min y 0x00. Son los
+            // mismos valores que el contador da a su propio reloj en cada época del año.
+            TimeZone zona = TimeZone.getDefault();
+            int desviacion  = -(zona.getOffset(activacion.getTime()) / 60000);
+            int deviationHi = (desviacion >> 8) & 0xFF;
+            int deviationLo = desviacion & 0xFF;
+            int statusByte  = zona.inDaylightTime(activacion) ? 0x80 : 0x00;
             try {
                 GXDLMSClock clock = new GXDLMSClock(OBIS_CLOCK);
                 reader.read(clock, 2);
@@ -515,7 +553,8 @@ public class ProgramContract {
             };
 
             AppLogger.i(TAG, "Writing passive calendar activation time: " + activacion
-                    + " deviation=0xFF88 status=0x80 (igual que el reloj del contador)");
+                    + String.format(Locale.ROOT, " deviation=0x%02X%02X status=0x%02X",
+                    deviationHi, deviationLo, statusByte));
 
         } else {
             // Activación inmediata: todos los campos FF (wildcarded)
